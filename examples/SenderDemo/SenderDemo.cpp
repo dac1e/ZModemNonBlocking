@@ -133,7 +133,7 @@ static ReadFileHandling readFileHandling;
 static ZSendSession sendSession(readFileHandling);
 static my_batch_of_files_type filesToSend;
 
-static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& files);
+static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend);
 static size_t storeDemoFilesOnRamFileSystem();
 
 //The setup function is called once at startup of the sketch
@@ -144,13 +144,6 @@ void setup()
 
   // Clear the ram file system
   RamFileSystem::formatFileSystem();
-
-  const size_t nFiles = storeDemoFilesOnRamFileSystem();
-
-  // Push the demo files to the batch of files provider.
-  for(size_t i = 0; i < nFiles; i++) {
-    filesToSend.push(DemoFiles::filePaths[i], DemoFiles::fileOptions[i]);
-  }
 
   sendSession.begin(ZMODEM_SERIAL);
 
@@ -174,8 +167,8 @@ void setup()
 
   // ---- Use several options within this demo.
 
-  // We use the option to process 16 transmit bytes and 16 receive bytes at max within
-  // an update() call.
+  // We use the option to process 16 transmit bytes and 16 receive bytes at
+  // max within an update() call.
   sendSession.setMaxRxBytesToProcessOnUpdate(16);
   sendSession.setMaxTxBytesToProcessOnUpdate(16);
   // We use the option to send the file contents in small chunks of 32 bytes.
@@ -185,10 +178,24 @@ void setup()
   sendSession.setZDataWindowSize(256);
   // ---- End of options.
 
-  // When the file batch provider is attached to the send session,
-  // the transmission starts immediately.
+  // When the file batch provider 'filesToSend' is attached to the send
+  // session by calling 'sendSession.send(filesToSend)', the transmission
+  // starts immediately.
   // The file batch provider will be detached from the send session
-  // automatically, when file transfer is finished.
+  // automatically, when file transfer is finished or no receiver did
+  // respond within 60 seconds.
+
+  // This demo tries just one file transfer. Hence start a receiver
+  // 60 seconds after startup. E.g. connect TeraTerm to the serial port
+  // that the  Arduino is physically connected to. Then open menu
+  // TeraTerm menu 'File/transfer/ZMODEM/Receive'
+
+  // Push the demo files to the batch of files provider.
+  const size_t nFiles = storeDemoFilesOnRamFileSystem();
+  for(size_t i = 0; i < nFiles; i++) {
+    filesToSend.push(DemoFiles::filePaths[i], DemoFiles::fileOptions[i]);
+  }
+
   sendSession.send(filesToSend);
 }
 
@@ -236,9 +243,9 @@ static size_t storeDemoFilesOnRamFileSystem() {
   return ARRAY_SIZE(DemoFiles::filePaths);
 }
 
-static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& files) {
-  my_batch_of_files_type::const_iterator iterator = files.begin();
-  while(iterator != files.end()) {
+static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend) {
+  my_batch_of_files_type::const_iterator iterator = filesToSend.begin();
+  while(iterator != filesToSend.end()) {
     stream.print('\t');
     stream.print(iterator->filePath());
     stream.print(": ");
