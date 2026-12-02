@@ -1,0 +1,28 @@
+#######################################
+# Syntax Coloring Map For Dcf77Receiver
+#######################################
+
+#######################################
+# Datatypes
+#######################################
+
+ZReceiveSession 		KEYWORD1
+ZSendSession    		KEYWORD1
+ZBatchOfFilesProvider 	KEYWORD1
+IReadFileHandling    	KEYWORD1
+IWriteFileHandling   	KEYWORD1
+Capabilities			KEYWORD1
+
+
+#######################################
+# Methods and Functions (KEYWORD2)
+#######################################
+
+update							KEYWORD2	
+send		    				KEYWORD2
+setMaxRxBytesToProcessOnUpdate	KEYWORD2
+setMaxTxBytesToProcessOnUpdate	KEYWORD2
+setZDataChunkSize				KEYWORD2
+setZDataWindowSize				KEYWORD2
+onTransferAborted		    	KEYWORD2
+onTransferComplete				KEYWORD2
