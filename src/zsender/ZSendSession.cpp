@@ -48,6 +48,11 @@ bool ZSendSession::end()
     return false;
   }
 
+void ZSendSession::abort()
+  {
+    mSender.abortSession(ZSender::SESSION_ABORTED_BY_USER);
+  }
+
 bool ZSendSession::send(IBatchOfFilesProvider &fileBatchProvider)
   {
     return mSender.sendFiles(fileBatchProvider);

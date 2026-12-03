@@ -42,20 +42,66 @@ class ZReceiveSession: private ZSession {
 public:
   ZReceiveSession(const IWriteFileHandling& writeFileHandling);
 
+  // Connect the session to a communication stream.
+  // ioStream can be a Serial port or any other derived Stream type object.
   void begin(Stream &ioStream);
-  bool isBusy() const;
-  void abort() {mReceiver.abort();}
+
+  // Disconnect the ioStream from the session. Return true on success.
+  // A pending transmission does reject the disconnection and false is
+  // returned instead.
   bool end();
 
+  // return true, if there is a file transmission in progress.
+  bool isBusy() const;
+
+  // Abort the current file transmission. The sender is informed that
+  // the transmission is to be aborted. When the function returns,
+  // there might still communication going on with the sender. Hence
+  // the update function has still to be called within loop() until
+  // the isBusy() call returns false.
+  void abort();
+
   // To be called frequently to execute the state machine.
+  // Important: You need to call this function often enough, so that it can
+  // empty the receive buffer fast enough to avoid a receive buffer
+  // overrun. If you see receive buffer overruns happening, you can set
+  // the 'own capabilities file buffer size' to value that is small
+  // enough and tweak some other own capabilities flags:
+  //    getOwnCapabilities().resetCANOVIO();
+  //    getOwnCapabilities().resetCANFDX();
+  // E.g. if the receive buffer is 128 bytes, you should set the
+  // file buffer size to a value not larger than 128 minus 21. 21 is the
+  // maximum size of a ZModem frame header.
+  // E.g. the 'own capabilities file buffer size' can be set 100  via
+  //    getOwnCapabilities().setFileBufferSize(100);
   void update();
 
+  // Return a reference to a Capabilities object. That allows to change the
+  // ZModem capabilities of this session, which will alter
+  // the ZModem protocol options. Refer to the ZModem protocol spec.
   using ZSession::getOwnCapabilities;
-  using ZSession::getLogger;
+
+  // The update() function has to be called frequently. You can limit
+  // how many received bytes and how many bytes to send shall be
+  // processed before the update function returns. If you have other
+  // time critical tasks to do in your loop() function, you should give
+  // a small number here.
+  // If the RxBytesToProcess is set to 0, which is default,
+  // the update function will not return before all available received
+  // bytes are processed.
+  // If the TxBytesToProcess is set to 0, which is default,
+  // the update function will not return before all bytes that must be
+  // be transmitted are processed.
+  // In case the ioStream is of type Serial, the update() function
+  // may not transmit all bytes it needs to transmit and return early
+  // if there is currently no space in the transmit buffer of the Serial
+  // port.
   using ZSession::setMaxTxBytesToProcessOnUpdate;
   using ZSession::getMaxTxBytesToProcess;
   using ZSession::setMaxRxBytesToProcessOnUpdate;
   using ZSession::getMaxRxBytesToProcess;
+
+  using ZSession::getLogger;
 };
 
 } /* namespace ZModemNonBlocking */

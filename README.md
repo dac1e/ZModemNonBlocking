@@ -1,6 +1,8 @@
 # ZModemNonBlocking
 Send and receive files via ZModem protocol while other tasks may still be perfomed. No RTOS required.
 
+For API description refer to comments in ZReceiveSession.h class definition and ZSendSession.h class definition.
+
 The library has been tested on
 
 - Arduino Due

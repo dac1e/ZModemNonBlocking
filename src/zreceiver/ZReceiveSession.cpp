@@ -54,6 +54,11 @@ bool ZReceiveSession::isBusy() const
     return mReceiver.isBusy();
   }
 
+void ZReceiveSession::abort()
+  {
+    mReceiver.abort();
+  }
+
 void ZReceiveSession::update()
   {
     if (hasRxStream() && hasTxStream()) {

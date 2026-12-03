@@ -42,41 +42,91 @@ class ZSendSession: private ZSession {
 public:
   ZSendSession(const IReadFileHandling& writeFileHandling);
 
+  // Connect the session to a communication stream.
+  // ioStream can be a Serial port or any other derived Stream type object.
   void begin(Stream &ioStream);
+
+  // Disconnect the ioStream from the session. Return true on success.
+  // A pending transmission does reject the disconnection and false is
+  // returned instead.
   bool end();
 
   // Return true if transmission is in progress.
   bool isBusy() const {return mSender.isBusy();}
 
-  // Abort the current transmission.
-  void abort() {mSender.abortSession(ZSender::SESSION_ABORTED_BY_USER);}
+  // Abort the current file transmission. The receiver is informed that
+  // the transmission is to be aborted. When the function returns,
+  // there might still communication going on with the receiver. Hence
+  // the update function has still to be called within loop() until
+  // the isBusy() call returns false.
+  void abort();
 
   // Return true on success. Return false if sending is already in progress.
   // Note that the file batch provider must exist, as long as the file
   // transfer is in progress.
   bool send(IBatchOfFilesProvider &fileBatchProvider);
 
-  // The file is splitted and transfered in chunks. A chunk the payload
-  // of a ZDATA frame sub packet. Default chunk size is 1024. Refer to
+  // The file is transfered in chunks. A chunk the payload of a ZDATA frame
+  // sub packet. Default chunk size is 1024. Refer to
   // ZSender::DEFAULT_CHUNK_SIZE.
   // If you try to change the chunk size, while transmission is in progress,
   // the chunk size is not modified, and the function will return false.
   bool setZDataChunkSize(size_t chunkSize) {return mSender.setZDataChunkSize(chunkSize);}
   uint16_t getZDataChunkSize() const {return mSender.getZDataChunkSize();};
 
+  // The window size determines how many bytes without an acknowledgment
+  // of the receiver may be transmitted. When the number of window size
+  // bytes are transmitted, the sender waits for an acknowledgment of
+  // the receiver. If the window size is set to 0, the sender never waits
+  // for an acknowledgment, and errors may be detected only after the last
+  // byte was sent.
+  // The window size applies only to the bytes of the file to be transmitted.
+  // It has no meaning for any protocol overhead frames.
   void setZDataWindowSize(size_t windowSize) {mSender.setZDataWindowSize(windowSize);}
   uint16_t getZDataWindowSize() const {return mSender.getZDataWindowSize();}
 
   // To be called frequently to execute the state machine.
+  // Note: Also a sender has to receive bytes from the receiver as per
+  // ZModem protocol.
+  // Important: You need to call this function often enough, so that it can
+  // empty the receive buffer fast enough to avoid a receive buffer
+  // overrun. However, the packets that a ZModem sender has to receive
+  // from a ZModem receiver are relatively small.
+  // Here is what KI says:
+  // "The largest frame sent by a ZMODEM receiver to the sender during standard
+  // operation is a HEX header frame consisting of exactly 21 bytes (or 20 bytes
+  // if the sender does not require an XON character). (Exception: If the
+  // receiver were to send an error message as part of a ZSTDERR extension or a
+  // ZCOMMAND—which is almost never implemented in practice—a data subpacket of
+  // up to 1,024 bytes could follow.)"
   void update();
 
+  // Return a reference to a Capabilities object. That allows to change the
+  // ZModem capabilities of this session, which will alter
+  // the ZModem protocol options. Refer to the ZModem protocol spec.
   using ZSession::getOwnCapabilities;
-  using ZSession::getLogger;
 
+  // The update() function has to be called frequently. You can limit
+  // how many received bytes and how many bytes to send shall be
+  // processed before the update function returns. If you have other
+  // time critical tasks to do in your loop() function, you should give
+  // a small number here.
+  // If the RxBytesToProcess is set to 0, which is default,
+  // the update function will not return before all available received
+  // bytes are processed.
+  // If the TxBytesToProcess is set to 0, which is default,
+  // the update function will not return before all bytes that must be
+  // be transmitted are processed.
+  // In case the ioStream is of type Serial, the update() function
+  // may not transmit all bytes it needs to transmit and return early
+  // if there is currently no space in the transmit buffer of the Serial
+  // port.
   using ZSession::setMaxTxBytesToProcessOnUpdate;
   using ZSession::getMaxTxBytesToProcess;
   using ZSession::setMaxRxBytesToProcessOnUpdate;
   using ZSession::getMaxRxBytesToProcess;
+
+  using ZSession::getLogger;
 };
 
 } /* namespace ZModemNonBlocking */
