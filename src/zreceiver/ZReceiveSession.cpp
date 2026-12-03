@@ -41,7 +41,6 @@ void ZReceiveSession::begin(Stream &zmodemIoStream)
 bool ZReceiveSession::end()
   {
     if (!isBusy()) {
-      abort();
       setRxStream(nullptr);
       setTxStream(nullptr);
       return true;
