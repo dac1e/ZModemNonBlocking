@@ -25,7 +25,7 @@
 #include <cstring>
 #include "zarduino_dependencies/arduinoSerial.h"
 
-#include "Test.h"
+#include "ztest/Test.h"
 #include "TestReceiver.h"
 #include "zreceiver/ZReceiver.h"
 #include "zcommon/ZSession.h"

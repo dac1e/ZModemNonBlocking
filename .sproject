@@ -6,7 +6,7 @@ Config.DebugReceiver.compile.sloeber.extra.all=
 Config.DebugReceiver.compile.sloeber.extra.archive=
 Config.DebugReceiver.compile.sloeber.extra.assembly=
 Config.DebugReceiver.compile.sloeber.extra.c.compile=
-Config.DebugReceiver.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DNO_ZMODEM_TEST=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true
+Config.DebugReceiver.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true
 Config.DebugReceiver.compile.sloeber.extra.cpp.compile=
 Config.DebugReceiver.compile.sloeber.extra.link=
 Config.DebugReceiver.compile.sloeber.size.custom=
@@ -22,7 +22,7 @@ Config.DebugSender.compile.sloeber.extra.all=
 Config.DebugSender.compile.sloeber.extra.archive=
 Config.DebugSender.compile.sloeber.extra.assembly=
 Config.DebugSender.compile.sloeber.extra.c.compile=
-Config.DebugSender.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_RECEIVER_DEMO=true -DNO_ZMODEM_TEST=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true
+Config.DebugSender.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_RECEIVER_DEMO=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true
 Config.DebugSender.compile.sloeber.extra.cpp.compile=
 Config.DebugSender.compile.sloeber.extra.link=
 Config.DebugSender.compile.sloeber.size.custom=
@@ -38,7 +38,7 @@ Config.DebugTest.compile.sloeber.extra.all=
 Config.DebugTest.compile.sloeber.extra.archive=
 Config.DebugTest.compile.sloeber.extra.assembly=
 Config.DebugTest.compile.sloeber.extra.c.compile=
-Config.DebugTest.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DNO_ZMODEM_RECEIVER_DEMO=true -DZMODEM_DEBUG=true -DZMODEM_LOG_WITH_COLOR=true -DZSTREAMSTUB_DUMP_WITH_COLOR=true
+Config.DebugTest.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DZMODEM_TEST=true -DNO_ZMODEM_SENDER_DEMO=true -DNO_ZMODEM_RECEIVER_DEMO=true -DZMODEM_DEBUG=true -DZMODEM_LOG_WITH_COLOR=true -DZSTREAMSTUB_DUMP_WITH_COLOR=true
 Config.DebugTest.compile.sloeber.extra.cpp.compile=
 Config.DebugTest.compile.sloeber.extra.link=
 Config.DebugTest.compile.sloeber.size.custom=
@@ -54,7 +54,7 @@ Config.ReleaseReceiver.compile.sloeber.extra.all=
 Config.ReleaseReceiver.compile.sloeber.extra.archive=
 Config.ReleaseReceiver.compile.sloeber.extra.assembly=
 Config.ReleaseReceiver.compile.sloeber.extra.c.compile=
-Config.ReleaseReceiver.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DNO_ZMODEM_TEST=true
+Config.ReleaseReceiver.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true
 Config.ReleaseReceiver.compile.sloeber.extra.cpp.compile=
 Config.ReleaseReceiver.compile.sloeber.extra.link=
 Config.ReleaseReceiver.compile.sloeber.size.custom=
@@ -70,7 +70,7 @@ Config.ReleaseSender.compile.sloeber.extra.all=
 Config.ReleaseSender.compile.sloeber.extra.archive=
 Config.ReleaseSender.compile.sloeber.extra.assembly=
 Config.ReleaseSender.compile.sloeber.extra.c.compile=
-Config.ReleaseSender.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_RECEIVER_DEMO=true -DNO_ZMODEM_TEST=true
+Config.ReleaseSender.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DDEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_RECEIVER_DEMO=true
 Config.ReleaseSender.compile.sloeber.extra.cpp.compile=
 Config.ReleaseSender.compile.sloeber.extra.link=
 Config.ReleaseSender.compile.sloeber.size.custom=

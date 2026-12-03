@@ -27,7 +27,7 @@
 #ifndef DECODER_ZMODEMRXSUBPACKET_H_
 #define DECODER_ZMODEMRXSUBPACKET_H_
 
-#include "StateMachineState.h"
+#include "zcommon/StateMachineState.h"
 #include "zdecoder/ByteDecoder.h"
 #include "zdecoder/RxHeaderIntro.h"
 #include "zencoder/TxFrame.h"

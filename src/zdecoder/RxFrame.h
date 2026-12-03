@@ -27,7 +27,7 @@
 #ifndef ZDECODER_RXFRAME_H_
 #define ZDECODER_RXFRAME_H_
 
-#include "StateMachineState.h"
+#include "zcommon/StateMachineState.h"
 #include "zdecoder/RxHeader.h"
 #include "zdecoder/RxSubPacketOrHeaderIntro.h"
 #include "zencoder/TxFrame.h"
@@ -38,6 +38,7 @@ namespace ZModemNonBlocking {
 class HeaderBody;
 class IFileHandling;
 class ZSession;
+class SubPacket;
 
 class RxFrame {
 public:

@@ -22,7 +22,7 @@
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 */
 
-#include "SendFunctionProviderStub.h"
+#include "ztest/SendFunctionProviderStub.h"
 #include "zcrc/crc16.h"
 #include "zcrc/crc32.h"
 #include "zencoder/ByteEncoder.h"

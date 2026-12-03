@@ -28,7 +28,7 @@
 #define ZMODEMESCAPEDECODER_H_
 
 #include <stdint.h>
-#include "StateMachineState.h"
+#include "zcommon/StateMachineState.h"
 
 namespace ZModemNonBlocking {
 

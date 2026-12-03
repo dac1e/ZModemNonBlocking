@@ -28,7 +28,7 @@
 #include "ZSenderStub.h"
 #include "ZReceiverStub.h"
 #include "zfilesys/RamFileSystem.h"
-#include "ZReceiveSession.h"
+#include "zreceiver/ZReceiveSession.h"
 #include "ztest/ZStreamStub.h"
 #include "ReadFileHandlingStub.h"
 #include "zlog/ZModemLogSources.h"

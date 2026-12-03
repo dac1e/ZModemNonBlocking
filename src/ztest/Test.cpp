@@ -23,7 +23,7 @@
 */
 
 #include <ctime>
-#include "Test.h"
+#include "ztest/Test.h"
 #include "zfilesys/RamFileSystem.h"
 #include "zlog/ZModemLogger.h"
 

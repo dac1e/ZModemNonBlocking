@@ -27,9 +27,9 @@
 #include "zarduino_dependencies/arduinoMillis.h"
 #include "zarduino_dependencies/arduinoSerial.h"
 
-#include "Test.h"
+#include "ztest/Test.h"
 #include "TestSender.h"
-#include "ZBatchOfFilesProvider.h"
+#include "zsender/ZBatchOfFilesProvider.h"
 #include "zutilities/ZModemTestDelay.h"
 
 namespace ZModemNonBlocking {

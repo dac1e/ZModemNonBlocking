@@ -27,13 +27,13 @@
 #include "zarduino_dependencies/arduinoMillis.h"
 #include "zarduino_dependencies/arduinoSerial.h"
 
-#include "Test.h"
+#include "ztest/Test.h"
 #include "TestStateMachines.h"
-#include "ZBatchOfFilesProvider.h"
+#include "zsender/ZBatchOfFilesProvider.h"
 #include "zutilities/ZModemTestDelay.h"
 #include "zlog/ZModemLogSources.h"
 #include "zutilities/AnsiiEscape.h"
-#include "SendFunctionProviderStub.h"
+#include "ztest/SendFunctionProviderStub.h"
 
 namespace ZModemNonBlocking {
 

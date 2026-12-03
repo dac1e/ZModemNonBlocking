@@ -25,7 +25,7 @@
 #include "zarduino_dependencies/arduinoSerial.h"
 #include "zarduino_dependencies/arduinoMillis.h"
 
-#include "Test.h"
+#include "ztest/Test.h"
 #include "ZStreamStub.h"
 #include "zcrc/zcrc.h"
 #include "zutilities/ZModemTestDelay.h"

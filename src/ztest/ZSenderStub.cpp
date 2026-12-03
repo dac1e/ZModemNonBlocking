@@ -28,7 +28,7 @@
 #include "ZSenderStub.h"
 #include "zlog/ZModemLogSources.h"
 #include "zlog/ZModemLogger.h"
-#include "SendFunctionProviderStub.h"
+#include "ztest/SendFunctionProviderStub.h"
 
 namespace ZModemNonBlocking {
 

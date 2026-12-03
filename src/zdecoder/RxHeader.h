@@ -33,7 +33,7 @@
 #include <stddef.h>
 
 #include "zdecoder/RxHeader.h"
-#include "StateMachineState.h"
+#include "zcommon/StateMachineState.h"
 #include "zdecoder/ByteDecoder.h"
 #include "zdecoder/RxHeaderIntro.h"
 #include "zutilities/NibbleBuffer.h"

@@ -22,7 +22,7 @@
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 */
 
-#if not NO_ZMODEM_TEST
+#if ZMODEM_TEST
 
 #include "ztest/Test.h"
 #include "ztest/TestByteDecoder.h"
@@ -71,4 +71,4 @@ void loop()
   {
   }
 
-#endif // #if not NO_ZMODEM_TEST
+#endif // #if ZMODEM_TEST
