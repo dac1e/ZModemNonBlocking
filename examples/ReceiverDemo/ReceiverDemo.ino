@@ -46,11 +46,11 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 // The contents of the received files will be dumped on this serial port.
 // Logging will appear on this port as well, if ENABLE_LOGGING is set to
 // true.
-#ifndef DEBUG_SERIAL
+#ifndef ZMODEM_DEBUG_SERIAL
   #ifdef ARDUINO_SAM_DUE
-    #define DEBUG_SERIAL            SerialUSB // only available on Arduino Due
+    #define ZMODEM_DEBUG_SERIAL            SerialUSB // only available on Arduino Due
   #else
-    #define DEBUG_SERIAL            RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
+    #define ZMODEM_DEBUG_SERIAL            RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
   #endif
 #endif
 
@@ -101,8 +101,8 @@ public:
   bool onTransferAborted(const file_handle_t fileHandle) const override
     {
       const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
-      DEBUG_SERIAL.print(filePath);
-      DEBUG_SERIAL.print(" transfer aborted. ");
+      ZMODEM_DEBUG_SERIAL.print(filePath);
+      ZMODEM_DEBUG_SERIAL.print(" transfer aborted. ");
 
       // Never forget to call the base class implementation.
       return base_class_t::onTransferAborted(fileHandle);
@@ -112,33 +112,33 @@ public:
   virtual bool onTransferComplete(const file_handle_t fileHandle) const
     {
       const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
-      DEBUG_SERIAL.print(filePath);
-      DEBUG_SERIAL.print(" transfer successfully completed. ");
+      ZMODEM_DEBUG_SERIAL.print(filePath);
+      ZMODEM_DEBUG_SERIAL.print(" transfer successfully completed. ");
       // Never forget to call the base class implementation.
       return base_class_t::onTransferComplete(fileHandle);
     }
 
-  // Dump the file on DEBUG_SERIAL and then delete it.
+  // Dump the file on ZMODEM_DEBUG_SERIAL and then delete it.
   bool closeFile(const file_handle_t fileHandle) const override
     {
       if(fileHandle) {
         const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
-        DEBUG_SERIAL.print("Dumping file ");
-        DEBUG_SERIAL.print(filePath);
+        ZMODEM_DEBUG_SERIAL.print("Dumping file ");
+        ZMODEM_DEBUG_SERIAL.print(filePath);
         const bool bBinary = not isTextFile(filePath);
         if (bBinary) {
-          DEBUG_SERIAL.println(" as binary: ");
+          ZMODEM_DEBUG_SERIAL.println(" as binary: ");
         } else {
-          DEBUG_SERIAL.println(" as text: ");
+          ZMODEM_DEBUG_SERIAL.println(" as text: ");
         }
-        RamFileSystem::dumpFile(DEBUG_SERIAL, filePath, bBinary);
-        DEBUG_SERIAL.println();
+        RamFileSystem::dumpFile(ZMODEM_DEBUG_SERIAL, filePath, bBinary);
+        ZMODEM_DEBUG_SERIAL.println();
 
         const bool result = base_class_t::closeFile(fileHandle);
         base_class_t::deleteFile(filePath);
         return result;
       }
-      DEBUG_SERIAL.println("Warning, closeFile called with NULL file handle.");
+      ZMODEM_DEBUG_SERIAL.println("Warning, closeFile called with NULL file handle.");
       return false;
     }
 };
@@ -150,17 +150,17 @@ static ZReceiveSession receiveSession(writeFileHandling);
 void setup()
 {
   ZMODEM_SERIAL.begin(ZMODEM_SERIAL_BAUDRATE);
-  DEBUG_SERIAL.begin(DEBUG_SERIAL_BAUDRATE);
+  ZMODEM_DEBUG_SERIAL.begin(ZMODEM_DEBUG_SERIAL_BAUDRATE);
 
-#if ENABLE_LOGGING // Logging will appear on DEBUG_SERIAL
+#if ENABLE_LOGGING // Logging will appear on ZMODEM_DEBUG_SERIAL
   // Important: if logging is enabled and WITH_RX_BUFFER_LIMIT is set to false,
   // the ZMODEM_SERIAL_BAUDRATE should be very slow in contrast to
-  // DEBUG_SERIAL_BAUDRATE should be fast. Otherwise the communication might
+  // ZMODEM_DEBUG_SERIAL_BAUDRATE should be fast. Otherwise the communication might
   // not work, because of ZMODEM_SERIAL receive buffer overrun.
 
   // Log sources default is LOGSRC_RX_FRAME | LOGSRC_RECEIVER | LOGSRC_SENDER.
   // Refer to LOGSRC_DEFAULT
-  receiveSession.getLogger().setOutputStream(&DEBUG_SERIAL);
+  receiveSession.getLogger().setOutputStream(&ZMODEM_DEBUG_SERIAL);
   // LOGLEVEL::DEBUG is the most verbose level. Default is LOGLEVEL::WARNING.
   // Refer to ZModemLogger::DEFAULT_LOG_LEVEL
   // However LOGLEVEL::DEBUG is only available if macro ZMODEM_DEBUG is set

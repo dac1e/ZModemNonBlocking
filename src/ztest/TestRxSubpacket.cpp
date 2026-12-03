@@ -49,7 +49,7 @@ public:
 };
 
 static FilePosProviderStub filePosProviderStub;
-static ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+static ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
 static RxSubPacketOrHeaderIntro rxSubpacket;
 
 static bool isSubpacketEqual(const SubPacket &subpacket, const uint8_t *expected, size_t size,

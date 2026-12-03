@@ -48,7 +48,7 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 115200;
 // Map ZMODEM serial
 #define ZMODEM_SERIAL           RX1_TX1
 // Map debug serial
-#define DEBUG_SERIAL            RX2_TX2
+#define ZMODEM_DEBUG_SERIAL            RX2_TX2
 
 namespace ZModemNonBlocking {
 
@@ -60,16 +60,16 @@ static constexpr time_t TEST_UTC_3RD_OF_JANUARY_2000 = TEST_UTC_FIRST_OF_JANUARY
 class ZModemLogger;
 
 inline void setupTest() {
-  DEBUG_SERIAL.begin(DEBUG_SERIAL_BAUDRATE);
+  ZMODEM_DEBUG_SERIAL.begin(ZMODEM_DEBUG_SERIAL_BAUDRATE);
   ZMODEM_SERIAL.begin(ZMODEM_SERIAL_BAUDRATE);
 }
 
 inline void closeTest() {
-  DEBUG_SERIAL.println("!!! ----------- all tests done ----------- !!!");
+  ZMODEM_DEBUG_SERIAL.println("!!! ----------- all tests done ----------- !!!");
 }
 
 inline Stream& getDebugStream() {
-  return DEBUG_SERIAL;
+  return ZMODEM_DEBUG_SERIAL;
 }
 
 void logFileContents(ZModemLogger &logger, const char *const filePath);

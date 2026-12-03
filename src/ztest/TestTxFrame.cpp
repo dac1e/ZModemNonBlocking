@@ -64,7 +64,7 @@ void TestTxFrame::Test_send_ZRINIT(ZStreamStub &output, const TxFrame &txFrame,
 void TestTxFrame::Test_sendBin16_ZRINIT()
   {
     FilePosProviderStub filePosProviderStub;
-    ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub output(session, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     session.setTxStream(&output);
     setOwnCapabilitiesToDefault(session);
@@ -82,7 +82,7 @@ void TestTxFrame::Test_sendBin16_ZRINIT()
 void TestTxFrame::Test_sendBin32_ZRINIT()
   {
     FilePosProviderStub filePosProviderStub;
-    ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub output(session, "sender", AnsiiEscape::PREFIX_COLOR_SENDER );
     session.setTxStream(&output);
     setOwnCapabilitiesToDefault(session);
@@ -101,7 +101,7 @@ void TestTxFrame::Test_sendBin32_ZRINIT()
 void TestTxFrame::Test_sendHex16_ZRINIT()
   {
     FilePosProviderStub filePosProviderStub;
-    ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub outputStream(session, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     session.setTxStream(&outputStream);
     setOwnCapabilitiesToDefault(session);
@@ -120,7 +120,7 @@ void TestTxFrame::Test_sendHex16_ZRINIT()
 void TestTxFrame::Test_sendHex16_ZRQINIT()
   {
     FilePosProviderStub filePosProviderStub;
-    ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub output(session, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     session.setTxStream(&output);
     setOwnCapabilitiesToDefault(session);

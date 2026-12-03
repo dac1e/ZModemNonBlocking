@@ -40,7 +40,7 @@ public:
 };
 
 static FilePosProviderStub filePosProviderStub;
-static ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+static ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
 static RxHeader rxHeader;
 
 static bool isHeaderEqual(const Header &header, const uint8_t *expected, size_t size)

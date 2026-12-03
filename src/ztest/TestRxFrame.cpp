@@ -52,7 +52,7 @@ void TestRxFrame::test_ZRQINIT()
     WriteFileHandling writeFileHandlingStub;
     FilePosProviderStub filePosProviderStub;
 
-    ZSession senderSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     senderSession.setTxStream(&senderOutputStream);
     TxFrame senderTxFrame;
@@ -61,7 +61,7 @@ void TestRxFrame::test_ZRQINIT()
     senderTxFrame.send_ZRQINIT(HEADER_FORMAT::HEX16);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
-    ZSession receiverSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession receiverSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub receiverOutputStream(receiverSession, "receiver", AnsiiEscape::PREFIX_COLOR_RECEIVER);
     receiverSession.setTxStream(&receiverOutputStream);
     receiverSession.setRxStream(&senderOutputStream);
@@ -96,7 +96,7 @@ void TestRxFrame::test_ZSINIT()
     WriteFileHandling writeFileHandlingStub;
     FilePosProviderStub filePosProviderStub;
 
-    ZSession senderSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     senderSession.setTxStream(&senderOutputStream);
     TxFrame senderTxFrame;
@@ -106,7 +106,7 @@ void TestRxFrame::test_ZSINIT()
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
-    ZSession receiverSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession receiverSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub receiverOutputStream(receiverSession, "receiver", AnsiiEscape::PREFIX_COLOR_RECEIVER);
     receiverSession.setTxStream(&receiverOutputStream);
     receiverSession.setRxStream(&senderOutputStream);
@@ -145,7 +145,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
     WriteFileHandling writeFileHandlingStub;
     FilePosProviderStub filePosProviderStub;
-    ZSession senderSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     senderSession.setTxStream(&senderOutputStream);
     TxFrame senderTxFrame;
@@ -155,7 +155,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
-    ZSession receiverSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession receiverSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub receiverOutputStream(receiverSession, "receiver", AnsiiEscape::PREFIX_COLOR_RECEIVER);
     receiverSession.setTxStream(&receiverOutputStream);
     receiverSession.setRxStream(&senderOutputStream);
@@ -201,7 +201,7 @@ void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
     WriteFileHandling writeFileHandlingStub;
 
     FilePosProviderStub filePosProviderStub;
-    ZSession senderSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
     senderSession.setTxStream(&senderOutputStream);
     TxFrame senderTxFrame;
@@ -211,7 +211,7 @@ void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
-    ZSession receiverSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession receiverSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub receiverOutputStream(receiverSession, "receiver", AnsiiEscape::PREFIX_COLOR_RECEIVER);
     receiverSession.setTxStream(&receiverOutputStream);
     receiverSession.setRxStream(&senderOutputStream);

@@ -74,11 +74,11 @@ typedef HardwareSerial hardware_serial_t;
 namespace ZModemNonBlocking {
 
 // Debug Serial baudrate.
-static constexpr uint32_t DEBUG_SERIAL_BAUDRATE  = 115200;
+static constexpr uint32_t ZMODEM_DEBUG_SERIAL_BAUDRATE  = 115200;
 
 // Delay, so that all printed chars have been sent. Used for logger.
 static constexpr unsigned USEC_DELAY_PER_CHAR =
-    (15000000L / DEBUG_SERIAL_BAUDRATE) + 10;
+    (15000000L / ZMODEM_DEBUG_SERIAL_BAUDRATE) + 10;
 
 }
 

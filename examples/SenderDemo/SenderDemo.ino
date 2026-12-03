@@ -42,11 +42,11 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 // The contents of the received files will be dumped on this serial port.
 // Logging will appear on this port as well, if ENABLE_LOGGING is set to
 // true.
-#ifndef DEBUG_SERIAL
+#ifndef ZMODEM_DEBUG_SERIAL
   #ifdef ARDUINO_SAM_DUE
-    #define DEBUG_SERIAL            SerialUSB // only available on Arduino Due
+    #define ZMODEM_DEBUG_SERIAL            SerialUSB // only available on Arduino Due
   #else
-    #define DEBUG_SERIAL            RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
+    #define ZMODEM_DEBUG_SERIAL            RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
   #endif
 #endif
 
@@ -140,22 +140,22 @@ static size_t storeDemoFilesOnRamFileSystem();
 void setup()
 {
   ZMODEM_SERIAL.begin(ZMODEM_SERIAL_BAUDRATE);
-  DEBUG_SERIAL.begin(DEBUG_SERIAL_BAUDRATE);
+  ZMODEM_DEBUG_SERIAL.begin(ZMODEM_DEBUG_SERIAL_BAUDRATE);
 
   // Clear the ram file system
   RamFileSystem::formatFileSystem();
 
   sendSession.begin(ZMODEM_SERIAL);
 
-#if ENABLE_LOGGING // Logging will appear on DEBUG_SERIAL
+#if ENABLE_LOGGING // Logging will appear on ZMODEM_DEBUG_SERIAL
   // Important: if logging is enabled and WITH_RX_BUFFER_LIMIT is set to false,
   // the ZMODEM_SERIAL_BAUDRATE should be very slow in contrast to
-  // DEBUG_SERIAL_BAUDRATE should be fast. Otherwise the communication might
+  // ZMODEM_DEBUG_SERIAL_BAUDRATE should be fast. Otherwise the communication might
   // not work, because of ZMODEM_SERIAL receive buffer overrun.
 
   // Note log sources default is LOGSRC_RX_FRAME | LOGSRC_RECEIVER | LOGSRC_SENDER.
   // Refer to LOGSRC_DEFAULT
-  sendSession.getLogger().setOutputStream(&DEBUG_SERIAL);
+  sendSession.getLogger().setOutputStream(&ZMODEM_DEBUG_SERIAL);
   // LOGLEVEL::DEBUG is the most verbose level. Default is LOGLEVEL::WARNING.
   // Refer to ZModemLogger::DEFAULT_LOG_LEVEL
   // However LOGLEVEL::DEBUG is only available if macro ZMODEM_DEBUG is set
@@ -206,10 +206,10 @@ void loop() {
   const bool busy = sendSession.isBusy();
   if (busy != senderBusy) {
     if (busy) {
-      DEBUG_SERIAL.println("transfer started.");
+      ZMODEM_DEBUG_SERIAL.println("transfer started.");
     } else {
-      DEBUG_SERIAL.println("transfer stopped: ");
-      dumpTransferResult(DEBUG_SERIAL, filesToSend);
+      ZMODEM_DEBUG_SERIAL.println("transfer stopped: ");
+      dumpTransferResult(ZMODEM_DEBUG_SERIAL, filesToSend);
     }
     senderBusy = busy;
   }
@@ -224,9 +224,9 @@ static size_t storeDemoFilesOnRamFileSystem() {
   for (size_t i = 0; i < ARRAY_SIZE(DemoFiles::filePaths); i++) {
     bool bFileCreated = writeFileHandling.createFile(DemoFiles::filePaths[i], 0);
     if (!bFileCreated) {
-      DEBUG_SERIAL.print("Error, file ");
-      DEBUG_SERIAL.print(DemoFiles::filePaths[i]);
-      DEBUG_SERIAL.println("could not be created.");
+      ZMODEM_DEBUG_SERIAL.print("Error, file ");
+      ZMODEM_DEBUG_SERIAL.print(DemoFiles::filePaths[i]);
+      ZMODEM_DEBUG_SERIAL.println("could not be created.");
       while (true)
         ;
 

@@ -39,7 +39,7 @@ public:
 };
 
 static FilePosProviderStub filePosProviderStub;
-static ZSession session(&filePosProviderStub, &DEBUG_SERIAL);
+static ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
 static ByteDecoder byteDecoder;
 
 void TestByteDecoder::testAllCharacters()

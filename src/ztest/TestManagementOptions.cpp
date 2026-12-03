@@ -97,10 +97,10 @@ const char *const TestManagementOptions::fileContents2211[] = {
 static ZBatchOfFilesProvider<ARRAY_SIZE(TestManagementOptions::filePaths)> gfilesToSend;
 
 TestManagementOptions::TestManagementOptions() :
-    mReceiverStub(mWriteFileHandling), mReceiverSession(&mReceiverStub, &DEBUG_SERIAL, "receiver"),
+    mReceiverStub(mWriteFileHandling), mReceiverSession(&mReceiverStub, &ZMODEM_DEBUG_SERIAL, "receiver"),
     mReceiverOutputStream(mReceiverSession, "receiverOutput", AnsiiEscape::PREFIX_COLOR_RECEIVER),
     mReadFileHandlingStub(filePaths, utcModifications_rr, fileContents11),
-    mSenderStub(mReadFileHandlingStub), mSenderSession(&mSenderStub, &DEBUG_SERIAL, "sender"),
+    mSenderStub(mReadFileHandlingStub), mSenderSession(&mSenderStub, &ZMODEM_DEBUG_SERIAL, "sender"),
     mSenderOutputStream(mSenderSession, "senderOutput", AnsiiEscape::PREFIX_COLOR_SENDER) {
 
   mReceiverSession.setTxStream(&mReceiverOutputStream);

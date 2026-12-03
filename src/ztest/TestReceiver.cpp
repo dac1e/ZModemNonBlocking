@@ -439,14 +439,14 @@ void TestReceiver::test_FileTransfer(WriteFileHandling &writeFileHandling,
   {
 
     FilePosProviderStub filePosProviderStub;
-    ZSession senderSession(&filePosProviderStub, &DEBUG_SERIAL);
+    ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "senderOutput", AnsiiEscape::PREFIX_COLOR_SENDER);
     senderSession.setTxStream(&senderOutputStream);
     TxFrame senderTxFrame;
     senderTxFrame.setSession(&senderSession);
 
     ZReceiver receiver(writeFileHandling);
-    ZSession receiverSession(&receiver, &DEBUG_SERIAL);
+    ZSession receiverSession(&receiver, &ZMODEM_DEBUG_SERIAL);
     receiver.setSession(&receiverSession);
     ZStreamStub receiverOutputStream(receiverSession, "receiverOutput", AnsiiEscape::PREFIX_COLOR_RECEIVER);
     receiverSession.setTxStream(&receiverOutputStream);
