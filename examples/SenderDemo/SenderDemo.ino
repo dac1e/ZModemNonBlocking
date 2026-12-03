@@ -22,7 +22,7 @@
   Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
 */
 
-#if not NO_ZMODEM_SENDER_DEMO // For easier library development by author. Can be removed.
+#if not NO_ZMODEM_SENDER_DEMO // For easier library development by author. Can be removed together with the #endif at the bottom.
 
 #include "ZModemNonBlocking.h"
 #include "zsender/ZBatchOfFilesProvider.h"
