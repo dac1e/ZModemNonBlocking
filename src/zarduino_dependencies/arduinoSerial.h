@@ -24,8 +24,8 @@
 
 #pragma once
 
-#ifndef SRC_SERIALMAPPING_HPP_
-#define SRC_SERIALMAPPING_HPP_
+#ifndef ZARDUINO_SERIALMAPPING_H_
+#define ZARDUINO_SERIALMAPPING_H_
 
 #include <stdint.h>
 
@@ -85,4 +85,4 @@ static constexpr unsigned USEC_DELAY_PER_CHAR =
 #undef min
 #undef max
 
-#endif /* SRC_SERIALMAPPING_HPP_ */
+#endif /* ZARDUINO_SERIALMAPPING_H_ */
