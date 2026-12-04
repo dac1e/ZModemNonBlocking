@@ -46,8 +46,8 @@ public:
 
   file_pos_t mExpectedFileLen;
   file_pos_t mStartPos;
-
   file_pos_t mBytesReceived;
+  bool mBusy;
 
   // mWinEolFirstChar is needed to handle conversion option CNL when \r\n sequence is is split across different ZDATA packtets.
   bool mZdataEndedWithWinEolFirstChar;
@@ -85,7 +85,9 @@ public:
   // Set file handle and return old file handle
   file_handle_t setFileHandle(const file_handle_t fileHandle);
 
-  file_handle_t clear();
+  file_handle_t clear(const bool busy);
+
+  bool isBusy() const {return mBusy;}
 
   void confirmBytesReceived(file_pos_t writeFilePos) {
     mConfirmed.mZdataEndedWithWinEolFirstChar = mZdataEndedWithWinEolFirstChar;

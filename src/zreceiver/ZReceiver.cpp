@@ -107,6 +107,7 @@ ZReceiver::EVENT ZReceiver::beginFileTransfer(const char *const szFilePath, file
     receiveState.setFilePath(szFilePath);
     receiveState.mExpectedFileLen = expectedFileLen;
     receiveState.mStartPos = startPos;
+    receiveState.mBusy = true;
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZRPOS()", receiveState.mBytesReceived);
     getTxFrame().send_ZRPOS(HEADER_FORMAT::HEX16, receiveState.mBytesReceived);
     return switchState(RECEIVING_ZDATA, FILE_TRANSFER_STARTED);
@@ -119,10 +120,10 @@ inline ZReceiver::EVENT ZReceiver::skipFileTransfer()
     return reset(FILE_SKIPPED);
   }
 
-inline void ZReceiver::ensureCurrentFileClosed()
+inline void ZReceiver::ensureCurrentFileClosed(const bool busy)
   {
     if(mReceiveState.getFileHandle()) {
-      mWriteFileHandling.onTransferAborted(mReceiveState.clear());
+      mWriteFileHandling.onTransferAborted(mReceiveState.clear(busy));
     }
   }
 
@@ -219,7 +220,7 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
 ZReceiver::EVENT ZReceiver::onZFileReceived()
   {
     // There might be an old transfer pending. If so, abort it.
-    ensureCurrentFileClosed();
+    ensureCurrentFileClosed(true);
 
     const ZfileSubPacketParser& subPacketParser(mSubPacket);
     const char *const szFilePath = subPacketParser.getFilePath();
@@ -267,7 +268,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
 
       case RxFrame::ZCOMPL_RECEIVED:
       case RxFrame::ZFIN_RECEIVED: {
-        ensureCurrentFileClosed();
+        ensureCurrentFileClosed(false);
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum("send_ZFIN() upon", rxFrameEvent));
         getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
         return reset(SESSION_CLOSED);
@@ -275,7 +276,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
 
       case RxFrame::ZABORT_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, rxFrameEvent));
-        ensureCurrentFileClosed();
+        ensureCurrentFileClosed(false);
         return reset(SESSION_ABORTED_BY_PEER);
       }
 
@@ -458,7 +459,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
             const uint8_t *const eol = eolTypeToString(mWriteFileHandling.eolType(), eolLen);
             if(not mWriteFileHandling.write(receiveState.getFileHandle(), eol, eolLen)) {
               // write file failed.
-              ensureCurrentFileClosed();
+              ensureCurrentFileClosed(true);
               ZMODEM_LOG_ERROR(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, FATAL_FILE_ERROR));
               ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ZFERR(), write file failed. File handle",
                 receiveState.getFileHandle());
@@ -474,7 +475,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
             ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, getSession().getOwnCapabilities().zfToString(zf),
               getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
             getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
-            receiveState.clear();
+            receiveState.clear(true);
             return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETE);
           }
 
@@ -490,7 +491,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
       }
 
       case RxFrame::ZABORT_RECEIVED: {
-        ensureCurrentFileClosed();
+        ensureCurrentFileClosed(false);
         return reset(SESSION_ABORTED_BY_PEER);
       }
 
@@ -498,7 +499,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, rxFrameEvent),
           make_StringableEnum(UNEXPECTED_FRAME));
         const ReceiveState &receiveState = getReceiveState();
-        ensureCurrentFileClosed();
+        ensureCurrentFileClosed(false);
         return reset(UNEXPECTED_FRAME);
       }
 
@@ -590,7 +591,7 @@ ZReceiver::EVENT ZReceiver::reset(EVENT event)
 
 ZReceiver::EVENT ZReceiver::abortSession(EVENT event)
   {
-    ensureCurrentFileClosed();
+    ensureCurrentFileClosed(false);
     mRxFrame.abort();
     return reset(event);
   }

@@ -141,8 +141,7 @@ public:
   bool startsWith(const ELEMENT_TYPE *const array, size_t size)
     {
       const size_t end = mBegin + size;
-      const size_t overlap = end > capacity ?
-          end - capacity : 0;
+      const size_t overlap = end > capacity ? end - capacity : 0;
       if(not overlap) {
         return memcmp(&mData[mBegin], &mData[end], array) == 0;
       }

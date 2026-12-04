@@ -27,11 +27,11 @@ namespace ZModemNonBlocking {
 
 ReceiveState::ReceiveState() :
     mExpectedFileLen(0), mFileHandle(0), mStartPos(0), mBytesReceived(0),
-    mZdataEndedWithWinEolFirstChar(false)
+    mZdataEndedWithWinEolFirstChar(false), mBusy(false)
   {
   }
 
-file_handle_t ReceiveState::clear()
+file_handle_t ReceiveState::clear(const bool busy)
   {
     mZFileTransferOptions.mZF0_ConversionOptions.clear();
     mZFileTransferOptions.mZF1_ManagementOptions.clear();
@@ -41,6 +41,7 @@ file_handle_t ReceiveState::clear()
     mZdataEndedWithWinEolFirstChar = false;
     mExpectedFileLen = 0;
     mStartPos = 0;
+    mBusy = busy;
 
     file_handle_t result = mFileHandle;
     mFileHandle = 0;

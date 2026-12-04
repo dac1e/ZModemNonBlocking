@@ -71,7 +71,7 @@ public:
   ZReceiver(const IWriteFileHandling& writeFileHandling);
   void setSession(ZSession *session) override;
 
-  bool isBusy() const  {return mReceiveState.getFileHandle() != 0;}
+  bool isBusy() const  {return mReceiveState.isBusy();}
   EVENT abort();
 
   // Must be called frequently to drive the state machine
@@ -117,7 +117,7 @@ private:
   EVENT writeFile(const bool bFilePosAvailable, const RxFrame::EVENT rxFrameEvent);
   bool writeFileWithCnlConversion();
   bool writeFileTransparent();
-  void ensureCurrentFileClosed();
+  void ensureCurrentFileClosed(const bool busy);
 
   const TxFrame& getTxFrame()const {return mRxFrame.getTxFrame();}
   TxFrame& getTxFrame() {return mRxFrame.getTxFrame();}
