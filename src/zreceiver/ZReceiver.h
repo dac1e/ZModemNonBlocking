@@ -88,6 +88,7 @@ public:
   const ZSession& getSession() const {return *mSession;}
   ZSession& getSession() {return *mSession;}
 
+  void send_ZRINIT() {getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);}
 
 #if not NO_ZMODEM_TEST
 protected:

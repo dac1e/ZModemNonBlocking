@@ -61,6 +61,12 @@ public:
   // the isBusy() call returns false.
   void abort();
 
+  // Send a ZRINIT frame, so that the. TeraTerm Send dialog opens
+  // in case TeraTerm it is is already connected. Note that the
+  // update() function already has to be called frequently so that
+  // the ZRINIT frame is transmitted over the wire.
+  void send_ZRINIT() {mReceiver.send_ZRINIT();}
+
   // To be called frequently to execute the state machine.
   // Important: You need to call this function often enough, so that it can
   // empty the receive buffer fast enough to avoid a receive buffer
