@@ -48,6 +48,11 @@ bool ZSendSession::end()
     return false;
   }
 
+bool ZSendSession::isBusy() const
+  {
+    return isTxFifoBusy() || mSender.isBusy();
+  }
+
 void ZSendSession::abort()
   {
     mSender.abortSession(ZSender::SESSION_ABORTED_BY_USER);

@@ -38,29 +38,34 @@ size_t DeferredOutputStream::write(uint8_t byte)
 
 size_t DeferredOutputStream::update(const size_t maxTxBytesToProcess)
   {
-    ZMODEM_ASSERT(mOstream);
-    size_t remain = fifoSize();
-    if (remain) {
-      size_t count = (maxTxBytesToProcess == 0) || (remain < maxTxBytesToProcess) ?
-          remain : maxTxBytesToProcess;
+    if(mOstream) {
+      size_t remain = fifoSize();
+      if (remain) {
+        size_t count = (maxTxBytesToProcess == 0) || (remain < maxTxBytesToProcess) ?
+            remain : maxTxBytesToProcess;
 
-      if(mIsSerialOstream) {
-        const size_t availableForWrite = reinterpret_cast<typeof(Serial)*>(mOstream)->availableForWrite();
-        if(availableForWrite < count) {
-          count = availableForWrite;
+        if(mIsSerialOstream) {
+          const size_t availableForWrite = reinterpret_cast<typeof(Serial)*>(mOstream)->availableForWrite();
+          if(availableForWrite < count) {
+            count = availableForWrite;
+          }
+        }
+
+        if(count) {
+          const size_t written = mOstream->write(&mFifo[mPos], count);
+          mPos += written;
+          remain = mFifo.size() - mPos;
         }
       }
-
-      if(count) {
-        const size_t written = mOstream->write(&mFifo[mPos], count);
-        mPos += written;
-        remain = mFifo.size() - mPos;
+      if (!remain) {
+        clear();
       }
+      return remain;
     }
-    if (!remain) {
-      clear();
-    }
-    return remain;
+
+    // No output stream available.
+    clear();
+    return 0;
   }
 
 } /* namespace ZModemNonBlocking */

@@ -52,7 +52,7 @@ public:
   bool end();
 
   // Return true if transmission is in progress.
-  bool isBusy() const {return mSender.isBusy();}
+  bool isBusy() const;
 
   // Abort the current file transmission. The receiver is informed that
   // the transmission is to be aborted. When the function returns,

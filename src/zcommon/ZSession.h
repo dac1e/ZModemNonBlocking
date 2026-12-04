@@ -74,6 +74,11 @@ public:
       return mTxStream.update(mMaxTxBytesToProcess);
     }
 
+  bool isTxFifoBusy() const
+    {
+      return mTxStream.fifoSize() > 0;
+    }
+
   bool isEscapeAllControlCharacters() const
     {
       return mOwnCapabilities.isESCCTL() || mPeerCapabilities.isESCCTL();

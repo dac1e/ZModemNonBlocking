@@ -50,7 +50,7 @@ bool ZReceiveSession::end()
 
 bool ZReceiveSession::isBusy() const
   {
-    return mReceiver.isBusy();
+    return isTxFifoBusy() || mReceiver.isBusy();
   }
 
 void ZReceiveSession::abort()
