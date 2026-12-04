@@ -45,11 +45,6 @@ namespace ZModemNonBlocking {
 template<typename ELEMENT_TYPE, size_t CAPACITY>
 class RingBuffer {
 
-  inline int memcmp(const ELEMENT_TYPE* const begin, const ELEMENT_TYPE* const end, const ELEMENT_TYPE* const other) {
-    const size_t length = (end - begin) * sizeof(ELEMENT_TYPE);
-    return std::memcmp(begin, other, length);
-  }
-
 public:
   typedef ELEMENT_TYPE element_type;
 
@@ -138,19 +133,23 @@ public:
 
   size_t size() const {return mSize;}
 
-  bool startsWith(const ELEMENT_TYPE *const array, size_t size)
+  bool endsWith(const ELEMENT_TYPE *const array, size_t len)
     {
-      const size_t end = mBegin + size;
-      const size_t overlap = end > capacity ? end - capacity : 0;
-      if(not overlap) {
-        return memcmp(&mData[mBegin], &mData[end], array) == 0;
-      }
+      if(mSize >= len) {
+        const size_t free = capacity - mSize;
+        const size_t diff = capacity - len;
+        const size_t offset = diff - free;
+        const size_t begin = squashedIndex(mBegin + offset);
+        const size_t end = begin + len;
 
-      if(memcmp(&mData[mBegin], &mData[capacity], array) == 0) {
-        const size_t offset = capacity - mBegin;
-        return memcmp(mData, &mData[mBegin + overlap], array + offset) == 0;
-      }
+        if(end > capacity) {
+          const size_t n = capacity - begin;
+          return std::memcmp(&mData[begin], array, n) == 0 &&
+              memcmp(mData, &array[n], len - n) == 0;
 
+        }
+        return std::memcmp(&mData[begin], array, len) == 0;
+      }
       return false;
   }
 };
