@@ -70,11 +70,12 @@ void ZReceiveSession::abortSession()
     mReceiver.abortSession(ZReceiver::SESSION_ABORTED);
   }
 
-void ZReceiveSession::update()
+ZReceiver::EVENT ZReceiveSession::update()
   {
     if (hasRxStream() && hasTxStream()) {
-      mReceiver.update();
+      return mReceiver.update();
     }
+    return ZReceiver::NONE;
   }
 
 } /* namespace ZModemNonBlocking */

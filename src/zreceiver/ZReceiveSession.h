@@ -99,7 +99,7 @@ public:
   // maximum size of a ZModem frame header.
   // E.g. the 'own capabilities file buffer size' can be set 100  via
   //    getOwnCapabilities().setFileBufferSize(100);
-  void update();
+  ZReceiver::EVENT update();
 
   // Return a reference to a Capabilities object. That allows to change the
   // ZModem capabilities of this session, which will alter

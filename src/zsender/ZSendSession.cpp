@@ -68,11 +68,12 @@ bool ZSendSession::send(IBatchOfFilesProvider &fileBatchProvider)
     return mSender.sendFiles(fileBatchProvider);
   }
 
-void ZSendSession::update()
+ZSender::EVENT ZSendSession::update()
   {
     if (hasRxStream() && hasTxStream()) {
-      mSender.update();
+      return mSender.update();
     }
+    return ZSender::NONE;
   }
 
 } /* namespace ZModemNonBlocking */
