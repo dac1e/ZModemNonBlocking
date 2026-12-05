@@ -78,14 +78,14 @@ bool ZSession::rxAvailable()
       return mRxStream ?  mRxStream->available() : false;
     }
 
-    while(mRxStream->available()) {
-      int c = mTelnetRxFilter.processByte(mRxStream->read());
-      if(c != -1) {
-        return true;
+    if(not mTelnetRxFilter.available()) {
+      if(mRxStream->available()) {
+        return mTelnetRxFilter.processByte(mRxStream->read());
       }
+      return false;
     }
 
-    return false;
+    return true;
   }
 
 int ZSession::rxRead()
@@ -93,7 +93,7 @@ int ZSession::rxRead()
     if(not getIacEscape()) {
       return mRxStream ? mRxStream->read() : -1;
     }
-    return mTelnetRxFilter.getResult();
+    return mTelnetRxFilter.read();
   }
 
 ZModemNonBlocking::HEADER_FORMAT ZSession::getAllowedHeaderFormat(const HEADER_FORMAT desiredFormat) const

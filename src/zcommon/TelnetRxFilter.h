@@ -51,19 +51,26 @@ private:
 
 public:
   TelnetRxFilter() :
-      mResult(-1), state(DATA)
+    mResult(-1), state(DATA)
     {
     }
 
-  inline int processByte(uint8_t b)
+  inline bool processByte(uint8_t b)
     {
       mResult = processByte_(b);
-      return mResult;
+      return mResult >= 0;
     }
 
-  inline int getResult() const {
-      return mResult;
+  inline bool available() const {
+      return mResult >= 0;
   }
+
+  inline int read()
+    {
+      const int result = mResult;
+      mResult = -1;
+      return result;
+    }
 
   // Optional: Reset state on disconnect/reconnect
   void reset();

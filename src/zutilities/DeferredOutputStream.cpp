@@ -41,6 +41,7 @@ size_t DeferredOutputStream::write(const uint8_t *buffer, size_t size)
           charCount += mFifo.push(&buffer[i], 1, mPos) ? 1 : 0;
         }
       }
+      return charCount;
     }
     return mFifo.push(buffer, size, mPos) ? size : 0;
   }
