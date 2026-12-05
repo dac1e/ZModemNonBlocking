@@ -26,13 +26,31 @@
 
 namespace ZModemNonBlocking {
 
+static const uint8_t duplicateFF[] = {0xff, 0xff};
+
 size_t DeferredOutputStream::write(const uint8_t *buffer, size_t size)
   {
+    if(mDuplicateFF) {
+      size_t charCount = 0;
+      for(size_t i = 0; i < size; i++) {
+        if((buffer[i] == 0xff)) {
+          // Telnet-IAC-Escaping
+          charCount += mFifo.push(duplicateFF, 2, mPos) ? 2 : 0;
+        }
+        else {
+          charCount += mFifo.push(&buffer[i], 1, mPos) ? 1 : 0;
+        }
+      }
+    }
     return mFifo.push(buffer, size, mPos) ? size : 0;
   }
 
 size_t DeferredOutputStream::write(uint8_t byte)
   {
+    if((byte == 0xff) && mDuplicateFF) {
+      // Telnet-IAC-Escaping
+      return mFifo.push(duplicateFF, 2, mPos) ? 2 : 0;
+    }
     return mFifo.push(&byte, 1, mPos) ? 1 : 0;
   }
 

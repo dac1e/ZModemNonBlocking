@@ -71,6 +71,9 @@ public:
   HEADER_FORMAT getAllowedHeaderFormat(const HEADER_FORMAT desiredFormat) const;
   ZModemLogger& getLogger() const {return mLogger;}
 
+  void setIacEscape(const bool bEnable) {mTxStream.setIacEscape(bEnable);}
+  bool getIacEscape() const {return mTxStream.getIacEscape();}
+
   size_t updateTxFifo() const
     {
       return mTxStream.update(mMaxTxBytesToProcess);

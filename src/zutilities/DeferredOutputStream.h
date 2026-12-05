@@ -43,8 +43,18 @@ class DeferredOutputStream {
   size_t mPos;
   Print* mOstream;
   bool mIsSerialOstream;
+
+  // Telnet-IAC-Escaping
+  bool mDuplicateFF;
+
 public:
-  DeferredOutputStream(Print* ostream = nullptr) : mPos(0), mOstream(ostream), mIsSerialOstream(false) {}
+  DeferredOutputStream(Print *ostream = nullptr) :
+      mPos(0), mOstream(ostream), mIsSerialOstream(false), mDuplicateFF(false)
+    {
+    }
+
+  void setIacEscape(const bool bEnable) {mDuplicateFF = bEnable;}
+  bool getIacEscape() const {return mDuplicateFF;}
 
   void setOstream(typeof(Serial)* serial) {mOstream = serial; mIsSerialOstream = true;}
   void setOstream(Print* ostream) {mOstream = ostream; mIsSerialOstream = false;}

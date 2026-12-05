@@ -46,7 +46,9 @@ public:
   // ioStream can be a Serial port or any other derived Stream type object.
   // Returns true, if there is no ioStream already assigned. Otherwise
   // false. In the latter case the old ioStream must be removed first
-  // by calling end():
+  // by calling end().
+  // When the ioStream talks to a Telnet client, IacEscape must be
+  // enabled: setIacEscape(true);
   bool begin(Stream &ioStream);
 
   // Return true, if there is already an communication stream assigned.
@@ -138,6 +140,11 @@ public:
   using ZSession::getMaxTxBytesToProcess;
   using ZSession::setMaxRxBytesToProcessOnUpdate;
   using ZSession::getMaxRxBytesToProcess;
+
+  // When the ioStream talks to a Telnet client, IacEscape must be
+  // enabled: setIacEscape(true);
+  using ZSession::setIacEscape;
+  using ZSession::getIacEscape;
 
   using ZSession::getLogger;
 };
