@@ -122,8 +122,9 @@ inline ZReceiver::EVENT ZReceiver::skipFileTransfer()
 
 inline void ZReceiver::ensureCurrentFileClosed(const bool busy)
   {
-    if(mReceiveState.getFileHandle()) {
-      mWriteFileHandling.onTransferAborted(mReceiveState.clear(busy));
+    file_handle_t fileHandle = mReceiveState.clear(busy);
+    if(fileHandle) {
+      mWriteFileHandling.onTransferAborted(fileHandle);
     }
   }
 
