@@ -71,7 +71,7 @@ public:
     ELICITED_ZACK_UPON_ZDATA,
     CONTINUED_ZDATA_UPON_ZACK,
     ZFIN_SENT,
-    SESSION_ABORTED_BY_USER,
+    SESSION_ABORTED,
     SESSION_ABORTED_BY_RETRY_COUNTER,
     SESSION_ABORTED_UPON_OPEN_FILE_ERROR,
     SESSION_ABORTED_BY_PEER,
@@ -86,6 +86,7 @@ public:
   bool isBusy() const {return ((mFilesToSend != nullptr) || (getTxFifoSize() > 0));}
 
   EVENT abortSession(EVENT event);
+  EVENT abort_(EVENT event);
 
   EVENT update();
 

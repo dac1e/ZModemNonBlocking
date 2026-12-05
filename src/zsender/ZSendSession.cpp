@@ -55,7 +55,7 @@ bool ZSendSession::isBusy() const
 
 void ZSendSession::abort()
   {
-    mSender.abortSession(ZSender::SESSION_ABORTED_BY_USER);
+    mSender.abortSession(ZSender::SESSION_ABORTED);
   }
 
 bool ZSendSession::send(IBatchOfFilesProvider &fileBatchProvider)

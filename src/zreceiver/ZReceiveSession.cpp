@@ -55,7 +55,7 @@ bool ZReceiveSession::isBusy() const
 
 void ZReceiveSession::abort()
   {
-    mReceiver.abort();
+    mReceiver.abortSession(ZReceiver::SESSION_ABORTED);
   }
 
 void ZReceiveSession::update()

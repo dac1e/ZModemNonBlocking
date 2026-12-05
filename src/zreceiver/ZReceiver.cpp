@@ -521,17 +521,17 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
     return reset(NONE);
   }
 
-ZModemNonBlocking::ZReceiver::EVENT ZReceiver::abort()
+ZModemNonBlocking::ZReceiver::EVENT ZReceiver::abortSession(EVENT event)
   {
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE);
     getTxFrame().send_SESSION_ABORT();
-    return abortSession(SESSION_ABORTED);
+    return abort_(event);
   }
 
 ZReceiver::EVENT ZReceiver::onRx(const uint8_t received)
   {
     if(mSessionAbortDetector.onRx(received) == SessionAbortDetector::SESSION_ABORT_RECEIVED) {
-      const EVENT receiverEvent = abortSession(SESSION_ABORTED_BY_PEER);
+      const EVENT receiverEvent = abort_(SESSION_ABORTED_BY_PEER);
       if(receiverEvent != ZReceiver::NONE) {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxReceiverEventName, receiverEvent));
       }
@@ -589,7 +589,7 @@ ZReceiver::EVENT ZReceiver::reset(EVENT event)
     return event;
   }
 
-ZReceiver::EVENT ZReceiver::abortSession(EVENT event)
+ZReceiver::EVENT ZReceiver::abort_(EVENT event)
   {
     ensureCurrentFileClosed(false);
     mRxFrame.abort();

@@ -338,13 +338,20 @@ bool ZSender::sendFiles(IBatchOfFilesProvider &fileBatchProvider)
     return false;
   }
 
+
+ZSender::EVENT ZSender::abort_(EVENT event)
+  {
+    ensureCurrentFileClosed();
+    mRxFrame.abort();
+    return reset(event);
+  }
+
+
 ZSender::EVENT ZSender::abortSession(EVENT event)
   {
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE);
-    ensureCurrentFileClosed();
-    mRxFrame.abort();
     getTxFrame().send_SESSION_ABORT();
-    return reset(event);
+    return abort_(event);
   }
 
 ZSender::EVENT ZSender::repeat_ZFILE()

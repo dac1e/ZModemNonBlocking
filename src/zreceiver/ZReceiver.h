@@ -72,7 +72,8 @@ public:
   void setSession(ZSession *session) override;
 
   bool isBusy() const  {return mReceiveState.isBusy();}
-  EVENT abort();
+  EVENT abortSession(EVENT event);
+  EVENT abort_(EVENT event);
 
   // Must be called frequently to drive the state machine
   EVENT update();
@@ -105,7 +106,6 @@ private:
   inline EVENT do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent);
 
   EVENT reset(EVENT event);
-  EVENT abortSession(EVENT event);
 
   EVENT beginFileTransfer(const char *const szFilePath, file_pos_t startPos, file_pos_t expectedFileLen,
     const ZfileSubPacketParser &subPacketParser);
