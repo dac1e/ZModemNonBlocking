@@ -706,8 +706,9 @@ ZSender::EVENT ZSender::reset(EVENT event)
 
 inline void ZSender::ensureCurrentFileClosed()
   {
-    if (mTransmitState.getFileHandle()) {
-      mReadFileHandling.closeFile(mTransmitState.clear());
+    const file_handle_t fileHandle = mTransmitState.clear();
+    if (fileHandle) {
+      mReadFileHandling.closeFile(fileHandle);
     }
   }
 
