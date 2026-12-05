@@ -41,14 +41,14 @@ const char* const szRxFrameEventName = "rxFrameEvent";
 const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
   static const char* const szReceiverEvent[] = {
     "NONE",
-    "CORRUPTED_FRAME_RECEIVED",
-    "FILE_SKIPPED",
-    "FILE_TRANSFER_STARTED",
-    "FILE_DATA_WRITTEN",
     "FILE_TRANSFER_COMPLETE",
     "SESSION_CLOSED",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
+    "CORRUPTED_FRAME_RECEIVED",
+    "FILE_SKIPPED",
+    "FILE_TRANSFER_STARTED",
+    "FILE_DATA_WRITTEN",
     "FATAL_FILE_ERROR",
     "UNEXPECTED_FRAME",
     "ATTN_RECEIVED",
