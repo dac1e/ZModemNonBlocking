@@ -222,8 +222,7 @@ ZSender::EVENT ZSender::checkPeerCapabilitiesUpdate()
 
 ZSender::EVENT ZSender::do_WAITING_FOR_LAST_CHUNK_RESPONSE()
   {
-    Stream &rxStream = mSession->getRxStream();
-    if (not rxStream.available()) {
+    if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZEOF_RepeatPeriod)) {
         return repeat_ZEOF();
       }
@@ -262,8 +261,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_LAST_CHUNK_RESPONSE()
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZRINIT()
   {
-    Stream &rxStream = mSession->getRxStream();
-    if (not rxStream.available()) {
+    if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZRQINIT_RepeatPeriod)) {
         return repeat_ZRQINIT();
       }
@@ -361,8 +359,7 @@ ZSender::EVENT ZSender::repeat_ZFILE()
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZACK()
   {
-    Stream &rxStream = mSession->getRxStream();
-    if (not rxStream.available()) {
+    if (not mSession->rxAvailable()) {
       if (isTimerElapsed(ZACK_WAIT_PERIOD)) {
         // No ZACK for last file, so retry transfer.
         if (++mFileTransferErrorCounter >= MAX_FILE_TRANSFER_ERRORS) {
@@ -475,8 +472,7 @@ ZSender::EVENT ZSender::send_ZDATA()
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
   {
-    Stream &rxStream = mSession->getRxStream();
-    if (not rxStream.available()) {
+    if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZFIN_ResponseTimeout)) {
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "ZFIN timeout ", mZFIN_ResponseTimeout);
         return reset(DONE);
@@ -505,8 +501,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZRPOS()
   {
-    Stream &rxStream = mSession->getRxStream();
-    if (not rxStream.available()) {
+    if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZFILE_RepeatPeriod)) {
         return repeat_ZFILE();
       }
@@ -629,8 +624,7 @@ size_t ZSender::send_ZDATA_()
 ZSender::EVENT ZSender::do_TRANSMITTING_ZDATA()
   {
     ZMODEM_ASSERT(mTransmitState.getFileHandle());
-    Stream &rxStream = mSession->getRxStream();
-    if (rxStream.available()) {
+    if (mSession->rxAvailable()) {
       const RxFrame::EVENT rxFrameEvent = receive();
 
       // Note that a ZACK or ZNAK is not expected in the ZDATA transmission state.
@@ -672,11 +666,10 @@ inline bool ZSender::isTimerElapsed(const uint32_t elapseTime)
 
 RxFrame::EVENT ZSender::receive()
   {
-    Stream &rxStream = mSession->getRxStream();
     const size_t maxRxBytesToProcess = mSession->getMaxRxBytesToProcess();
     size_t i = maxRxBytesToProcess;
-    while ((not maxRxBytesToProcess || i--) && rxStream.available()) {
-      const int received = rxStream.read();
+    while ((not maxRxBytesToProcess || i--) && mSession->rxAvailable()) {
+      const int received = mSession->rxRead();
       if (mSessionAbortDetector.onRx(received) == SessionAbortDetector::SESSION_ABORT_RECEIVED) {
         const EVENT senderEvent = onAbortReceived(SESSION_ABORTED_BY_PEER);
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxSenderEventName, senderEvent));

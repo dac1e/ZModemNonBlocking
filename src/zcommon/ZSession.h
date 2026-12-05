@@ -51,7 +51,9 @@ public:
   DeferredOutputStream& getTxStream() const;
 
   void setRxStream(Stream* rxStream) {mRxStream = rxStream;}
-  Stream& getRxStream() const {ZMODEM_ASSERT(mRxStream); return *mRxStream;}
+
+  bool rxAvailable() {return mRxStream ? mRxStream->available() : false;}
+  int  rxRead() {return mRxStream ? mRxStream->read() : -1;}
 
   bool hasTxStream() const {return mTxStream.hasOsteam();}
   bool hasRxStream() const {return mRxStream != nullptr;}

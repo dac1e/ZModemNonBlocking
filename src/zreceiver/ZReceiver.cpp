@@ -567,11 +567,10 @@ ZModemNonBlocking::file_pos_t ZReceiver::getFilePos() const
 
 ZReceiver::EVENT ZReceiver::update()
   {
-    Stream &rxStream = getSession().getRxStream();
     const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
     size_t i = maxRxBytesToProcess;
-    while ((not maxRxBytesToProcess || i--) && rxStream.available()) {
-      const int c = rxStream.read();
+    while ((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
+      const int c = getSession().rxRead();
       const EVENT event = onRx(c);
       if (event != ZReceiver::NONE) {
         mSession->updateTxFifo();
