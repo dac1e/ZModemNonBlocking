@@ -61,9 +61,13 @@ public:
   // the isBusy() call returns false.
   void abort();
 
+  // Send files that are provided in the fileBatchProvider.
   // Return true on success. Return false if sending is already in progress.
   // Note that the file batch provider must exist, as long as the file
-  // transfer is in progress.
+  // transfer is in progress. Use isBusy() to check whether the file
+  // transmission is completed.
+  // When the file transmission is completed, the transfer for each
+  // file can be evaluated. Refer to TransmissionInfo::TRANSFER_RESULT
   bool send(IBatchOfFilesProvider &fileBatchProvider);
 
   // The file is transfered in chunks. A chunk the payload of a ZDATA frame
