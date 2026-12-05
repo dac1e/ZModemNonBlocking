@@ -53,11 +53,7 @@ enum class LOGLEVEL {
   FATAL_ERROR,
   ERROR,
   WARNING,
-#if ZMODEM_DEBUG
   DEBUG,
-#else
-  DEBUG = WARNING, // ZMODEM_DEBUG not available: map to warning
-#endif
 };
 
 #if ZMODEM_LOG
@@ -414,34 +410,27 @@ public:
 
 } // namespace ZModemNonBlocking
 
-
-#if ZMODEM_LOG && ZMODEM_DEBUG
-#define ZMODEM_LOG_DEBUG(source, ...)                 ZModemTest::zdelay(getSession().getLogger().log(nullptr, source, LOGLEVEL::DEBUG, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#define ZMODEM_LOG_STATE_TRANSITION(source, ...)      ZModemTest::zdelay(getSession().getLogger().logStateTransition(nullptr, source, LOGLEVEL::DEBUG, getSession().getFilePos(), ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#else
-#define ZMODEM_LOG_DEBUG(source, ...)
-#define ZMODEM_LOG_STATE_TRANSITION(source, ...)
-#endif
-
 #if ZMODEM_LOG
-#define ZMODEM_LOG_WARNING(source, ...)   ZModemTest::zdelay(getSession().getLogger().log(nullptr, source, LOGLEVEL::WARNING, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#define ZMODEM_LOG_ERROR(source, ...)     ZModemTest::zdelay(getSession().getLogger().log(nullptr, source, LOGLEVEL::ERROR, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#define ZMODEM_LOG_FATAL_ERROR(...)       ZModemTest::zdelay(getSession().getLogger().logFatalErr(__FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
+#define ZMODEM_LOGC_STATE_TRANSITION(ansiiColor, source, ...) ZModemTest::zdelay(getSession().getLogger().logStateTransition(ansiiColor, source, LOGLEVEL::DEBUG, getSession().getFilePos(), ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
+#define ZMODEM_LOGC_WARNING(ansiiColor, source, ...)          ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::WARNING, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
+#define ZMODEM_LOGC_ERROR(ansiiColor, source, ...)            ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::ERROR, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
+#define ZMODEM_LOG_FATAL_ERROR(...)                           ZModemTest::zdelay(getSession().getLogger().logFatalErr(__FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
 #else
-#define ZMODEM_LOG_WARNING(source, ...)
-#define ZMODEM_LOG_ERROR(source, ...)
+#define ZMODEM_LOGC_STATE_TRANSITION(ansiiColor, source, ...)
+#define ZMODEM_LOGC_WARNING(ansiiColor, ...)
+#define ZMODEM_LOGC_ERROR(ansiiColor, ...)
 #define ZMODEM_LOG_FATAL_ERROR(...)
 #endif
 
-#if ZMODEM_LOG && ZMODEM_LOG_WITH_COLOR
-#define ZMODEM_LOGC_DEBUG(ansiiColor, source, ...)   ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::DEBUG, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#define ZMODEM_LOGC_WARNING(ansiiColor, source, ...) ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::WARNING, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
-#define ZMODEM_LOGC_ERROR(ansiiColor, source, ...)   ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::ERROR, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
+#if ZMODEM_LOG && ZMODEM_DEBUG
+#define ZMODEM_LOGC_DEBUG(ansiiColor, source, ...)    ZModemTest::zdelay(getSession().getLogger().log(ansiiColor, source, LOGLEVEL::DEBUG, getSession().getFilePos(), mState, __FUNCTION__, ##__VA_ARGS__), USEC_DELAY_PER_CHAR)
 #else
-#define ZMODEM_LOGC_DEBUG(ansiiColor, ...)   ZMODEM_LOG_DEBUG(__VA_ARGS__)
-#define ZMODEM_LOGC_WARNING(ansiiColor, ...) ZMODEM_LOG_WARNING(__VA_ARGS__)
-#define ZMODEM_LOGC_ERROR(ansiiColor, ...)   ZMODEM_LOG_ERROR(__VA_ARGS__)
+#define ZMODEM_LOGC_DEBUG(ansiiColor, ...)
 #endif
 
+#define ZMODEM_LOG_STATE_TRANSITION(source, ...)      ZMODEM_LOGC_STATE_TRANSITION(nullptr, source, ##__VA_ARGS__)
+#define ZMODEM_LOG_DEBUG(source, ...)                 ZMODEM_LOGC_DEBUG(nullptr, source, ##__VA_ARGS__)
+#define ZMODEM_LOG_WARNING(source, ...)               ZMODEM_LOGC_WARNING(nullptr, source, ##__VA_ARGS__)
+#define ZMODEM_LOG_ERROR(source, ...)                 ZMODEM_LOGC_ERROR(nullptr, source, ##__VA_ARGS__)
 
 #endif /* SRC_UTILITIES_NULLOSTREAMHELPER_H_ */

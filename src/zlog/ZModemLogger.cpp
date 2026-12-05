@@ -44,9 +44,7 @@ const char* logLevelToString(LOGLEVEL lt) {
       "FATAL",
       "ERROR",
       "WARN ",
-#if ZMODEM_DEBUG
       "DEBUG",
-#endif
   };
   return logStrings[static_cast<size_t>(lt)];
 }
