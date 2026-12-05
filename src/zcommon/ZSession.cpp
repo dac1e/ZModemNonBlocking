@@ -72,6 +72,30 @@ DeferredOutputStream& ZSession::getTxStream() const
     return mTxStream;
   }
 
+bool ZSession::rxAvailable()
+  {
+    if(not getIacEscape()) {
+      return mRxStream ?  mRxStream->available() : false;
+    }
+
+    while(mRxStream->available()) {
+      int c = mTelnetRxFilter.processByte(mRxStream->read());
+      if(c != -1) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+int ZSession::rxRead()
+  {
+    if(not getIacEscape()) {
+      return mRxStream ? mRxStream->read() : -1;
+    }
+    return mTelnetRxFilter.getResult();
+  }
+
 ZModemNonBlocking::HEADER_FORMAT ZSession::getAllowedHeaderFormat(const HEADER_FORMAT desiredFormat) const
   {
     if (desiredFormat == HEADER_FORMAT::HEX16) {

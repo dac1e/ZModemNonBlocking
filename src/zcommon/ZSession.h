@@ -34,6 +34,7 @@
 #include "zcommon/Capabilities.h"
 #include "zcommon/HeaderFormat.h"
 #include "zcommon/ZModemAssert.h"
+#include "zcommon/TelnetRxFilter.h"
 #include "zcommon/IFilePosProvider.h"
 #include "zfilesys/file_pos_t.h"
 #include "zutilities/DeferredOutputStream.h"
@@ -52,8 +53,8 @@ public:
 
   void setRxStream(Stream* rxStream) {mRxStream = rxStream;}
 
-  bool rxAvailable() {return mRxStream ? mRxStream->available() : false;}
-  int  rxRead() {return mRxStream ? mRxStream->read() : -1;}
+  bool rxAvailable();
+  int rxRead();
 
   bool hasTxStream() const {return mTxStream.hasOsteam();}
   bool hasRxStream() const {return mRxStream != nullptr;}
@@ -71,8 +72,15 @@ public:
   HEADER_FORMAT getAllowedHeaderFormat(const HEADER_FORMAT desiredFormat) const;
   ZModemLogger& getLogger() const {return mLogger;}
 
-  void setIacEscape(const bool bEnable) {mTxStream.setIacEscape(bEnable);}
   bool getIacEscape() const {return mTxStream.getIacEscape();}
+
+  void setIacEscape(const bool bEnable) {
+      mTxStream.setIacEscape(bEnable);
+      if(not bEnable) {
+        // Clean up for next time use.
+        mTelnetRxFilter.reset();
+      }
+  }
 
   size_t updateTxFifo() const
     {
@@ -126,6 +134,8 @@ private:
 
   size_t mMaxTxBytesToProcess;
   size_t mMaxRxBytesToProcess;
+
+  TelnetRxFilter mTelnetRxFilter;
 };
 
 } /* namespace ZModemNonBlocking */
