@@ -48,12 +48,19 @@ bool ZReceiveSession::end()
     return false;
   }
 
+void ZReceiveSession::kill()
+  {
+    setRxStream(nullptr);
+    setTxStream(nullptr);
+    mReceiver.abort_(ZReceiver::SESSION_ABORTED);
+  }
+
 bool ZReceiveSession::isBusy() const
   {
     return isTxFifoBusy() || mReceiver.isBusy();
   }
 
-void ZReceiveSession::abort()
+void ZReceiveSession::abortSession()
   {
     mReceiver.abortSession(ZReceiver::SESSION_ABORTED);
   }

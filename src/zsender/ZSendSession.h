@@ -49,6 +49,8 @@ public:
   // Disconnect the ioStream from the session. Return true on success.
   // A pending transmission does reject the disconnection and false is
   // returned instead.
+  // abortSession() could be called up front in case the file transmission
+  // shall be stopped early.
   bool end();
 
   // Return true if transmission is in progress.
@@ -59,7 +61,7 @@ public:
   // there might still communication going on with the receiver. Hence
   // the update function has still to be called within loop() until
   // the isBusy() call returns false.
-  void abort();
+  void abortSession();
 
   // Send files that are provided in the fileBatchProvider.
   // Return true on success. Return false if sending is already in progress.

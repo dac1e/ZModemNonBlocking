@@ -48,8 +48,18 @@ public:
 
   // Disconnect the ioStream from the session. Return true on success.
   // A pending transmission does reject the disconnection and false is
-  // returned instead.
+  // returned instead. update() must still be called frequently.
+  // abortSession() could be called up front in case the file transmission
+  // shall be stopped early.
   bool end();
+
+  // Does the same as end(), but will not wait for a pending transmission.
+  // Note: This is a last resort. It is recommended to first call
+  // end(). If end() returned false, abortSession() shall be called.
+  // After some timeout (e.g. 10seconds) end() can be called again.
+  // kill() should only be called When the 2nd end() call still returned
+  // false.
+  void kill();
 
   // return true, if there is a file transmission in progress.
   bool isBusy() const;
@@ -59,7 +69,7 @@ public:
   // there might still communication going on with the sender. Hence
   // the update function has still to be called within loop() until
   // the isBusy() call returns false.
-  void abort();
+  void abortSession();
 
   // Send a ZRINIT frame, so that the. TeraTerm Send dialog opens
   // in case TeraTerm it is is already connected. Note that the
