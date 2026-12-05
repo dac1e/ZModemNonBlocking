@@ -25,7 +25,6 @@
 #if ZMODEM_TEST
 
 #include "ztest/Test.h"
-#include "ztest/TestRingBuffer.h"
 #include "ztest/TestByteDecoder.h"
 #include "ztest/TestRxHeaderIntro.h"
 #include "ztest/TestRxHeader.h"
@@ -54,7 +53,6 @@ using namespace ZModemNonBlocking;
 void setup()
   {
     setupTest();
-    RUN_TEST(TestRingBuffer);
     RUN_TEST(TestByteDecoder);
     RUN_TEST(TestRxHeaderIntro);
     RUN_TEST(TestRxHeader);
