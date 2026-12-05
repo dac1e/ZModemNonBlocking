@@ -32,10 +32,15 @@ ZReceiveSession::ZReceiveSession(const IWriteFileHandling &writeFileHandling) :
     initFilePosProvider(&mReceiver);
   }
 
-void ZReceiveSession::begin(Stream &zmodemIoStream)
+bool ZReceiveSession::begin(Stream &zmodemIoStream)
   {
-    setTxStream(&zmodemIoStream);
-    setRxStream(&zmodemIoStream);
+    if(not hasRxStream()) {
+      ZMODEM_ASSERT(hasTxStream() == false);
+      setTxStream(&zmodemIoStream);
+      setRxStream(&zmodemIoStream);
+      return true;
+    }
+    return false;
   }
 
 bool ZReceiveSession::end()

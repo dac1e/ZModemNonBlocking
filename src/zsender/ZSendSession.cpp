@@ -32,10 +32,15 @@ ZSendSession::ZSendSession(const IReadFileHandling &readFileHandling) :
     initFilePosProvider(&mSender);
   }
 
-void ZSendSession::begin(Stream &zmodemIoStream)
+bool ZSendSession::begin(Stream &zmodemIoStream)
   {
-    setTxStream(&zmodemIoStream);
-    setRxStream(&zmodemIoStream);
+    if(not hasRxStream()) {
+      ZMODEM_ASSERT(hasTxStream() == false);
+      setTxStream(&zmodemIoStream);
+      setRxStream(&zmodemIoStream);
+      return true;
+    }
+    return false;
   }
 
 bool ZSendSession::end()

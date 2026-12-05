@@ -44,7 +44,14 @@ public:
 
   // Connect the session to a communication stream.
   // ioStream can be a Serial port or any other derived Stream type object.
-  void begin(Stream &ioStream);
+  // Returns true, if there is no ioStream already assigned. Otherwise
+  // false. In the latter case the old ioStream must be removed first
+  // by calling end():
+  bool begin(Stream &ioStream);
+
+  // Return true, if there is already an communication stream assigned.
+  // Otherwise false;
+  bool hasIoStream() const {return base_class_t::hasRxStream();}
 
   // Disconnect the ioStream from the session. Return true on success.
   // A pending transmission does reject the disconnection and false is
