@@ -34,7 +34,7 @@ ZSendSession::ZSendSession(const IReadFileHandling &readFileHandling) :
 
 bool ZSendSession::begin(Stream &zmodemIoStream)
   {
-    if(not hasRxStream()) {
+    if(not hasTxStream()) {
       ZMODEM_ASSERT(hasTxStream() == false);
       setTxStream(&zmodemIoStream);
       setRxStream(&zmodemIoStream);

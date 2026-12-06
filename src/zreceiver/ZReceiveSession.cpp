@@ -34,7 +34,7 @@ ZReceiveSession::ZReceiveSession(const IWriteFileHandling &writeFileHandling) :
 
 bool ZReceiveSession::begin(Stream &zmodemIoStream)
   {
-    if(not hasRxStream()) {
+    if(not hasTxStream()) {
       ZMODEM_ASSERT(hasTxStream() == false);
       setTxStream(&zmodemIoStream);
       setRxStream(&zmodemIoStream);
