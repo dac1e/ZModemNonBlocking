@@ -45,6 +45,7 @@
 
 #include "zreceiver/ZReceiveSession.h"
 #include "zsender/ZSendSession.h"
+#include "zcommon/ZSessionEvent.h"
 
 using namespace ZModemNonBlocking;
 

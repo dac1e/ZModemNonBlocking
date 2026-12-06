@@ -27,6 +27,7 @@
 #ifndef ZRECEIVER_ZRECEIVESESSION_H_
 #define ZRECEIVER_ZRECEIVESESSION_H_
 
+#include "zcommon/ZSessionEvent.h"
 #include "zcommon/ZSession.h"
 #include "zreceiver/ZReceiver.h"
 
@@ -87,7 +88,7 @@ public:
   // maximum size of a ZModem frame header.
   // E.g. the 'own capabilities file buffer size' can be set 100  via
   //    getOwnCapabilities().setFileBufferSize(100);
-  ZReceiver::EVENT update();
+  ZSESSION_EVENT update();
 
   // Return a reference to a Capabilities object. That allows to change the
   // ZModem capabilities of this session, which will alter

@@ -27,6 +27,7 @@
 #ifndef DECODER_RECEIVER_H_
 #define DECODER_RECEIVER_H_
 
+#include "zcommon/ZSessionEvent.h"
 #include "zcommon/StateMachineState.h"
 #include "zdecoder/RxFrame.h"
 #include "zencoder/TxFrame.h"
@@ -49,6 +50,7 @@ public:
     SESSION_DONE,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_PEER,
+
     FILE_SKIPPED,
     FILE_TRANSFER_STARTED,
     FILE_DATA_WRITTEN,
@@ -59,6 +61,16 @@ public:
     CORRUPTED_FRAME_RECEIVED,
     ATTN_RECEIVED
   };
+
+  static ZSESSION_EVENT toSessionEvent(const enum EVENT event) {
+      if(event == SESSION_DONE) {
+        return ZSESSION_EVENT::DONE;
+      }
+      if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_PEER) {
+        return ZSESSION_EVENT::ABORTED;
+      }
+      return ZSESSION_EVENT::NONE;
+  }
 
   static const char* eventToText(const EVENT& event);
 

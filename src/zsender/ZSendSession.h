@@ -27,6 +27,7 @@
 #ifndef ZSENDER_ZSENDSESSION_H_
 #define ZSENDER_ZSENDSESSION_H_
 
+#include "zcommon/ZSessionEvent.h"
 #include "zcommon/ZSession.h"
 #include "zsender/ZSender.h"
 
@@ -110,7 +111,7 @@ public:
   // receiver were to send an error message as part of a ZSTDERR extension or a
   // ZCOMMAND—which is almost never implemented in practice—a data subpacket of
   // up to 1,024 bytes could follow.)"
-  ZSender::EVENT update();
+  ZSESSION_EVENT update();
 
   // Return a reference to a Capabilities object. That allows to change the
   // ZModem capabilities of this session, which will alter

@@ -65,9 +65,9 @@ bool ZSendSession::send(IBatchOfFilesProvider &fileBatchProvider)
     return mSender.sendFiles(fileBatchProvider);
   }
 
-ZSender::EVENT ZSendSession::update()
+ZSESSION_EVENT ZSendSession::update()
   {
-    return mSender.update();
+    return mSender.toSessionEvent(mSender.update());
   }
 
 } /* namespace ZModemNonBlocking */

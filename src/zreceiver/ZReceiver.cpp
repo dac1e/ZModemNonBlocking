@@ -44,6 +44,7 @@ const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
     "SESSION_DONE",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
+
     "FILE_SKIPPED",
     "FILE_TRANSFER_STARTED",
     "FILE_DATA_WRITTEN",

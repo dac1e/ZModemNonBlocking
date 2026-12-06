@@ -60,9 +60,9 @@ void ZReceiveSession::abortSession()
     mReceiver.abortSession(ZReceiver::SESSION_ABORTED);
   }
 
-ZReceiver::EVENT ZReceiveSession::update()
+ZSESSION_EVENT ZReceiveSession::update()
   {
-    return mReceiver.update();
+    return mReceiver.toSessionEvent(mReceiver.update());
   }
 
 } /* namespace ZModemNonBlocking */

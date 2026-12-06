@@ -27,6 +27,7 @@
 #ifndef ZSENDER_ZSENDER_H_
 #define ZSENDER_ZSENDER_H_
 
+#include "zcommon/ZSessionEvent.h"
 #include "zcommon/StateMachineState.h"
 #include "zcommon/IFilePosProvider.h"
 #include "zdecoder/RxFrame.h"
@@ -51,6 +52,32 @@ public:
   static constexpr uint16_t DEFAULT_CHUNK_SIZE  = 1024;
   static constexpr uint16_t MIN_CHUNK_SIZE = 8;
 
+  enum EVENT {
+    NONE,
+    SESSION_DONE,
+    SESSION_ABORTED,
+    SESSION_ABORTED_BY_PEER,
+    SESSION_ABORTED_BY_PEER_ZFERR,
+    SESSION_ABORTED_BY_RETRY_COUNTER,
+    SESSION_ABORTED_UPON_OPEN_FILE_ERROR,
+
+    INITIATED_ZRQINIT,
+    INITIATED_ZFILE_TRANSFER,
+    ELICITED_ZACK_UPON_ZDATA,
+    CONTINUED_ZDATA_UPON_ZACK,
+    ZFIN_SENT,
+  };
+
+  static ZSESSION_EVENT toSessionEvent(const enum EVENT event) {
+      if(event == SESSION_DONE) {
+        return ZSESSION_EVENT::DONE;
+      }
+      if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_PEER_ZFERR) {
+        return ZSESSION_EVENT::ABORTED;
+      }
+      return ZSESSION_EVENT::NONE;
+  }
+
   enum STATE {
     IDLE,
     WAITING_FOR_ZRINIT,
@@ -62,21 +89,6 @@ public:
   };
 
   static const char* stateToText(const STATE& state);
-
-  enum EVENT {
-    NONE,
-    SESSION_DONE,
-    SESSION_ABORTED,
-    SESSION_ABORTED_BY_RETRY_COUNTER,
-    SESSION_ABORTED_UPON_OPEN_FILE_ERROR,
-    SESSION_ABORTED_BY_PEER,
-    SESSION_ABORTED_BY_PEER_ZFERR,
-    INITIATED_ZRQINIT,
-    INITIATED_ZFILE_TRANSFER,
-    ELICITED_ZACK_UPON_ZDATA,
-    CONTINUED_ZDATA_UPON_ZACK,
-    ZFIN_SENT,
-  };
 
   static const char* eventToText(const EVENT& event);
 
