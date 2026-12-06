@@ -41,16 +41,16 @@ const char* const szRxFrameEventName = "rxFrameEvent";
 const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
   static const char* const szReceiverEvent[] = {
     "NONE",
-    "FILE_TRANSFER_COMPLETE",
-    "SESSION_CLOSED",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
-    "CORRUPTED_FRAME_RECEIVED",
     "FILE_SKIPPED",
     "FILE_TRANSFER_STARTED",
     "FILE_DATA_WRITTEN",
+    "FILE_TRANSFER_COMPLETED",
+    "FILE_BATCH_COMPLETED",
     "FATAL_FILE_ERROR",
     "UNEXPECTED_FRAME",
+    "CORRUPTED_FRAME_RECEIVED",
     "ATTN_RECEIVED",
   };
 
@@ -272,7 +272,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
         ensureCurrentFileClosed(false);
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum("send_ZFIN() upon", rxFrameEvent));
         getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
-        return reset(SESSION_CLOSED);
+        return reset(FILE_BATCH_COMPLETED);
       }
 
       case RxFrame::ZABORT_RECEIVED: {
@@ -477,7 +477,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
               getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
             getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
             receiveState.clear(true);
-            return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETE);
+            return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETED);
           }
 
           // File couldn't be closed

@@ -288,7 +288,7 @@ void TestStateMachines::testFileTransfer(const ZFileTransferOptions (&fileTransf
         break;
       }
 
-      if(receiverEvent == ZReceiver::SESSION_CLOSED) {
+      if(receiverEvent == ZReceiver::FILE_BATCH_COMPLETED) {
         assertFiles(reference);
         break;
       }

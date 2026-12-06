@@ -181,7 +181,7 @@ void TestManagementOptions::testFileTransfer(const ZFileTransferOptions (&fileTr
         break;
       }
 
-      if(receiverEvent == ZReceiver::SESSION_CLOSED) {
+      if(receiverEvent == ZReceiver::FILE_BATCH_COMPLETED) {
         assertFiles(expected);
         break;
       }

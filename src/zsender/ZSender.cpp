@@ -48,17 +48,17 @@ static const char* const szRxFrameEventName = "rxFrameEvent";
 const char* ZSender::eventToText(const ZSender::EVENT& event) {
   static const char* const szSenderEvent[] = {
     "NONE",
-    "DONE",
-    "INITIATED_ZRQINIT",
-    "INITIATED_ZFILE_TRANSFER",
-    "ELICITED_ZACK_UPON_ZDATA",
-    "CONTINUED_ZDATA_UPON_ZACK",
-    "ZFIN_SENT",
+    "SESSION_DONE",
     "SESSION_ABORTED_BY_USER",
     "SESSION_ABORTED_BY_RETRY_COUNTER",
     "SESSION_ABORTED_UPON_OPEN_FILE_ERROR",
     "SESSION_ABORTED_BY_PEER",
     "SESSION_ABORTED_BY_PEER_ZFERR",
+    "INITIATED_ZRQINIT",
+    "INITIATED_ZFILE_TRANSFER",
+    "ELICITED_ZACK_UPON_ZDATA",
+    "CONTINUED_ZDATA_UPON_ZACK",
+    "ZFIN_SENT",
   };
 
   return szSenderEvent[event];
@@ -162,7 +162,7 @@ ZModemNonBlocking::ZSender::EVENT ZSender::do_IDLE()
       startTimer();
       return switchState(WAITING_FOR_ZRINIT, INITIATED_ZRQINIT);
     }
-    return DONE;
+    return SESSION_DONE;
   }
 
 ZSender::EVENT ZSender::send_ZFILE(ZSender::EVENT event)
@@ -482,7 +482,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
     if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZFIN_ResponseTimeout)) {
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "ZFIN timeout ", mZFIN_ResponseTimeout);
-        return reset(DONE);
+        return reset(SESSION_DONE);
       }
       return NONE;
     }
@@ -494,7 +494,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
 
       case RxFrame::ZFIN_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, event));
-        return reset(DONE);
+        return reset(SESSION_DONE);
       }
 
       default:
