@@ -104,26 +104,6 @@ static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE
     return firmwareUpdateCommandDetected;
   }
 
-static const bool endsWith(const char* const string, const char* const pattern) {
-  const size_t stringSize = strlen(string);
-  const size_t patternLen = strlen(pattern);
-  if (patternLen > stringSize) {
-    return false;
-  }
-  return std::memcmp(&string[stringSize - patternLen], pattern, patternLen) == 0;
-}
-
-static bool isTextFile(const char* const filePath) {
-  static const char* const textFileExtensions[] = {".bat", ".txt",".cpp",".h",".c"};
-
-  for(size_t i=0; i < ARRAY_SIZE(textFileExtensions); i++) {
-    if(endsWith(filePath, textFileExtensions[i])) {
-      return true;
-    }
-  }
-  return false;
-}
-
 // Derive an own file handling class, just to dump the received files.
 class MyFileHandling : public WriteFileHandling {
   typedef WriteFileHandling base_class_t;
@@ -133,7 +113,7 @@ public:
     {
       const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
       ZMODEM_DEBUG_SERIAL.print(filePath);
-      ZMODEM_DEBUG_SERIAL.print(" transfer aborted. ");
+      ZMODEM_DEBUG_SERIAL.println(" transfer aborted. ");
 
       // Never forget to call the base class implementation.
       return base_class_t::onTransferAborted(fileHandle);
@@ -144,29 +124,15 @@ public:
     {
       const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
       ZMODEM_DEBUG_SERIAL.print(filePath);
-      ZMODEM_DEBUG_SERIAL.print(" transfer successfully completed. ");
+      ZMODEM_DEBUG_SERIAL.println(" transfer successfully completed. ");
       // Never forget to call the base class implementation.
       return base_class_t::onTransferComplete(fileHandle);
     }
 
-  // Dump the file on ZMODEM_DEBUG_SERIAL and then delete it.
   bool closeFile(const file_handle_t fileHandle) const override
     {
       if(fileHandle) {
-        const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
-        ZMODEM_DEBUG_SERIAL.print("Dumping file ");
-        ZMODEM_DEBUG_SERIAL.print(filePath);
-        const bool bBinary = not isTextFile(filePath);
-        if (bBinary) {
-          ZMODEM_DEBUG_SERIAL.println(" as binary: ");
-        } else {
-          ZMODEM_DEBUG_SERIAL.println(" as text: ");
-        }
-        RamFileSystem::dumpFile(ZMODEM_DEBUG_SERIAL, filePath, bBinary);
-        ZMODEM_DEBUG_SERIAL.println();
-
         const bool result = base_class_t::closeFile(fileHandle);
-        base_class_t::deleteFile(filePath);
         return result;
       }
       ZMODEM_DEBUG_SERIAL.println("Warning, closeFile called with NULL file handle.");
@@ -226,8 +192,8 @@ void setup()
   receiveSession.setMaxTxBytesToProcessOnUpdate(16);
 
   ZMODEM_SERIAL.println("**** ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ****");
+  ZMODEM_SERIAL.println("**** Warning: When uploading big files, the Arduino could run out of memory. *");
   ZMODEM_SERIAL.println(szUsage);
-  ZMODEM_SERIAL.println("Warning: When uploading big files, the Arduino could run out of memory.");
 }
 
 static ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE(UPLOAD_COMMAND)> commandBuffer;
@@ -265,6 +231,14 @@ void loop()
         ZMODEM_SERIAL.println("Receive Session done.");
         break;
     }
+    ZMODEM_SERIAL.println();
+    ZMODEM_SERIAL.println("**** The following files arrived on Arduino: ****");
+    ZMODEM_SERIAL.println();
+    RamFileSystem::dumpAllFileSystemFiles(ZMODEM_SERIAL, ".bat,.txt,.cpp,.h,.c");
+
+    // This demo erases all received files after being dumped.
+    RamFileSystem::formatFileSystem();
+
     ZMODEM_SERIAL.println(szUsage);
   }
 }

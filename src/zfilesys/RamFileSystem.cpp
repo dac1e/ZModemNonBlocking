@@ -19,7 +19,6 @@
 namespace ZModemNonBlocking {
 
 namespace RamFileSystem {
-  static constexpr size_t MAX_FILES = 8;
 
   struct FileStub {
     DynamicByteArray mFileContents;
@@ -42,8 +41,6 @@ namespace RamFileSystem {
 
   // The index within this array is the file handle.
   static char* gFilePaths[MAX_FILES+1];
-
-
 
   inline FileStub& getFile(const file_handle_t fileHandle)
   {
@@ -127,21 +124,62 @@ void dumpFile(NullSaveOstream<Stream> &output, const char *const filePath, bool 
     dumpFile_(output, handle, binary);
   }
 
-  void dumpFile(Stream &output, const char *const filePath, bool binary) {
-      const file_handle_t handle = filePathToHandle_(filePath);
-      dumpFile_(output, handle, binary);
+void dumpFile(Stream &output, const char *const filePath, bool binary)
+  {
+    const file_handle_t handle = filePathToHandle_(filePath);
+    dumpFile_(output, handle, binary);
   }
 
-  std::time_t modificationTime(const char *const filePath) {
-      const file_handle_t handle = filePathToHandle_(filePath);
-      if(handle) {
-        const FileStub &file = getFile(handle);
-        return file.mModificationTime;
+static bool fileMatchesExtension(const char *const filePath, const char *const commaSeparatedExtensions)
+  {
+    const char *const filePathExtension = std::strrchr(filePath, '.');
+    if(filePathExtension) {
+      const char *pNextExtension = commaSeparatedExtensions;
+      while(pNextExtension) {
+        const char *pNextExtensionEnd = std::strchr(pNextExtension, ',');
+        const size_t n = pNextExtensionEnd - pNextExtension;
+        if(pNextExtensionEnd) {
+          if(std::strncmp(filePathExtension, pNextExtension, n)) {
+            return true;
+          }
+        } else {
+          if(std::strcmp(filePathExtension, pNextExtension)) {
+            return true;
+          }
+        }
+        pNextExtension = pNextExtensionEnd ? pNextExtensionEnd + 1 : nullptr;
       }
-      return 0;
+    }
+    return false;
   }
 
-  const uint8_t* fileContents(const char *const filePath) {
+void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions)
+  {
+    for(size_t i = 0; i < MAX_FILES; i++) {
+      if(gFilePaths[i + 1]) {
+        output.print(gFilePaths[i + 1]);
+        output.println(", contents: ");
+        output.println("-------->");
+        dumpFile(output, gFilePaths[i + 1], not fileMatchesExtension(gFilePaths[i + 1],
+          textFileExtensions));
+        output.println("<-------");
+        output.println();
+      }
+    }
+  }
+
+std::time_t modificationTime(const char *const filePath)
+  {
+    const file_handle_t handle = filePathToHandle_(filePath);
+    if(handle) {
+      const FileStub &file = getFile(handle);
+      return file.mModificationTime;
+    }
+    return 0;
+  }
+
+const uint8_t* fileContents(const char *const filePath)
+  {
     const file_handle_t handle = filePathToHandle_(filePath);
     if(handle) {
       const FileStub &file = getFile(handle);
@@ -150,7 +188,8 @@ void dumpFile(NullSaveOstream<Stream> &output, const char *const filePath, bool 
     return nullptr;
   }
 
-  const char* fileContentsAsString(const char *const filePath) {
+const char* fileContentsAsString(const char *const filePath)
+  {
     const file_handle_t handle = filePathToHandle_(filePath);
     if(handle) {
       const FileStub &file = getFile(handle);
@@ -159,8 +198,9 @@ void dumpFile(NullSaveOstream<Stream> &output, const char *const filePath, bool 
     return nullptr;
   }
 
-  void formatFileSystem() {
-    for(file_handle_t fileHandle = 1; fileHandle< ARRAY_SIZE(gFilePaths); fileHandle++) {
+void formatFileSystem()
+  {
+    for(file_handle_t fileHandle = 1; fileHandle < ARRAY_SIZE(gFilePaths); fileHandle++) {
       if(gFilePaths[fileHandle]) {
         deleteFile_(fileHandle);
       }

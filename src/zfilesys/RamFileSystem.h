@@ -24,7 +24,9 @@ class Stream;
 
 namespace ZModemNonBlocking {
 
-namespace RamFileSystem {
+namespace RamFileSystem { // File system for demo purpose.
+  static constexpr size_t MAX_FILES = 8;
+
   extern void formatFileSystem();
   extern const char* fileHandleToFilePath(file_handle_t handle);
   extern const uint8_t* fileContents(const char *const filePath);
@@ -32,6 +34,8 @@ namespace RamFileSystem {
   extern const char* fileContentsAsString(const char *const filePath);
   extern void dumpFile(Stream &output, const char *const filePath, bool binary);
   extern void dumpFile(NullSaveOstream<Stream> &output, const char *const filePath, bool binary);
+  extern void dumpAllFileSystemFiles(Stream &output,
+    const char *const textFileExtensions /* Comma separated. E.g. ".txt,.cpp,.h" */);
 } // namespace RamFileSystem
 
 class WriteFileHandling : public IWriteFileHandling {
