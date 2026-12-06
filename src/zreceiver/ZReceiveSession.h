@@ -52,9 +52,13 @@ public:
   // enabled: setIacEscape(true);
   bool begin(Stream &ioStream);
 
-  // Return true, if there is already an communication stream assigned.
+  // Return true, if there is an communication stream assigned.
   // Otherwise false;
   bool hasIoStream() const {return base_class_t::hasRxStream();}
+
+  // Return true, if the receiver is listening for a file transfer to
+  // begin, or a file transfer is already in progress. Otherwise false.
+  bool isActive() const {return hasIoStream();}
 
   // Disconnect the ioStream from the session.
   void end();

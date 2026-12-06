@@ -25,12 +25,13 @@
 #if not NO_ZMODEM_RECEIVER_DEMO // For easier library development by author. Can be removed together with the #endif at the bottom.
 
 #include <algorithm>
-
-#include "ZModemNonBlocking.h"
-#include "zfilesys/RamFileSystem.h"
-#include "zarduino_dependencies/arduinoSerial.h"
-
 #include <Arduino.h>
+
+#include "zarduino_dependencies/arduinoSerial.h"
+#include "zutilities/RingBuffer.h"
+#include "zfilesys/RamFileSystem.h"
+#include "ZModemNonBlocking.h"
+
 // Delete Arduino macros that are in conflict with std::min and std::max
 #undef min
 #undef max
@@ -72,6 +73,36 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
     #define RX_BUFFER_LIMIT 128
   #endif
 #endif
+
+static const char* const szUsage = "Type 'upload <enter>' to start ZModem receiver.";
+
+// The command for starting the zmodem communication.
+static const char UPLOAD_COMMAND[] = {'u', 'p', 'l', 'o', 'a', 'd', '\n'};
+static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE(UPLOAD_COMMAND)> &cmdBuf,
+  Stream &ioStream)
+  {
+    bool firmwareUpdateCommandDetected = false;
+    // There is currently no client performing zmodem transfer
+    while(ioStream.available()) {
+      const uint8_t c = ioStream.read();
+      if(c != '\r') {
+        cmdBuf.push(c);
+      }
+      if(c == '\n') {
+        // See if we got a upload command.
+        if(cmdBuf.endsWith(UPLOAD_COMMAND,
+          ARRAY_SIZE(UPLOAD_COMMAND))) {
+          // Yes, start zmodem transfer on this client.
+          firmwareUpdateCommandDetected = true;
+          cmdBuf.reset();
+          ioStream.println("ZModem Receive Session started, waiting for files.");
+        } else {
+          ioStream.println(szUsage);
+        }
+      }
+    }
+    return firmwareUpdateCommandDetected;
+  }
 
 static const bool endsWith(const char* const string, const char* const pattern) {
   const size_t stringSize = strlen(string);
@@ -194,13 +225,48 @@ void setup()
   receiveSession.setMaxRxBytesToProcessOnUpdate(16);
   receiveSession.setMaxTxBytesToProcessOnUpdate(16);
 
-  receiveSession.begin(ZMODEM_SERIAL);
+  ZMODEM_SERIAL.println("**** ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ****");
+  ZMODEM_SERIAL.println(szUsage);
+  ZMODEM_SERIAL.println("Warning: When uploading big files, the Arduino could run out of memory.");
 }
+
+static ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE(UPLOAD_COMMAND)> commandBuffer;
+static uint32_t uploadStartTime = 0;
 
 // The loop function is called in an endless loop
 void loop()
 {
-  receiveSession.update();
+  if(not receiveSession.isActive()) {
+    if(checkForUploadCommand(commandBuffer, ZMODEM_SERIAL)) {
+      receiveSession.begin(ZMODEM_SERIAL);
+      // send_ZRINIT() will let pop up the Tera Term send dialog,
+      // when TERATERM.INI has set ZmodemAuto=on.
+      receiveSession.send_ZRINIT();
+      uploadStartTime = millis();
+    }
+  } else {
+    if(not receiveSession.isBusy()) {
+      if(millis() - uploadStartTime > 60000) {
+        // Timeout after 60 seconds
+        receiveSession.end();
+        ZMODEM_SERIAL.println("No file transfer started, Receive Session stopped by timeout.");
+      }
+    }
+  }
+
+  const ZSESSION_EVENT sessionEvent = receiveSession.update();
+  if(sessionEvent != ZSESSION_EVENT::NONE) {
+    receiveSession.end();
+    switch(sessionEvent) {
+      case ZSESSION_EVENT::ABORTED:
+        ZMODEM_SERIAL.println("Receive Session aborted.");
+        break;
+      case ZSESSION_EVENT::DONE:
+        ZMODEM_SERIAL.println("Receive Session done.");
+        break;
+    }
+    ZMODEM_SERIAL.println(szUsage);
+  }
 }
 
 #endif // #if not NO_ZMODEM_RECEIVER_DEMO
