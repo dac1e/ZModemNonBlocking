@@ -43,14 +43,11 @@ bool ZSendSession::begin(Stream &zmodemIoStream)
     return false;
   }
 
-bool ZSendSession::end()
+void ZSendSession::end()
   {
-    if (!isBusy()) {
-      setRxStream(nullptr);
-      setTxStream(nullptr);
-      return true;
-    }
-    return false;
+    setRxStream(nullptr);
+    setTxStream(nullptr);
+    mSender.abort_(ZSender::SESSION_ABORTED);
   }
 
 bool ZSendSession::isBusy() const

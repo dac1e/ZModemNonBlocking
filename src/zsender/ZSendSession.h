@@ -55,12 +55,8 @@ public:
   // Otherwise false;
   bool hasIoStream() const {return base_class_t::hasRxStream();}
 
-  // Disconnect the ioStream from the session. Return true on success.
-  // A pending transmission does reject the disconnection and false is
-  // returned instead.
-  // abortSession() could be called up front in case the file transmission
-  // shall be stopped early.
-  bool end();
+  // Disconnect the ioStream from the session.
+  void end();
 
   // Return true if transmission is in progress.
   bool isBusy() const;
