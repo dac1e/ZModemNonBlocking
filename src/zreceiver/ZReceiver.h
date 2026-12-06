@@ -46,6 +46,7 @@ class ZReceiver : public IFilePosProvider {
 public:
   enum EVENT {
     NONE,
+    SESSION_DONE,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_PEER,
     FILE_SKIPPED,
@@ -63,7 +64,8 @@ public:
 
   enum STATE {
     WAITING_FOR_ZFILE,
-    RECEIVING_ZDATA
+    RECEIVING_ZDATA,
+    WAITING_FOR_ZFIN_SENT,
   };
 
   static const char* stateToText(const STATE& state);

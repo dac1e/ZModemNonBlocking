@@ -64,7 +64,8 @@ size_t DeferredOutputStream::update(const size_t maxTxBytesToProcess)
             remain : maxTxBytesToProcess;
 
         if(mIsSerialOstream) {
-          const size_t availableForWrite = reinterpret_cast<typeof(Serial)*>(mOstream)->availableForWrite();
+          const size_t availableForWrite =
+              reinterpret_cast<typeof(Serial)*>(mOstream)->availableForWrite();
           if(availableForWrite < count) {
             count = availableForWrite;
           }
