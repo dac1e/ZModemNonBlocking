@@ -70,10 +70,7 @@ bool ZSendSession::send(IBatchOfFilesProvider &fileBatchProvider)
 
 ZSender::EVENT ZSendSession::update()
   {
-    if (hasRxStream() && hasTxStream()) {
-      return mSender.update();
-    }
-    return ZSender::NONE;
+    return mSender.update();
   }
 
 } /* namespace ZModemNonBlocking */

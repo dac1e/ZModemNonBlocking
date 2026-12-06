@@ -39,7 +39,7 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 
 // Map ZMODEM serial
 #ifndef ZMODEM_SERIAL
-#define ZMODEM_SERIAL               RX0_TX0   // defined in "zarduino_dependencies/arduinoSerial.h"
+#define ZMODEM_SERIAL                     RX0_TX0   // defined in "zarduino_dependencies/arduinoSerial.h"
 #endif
 
 // Map debug serial
@@ -48,9 +48,9 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 // true.
 #ifndef ZMODEM_DEBUG_SERIAL
   #ifdef ARDUINO_SAM_DUE
-    #define ZMODEM_DEBUG_SERIAL            SerialUSB // only available on Arduino Due
+    #define ZMODEM_DEBUG_SERIAL           SerialUSB // only available on Arduino Due
   #else
-    #define ZMODEM_DEBUG_SERIAL            RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
+    #define ZMODEM_DEBUG_SERIAL           RX1_TX1   // defined in "zarduino_dependencies/arduinoSerial.h"
   #endif
 #endif
 
