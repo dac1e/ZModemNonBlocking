@@ -139,11 +139,11 @@ static bool fileMatchesExtension(const char *const filePath, const char *const c
         const char *pNextExtensionEnd = std::strchr(pNextExtension, ',');
         const size_t n = pNextExtensionEnd - pNextExtension;
         if(pNextExtensionEnd) {
-          if(std::strncmp(filePathExtension, pNextExtension, n)) {
+          if(std::strncmp(filePathExtension, pNextExtension, n) == 0) {
             return true;
           }
         } else {
-          if(std::strcmp(filePathExtension, pNextExtension)) {
+          if(std::strcmp(filePathExtension, pNextExtension) == 0) {
             return true;
           }
         }

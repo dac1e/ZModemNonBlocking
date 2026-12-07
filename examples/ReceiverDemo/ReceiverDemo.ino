@@ -78,30 +78,30 @@ static const char* const szUsage = "Type 'upload <enter>' to start ZModem receiv
 
 // The command for starting the zmodem communication.
 static const char UPLOAD_COMMAND[] = {'u', 'p', 'l', 'o', 'a', 'd', '\n'};
-static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE(UPLOAD_COMMAND)> &cmdBuf,
+static constexpr size_t CMD_BUFFER_SIZE = (ARRAY_SIZE(UPLOAD_COMMAND));
+static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> &cmdBuf,
   Stream &ioStream)
   {
-    bool firmwareUpdateCommandDetected = false;
+    bool uploadCommandDetected = false;
     // There is currently no client performing zmodem transfer
     while(ioStream.available()) {
       const uint8_t c = ioStream.read();
-      if(c != '\r') {
-        cmdBuf.push(c);
-      }
-      if(c == '\n') {
+      if(c == '\n' || c == '\r') {
         // See if we got a upload command.
+        cmdBuf.push('\n');
         if(cmdBuf.endsWith(UPLOAD_COMMAND,
           ARRAY_SIZE(UPLOAD_COMMAND))) {
           // Yes, start zmodem transfer on this client.
-          firmwareUpdateCommandDetected = true;
-          cmdBuf.reset();
+          uploadCommandDetected = true;
           ioStream.println("ZModem Receive Session started, waiting for files.");
         } else {
           ioStream.println(szUsage);
         }
+      } else {
+        cmdBuf.push(c);
       }
     }
-    return firmwareUpdateCommandDetected;
+    return uploadCommandDetected;
   }
 
 // Derive an own file handling class, just to dump the received files.
@@ -197,7 +197,7 @@ void setup()
   ZMODEM_SERIAL.println(szUsage);
 }
 
-static ZModemNonBlocking::RingBuffer<char, ARRAY_SIZE(UPLOAD_COMMAND)> commandBuffer;
+static ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> commandBuffer;
 static uint32_t uploadStartTime = 0;
 
 // The loop function is called in an endless loop
