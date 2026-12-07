@@ -50,6 +50,7 @@ public:
     SESSION_DONE,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_PEER,
+    SESSION_ABORTED_BY_DISC_SPACE_LIMIT,
 
     FILE_SKIPPED,
     FILE_TRANSFER_STARTED,
@@ -77,7 +78,7 @@ public:
   enum STATE {
     WAITING_FOR_ZFILE,
     RECEIVING_ZDATA,
-    WAITING_FOR_ZFIN_SENT,
+    WAITING_TX_FIFO_EMPTY,
   };
 
   static const char* stateToText(const STATE& state);
@@ -87,7 +88,9 @@ public:
 
   bool isBusy() const  {return mReceiveState.isBusy();}
   EVENT abortSession(EVENT event);
-  EVENT abort_(EVENT event);
+
+  EVENT abort_(const EVENT event, const STATE state);
+  EVENT abort_(const EVENT event) {return abort_(event, WAITING_FOR_ZFILE);};
 
   // Must be called frequently to drive the state machine
   EVENT update();
@@ -119,7 +122,8 @@ private:
   inline EVENT do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEvent);
   inline EVENT do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent);
 
-  EVENT reset(EVENT event);
+  EVENT reset(const EVENT event, const STATE state);
+  EVENT reset(const EVENT event) {return reset(event, WAITING_FOR_ZFILE);};
 
   EVENT beginFileTransfer(const char *const szFilePath, file_pos_t startPos, file_pos_t expectedFileLen,
     const ZfileSubPacketParser &subPacketParser);
@@ -147,6 +151,7 @@ private:
   SubPacket mSubPacket;
   Header mHeader;
 
+  EVENT mSessionClosureEvent;
 };
 
 extern const char* const szUnhandledOverwriteLogic;

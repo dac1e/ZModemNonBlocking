@@ -44,6 +44,7 @@ const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
     "SESSION_DONE",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
+    "SESSION_ABORTED_BY_DISC_SPACE_OVERRUN",
 
     "FILE_SKIPPED",
     "FILE_TRANSFER_STARTED",
@@ -78,7 +79,7 @@ template<> const uint32_t StateMachineState<ZReceiver::STATE>::mLogSource = MY_L
 
 ZReceiver::ZReceiver(const IWriteFileHandling &writeFileHandling) :
     mWriteFileHandling(writeFileHandling), mSession(nullptr), mState(WAITING_FOR_ZFILE),
-    mRxFrame(writeFileHandling)
+    mRxFrame(writeFileHandling), mSessionClosureEvent(SESSION_DONE)
   {
   }
 
@@ -139,10 +140,13 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
       return skipFileTransfer();
     }
 
-    const bool isResume = receiveState.getConversionOptions().get() == CONVERSION_OPTIONS::ZCRESUM;
     const MANAGEMENT_OPTIONS &managementOptions = receiveState.getManagementOptions();
     const file_pos_t expectedFileLen = subPacketParser.getFileLen();
+    if(mWriteFileHandling.fileSystemCurrentFreeBytes() >= expectedFileLen) {
+      abortSession(SESSION_ABORTED_BY_DISC_SPACE_LIMIT);
+    }
 
+    const bool isResume = receiveState.getConversionOptions().get() == CONVERSION_OPTIONS::ZCRESUM;
     if(isResume) {
       switch(managementOptions.getOverwriteLogic()) {
         case MANAGEMENT_OPTIONS::ZMAPND:
@@ -272,10 +276,10 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
 
       case RxFrame::ZCOMPL_RECEIVED:
       case RxFrame::ZFIN_RECEIVED: {
-        ensureCurrentFileClosed(false);
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum("send_ZFIN() upon", rxFrameEvent));
         getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
-        return switchState(WAITING_FOR_ZFIN_SENT, FILE_BATCH_COMPLETED);
+        mSessionClosureEvent = SESSION_DONE;
+        return reset(FILE_BATCH_COMPLETED, WAITING_TX_FIFO_EMPTY);
       }
 
       case RxFrame::ZABORT_RECEIVED: {
@@ -528,7 +532,8 @@ ZModemNonBlocking::ZReceiver::EVENT ZReceiver::abortSession(EVENT event)
   {
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE);
     getTxFrame().send_SESSION_ABORT();
-    return abort_(event);
+    mSessionClosureEvent = event;
+    return abort_(NONE, WAITING_TX_FIFO_EMPTY);
   }
 
 ZReceiver::EVENT ZReceiver::onRx(const uint8_t received)
@@ -570,7 +575,7 @@ ZModemNonBlocking::file_pos_t ZReceiver::getFilePos() const
 
 ZReceiver::EVENT ZReceiver::update()
   {
-    if(mState != WAITING_FOR_ZFIN_SENT) {
+    if(mState != WAITING_TX_FIFO_EMPTY) {
       const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
       size_t i = maxRxBytesToProcess;
       while ((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
@@ -591,22 +596,22 @@ ZReceiver::EVENT ZReceiver::update()
     }
 
     // Tx fifo empty.
-    return reset(SESSION_DONE);
+    return reset(mSessionClosureEvent);
   }
 
-ZReceiver::EVENT ZReceiver::reset(EVENT event)
+ZReceiver::EVENT ZReceiver::reset(const EVENT event, const STATE state)
   {
     mSubPacket.clear();
     mHeader.clear();
-    mState = WAITING_FOR_ZFILE;
+    mState = state;
     return event;
   }
 
-ZReceiver::EVENT ZReceiver::abort_(EVENT event)
+ZReceiver::EVENT ZReceiver::abort_(const EVENT event, const STATE state)
   {
     ensureCurrentFileClosed(false);
     mRxFrame.abort();
-    return reset(event);
+    return reset(event, state);
   }
 
 } /* namespace ZModemNonBlocking */

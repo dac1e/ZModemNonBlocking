@@ -36,6 +36,9 @@ namespace RamFileSystem {
     void clear() {mFileContents.clear(); mWritePosition = 0;}
   };
 
+  // This 'file system cannot store more bytes
+  static size_t gFileSysMaxSize = ZMODEM_RAM_FILESYS_MAX_SIZE;
+
   // This 'file system' can handle up to MAX_FILES files.
   static FileStub gFiles[MAX_FILES];
 
@@ -156,11 +159,12 @@ static bool fileMatchesExtension(const char *const filePath, const char *const c
 void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions)
   {
     for(size_t i = 0; i < MAX_FILES; i++) {
-      if(gFilePaths[i + 1]) {
-        output.print(gFilePaths[i + 1]);
+      const file_handle_t fileHandle = i + 1;
+      if(gFilePaths[fileHandle]) {
+        output.print(gFilePaths[fileHandle]);
         output.println(", contents: ");
         output.println("-------->");
-        dumpFile(output, gFilePaths[i + 1], not fileMatchesExtension(gFilePaths[i + 1],
+        dumpFile(output, gFilePaths[fileHandle], not fileMatchesExtension(gFilePaths[fileHandle],
           textFileExtensions));
         output.println("<-------");
         output.println();
@@ -207,7 +211,28 @@ void formatFileSystem()
     }
   }
 
-} // namespace FileSystemEmulator
+void setFileSysMaxSize(file_pos_t maxSize)
+  {
+    gFileSysMaxSize = maxSize;
+  }
+
+file_pos_t fileSystemCurrentFreeBytes()
+  {
+    file_pos_t consumed = 0;
+    for(size_t i = 0; i < MAX_FILES; i++) {
+      const file_handle_t fileHandle = i + 1;
+      if(gFilePaths[fileHandle]) {
+        const FileStub &file = getFile(fileHandle);
+        consumed += std::strlen(gFilePaths[fileHandle]) + file.mFileContents.size() + sizeof(FileStub);
+      }
+    }
+    const file_pos_t freeBytes = consumed < gFileSysMaxSize ?
+        gFileSysMaxSize - consumed : 0;
+
+    return freeBytes;
+  }
+
+} // namespace RamFileSystem
 
 using namespace RamFileSystem;
 
@@ -321,7 +346,7 @@ bool WriteFileHandling::canReceiveFile(const char *const filePath) const
 
 file_pos_t WriteFileHandling::fileSystemCurrentFreeBytes() const
   {
-    return 0;
+    return RamFileSystem::fileSystemCurrentFreeBytes();
   }
 
 EOL_TYPE WriteFileHandling::eolType() const

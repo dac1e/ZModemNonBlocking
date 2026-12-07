@@ -16,6 +16,10 @@
 #include "zutilities/DynamicByteArray.h"
 #include "zutilities/NullSaveOstream.h"
 
+#ifndef ZMODEM_RAM_FILESYS_MAX_SIZE
+#define ZMODEM_RAM_FILESYS_MAX_SIZE (0x10000);
+#endif
+
 #if not defined ARRAY_SIZE
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof(a[0]))
 #endif
@@ -27,6 +31,8 @@ namespace ZModemNonBlocking {
 namespace RamFileSystem { // File system for demo purpose.
   static constexpr size_t MAX_FILES = 8;
 
+  extern file_pos_t fileSystemCurrentFreeBytes();
+  extern void setFileSysMaxSize(file_pos_t maxSize);
   extern void formatFileSystem();
   extern const char* fileHandleToFilePath(file_handle_t handle);
   extern const uint8_t* fileContents(const char *const filePath);
@@ -42,8 +48,8 @@ class WriteFileHandling : public IWriteFileHandling {
 public:
   WriteFileHandling();
 
-  const char* fileHandleToFilePath(file_handle_t handle) const override;
   file_pos_t fileSystemCurrentFreeBytes() const override;
+  const char* fileHandleToFilePath(file_handle_t handle) const override;
 
   EOL_TYPE eolType() const override;
   bool canReceiveFile(const char *const filePath) const override;
