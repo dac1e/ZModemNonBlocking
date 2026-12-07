@@ -40,10 +40,10 @@ namespace RamFileSystem {
   static size_t gFileSysMaxSize = ZMODEM_RAM_FILESYS_MAX_SIZE;
 
   // This 'file system' can handle up to MAX_FILES files.
-  static FileStub gFiles[MAX_FILES];
+  static FileStub gFiles[ZMODEM_RAM_FILESYS_MAX_FILES];
 
   // The index within this array is the file handle.
-  static char* gFilePaths[MAX_FILES+1];
+  static char* gFilePaths[ZMODEM_RAM_FILESYS_MAX_FILES+1];
 
   inline FileStub& getFile(const file_handle_t fileHandle)
   {
@@ -158,7 +158,7 @@ static bool fileMatchesExtension(const char *const filePath, const char *const c
 
 void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions)
   {
-    for(size_t i = 0; i < MAX_FILES; i++) {
+    for(size_t i = 0; i < ZMODEM_RAM_FILESYS_MAX_FILES; i++) {
       const file_handle_t fileHandle = i + 1;
       if(gFilePaths[fileHandle]) {
         output.print(gFilePaths[fileHandle]);
@@ -219,7 +219,7 @@ void setFileSysMaxSize(file_pos_t maxSize)
 file_pos_t fileSystemCurrentFreeBytes()
   {
     file_pos_t consumed = 0;
-    for(size_t i = 0; i < MAX_FILES; i++) {
+    for(size_t i = 0; i < ZMODEM_RAM_FILESYS_MAX_FILES; i++) {
       const file_handle_t fileHandle = i + 1;
       if(gFilePaths[fileHandle]) {
         const FileStub &file = getFile(fileHandle);

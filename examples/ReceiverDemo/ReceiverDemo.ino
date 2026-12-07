@@ -192,13 +192,24 @@ void setup()
   receiveSession.setMaxRxBytesToProcessOnUpdate(128);
   receiveSession.setMaxTxBytesToProcessOnUpdate(32);
 
-  ZMODEM_SERIAL.println("**** ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ****");
-  ZMODEM_SERIAL.println("**** Warning: When uploading big files, the Arduino could run out of memory. *");
+  ZMODEM_SERIAL.println();
+  ZMODEM_SERIAL.println("--- ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ---");
   ZMODEM_SERIAL.println(szUsage);
 }
 
 static ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> commandBuffer;
 static uint32_t uploadStartTime = 0;
+
+void printWarning(Stream& stream)
+  {
+    stream.println("!*************** WARNING WARNING WARNING **************!");
+  }
+
+void printDiskFullWarning(Stream& stream)
+  {
+    stream.println("!********* Receive Session aborted, Disk full. ********!");
+    stream.println("!******** Some files have not been transferred. *******!");
+  }
 
 // The loop function is called in an endless loop
 void loop()
@@ -224,22 +235,31 @@ void loop()
   const ZSESSION_EVENT sessionEvent = receiveSession.update();
   if(sessionEvent != ZSESSION_EVENT::NONE) {
     receiveSession.end();
+    ZMODEM_SERIAL.println();
     switch(sessionEvent) {
+      case ZSESSION_EVENT::ABORTED_DISK_FULL:
+        printWarning(ZMODEM_SERIAL);
+        printDiskFullWarning(ZMODEM_SERIAL);
+        break;
       case ZSESSION_EVENT::ABORTED:
-        ZMODEM_SERIAL.println("Receive Session aborted.");
+        ZMODEM_SERIAL.println("!***       Receive Session aborted.       ***!");
         break;
       case ZSESSION_EVENT::DONE:
-        ZMODEM_SERIAL.println("Receive Session done.");
+        ZMODEM_SERIAL.println("----  Receive Session successfully done.  ----");
         break;
     }
-    ZMODEM_SERIAL.println();
-    ZMODEM_SERIAL.println("**** The following files arrived on Arduino: ****");
+    ZMODEM_SERIAL.println    ("-- The following files arrived on Arduino: ---");
     ZMODEM_SERIAL.println();
     RamFileSystem::dumpAllFileSystemFiles(ZMODEM_SERIAL, ".bat,.txt,.cpp,.h,.c");
 
+      if(sessionEvent == ZSESSION_EVENT::ABORTED_DISK_FULL) {
+        printDiskFullWarning(ZMODEM_SERIAL);
+        printWarning(ZMODEM_SERIAL);
+      }
+    ZMODEM_SERIAL.println();
+
     // This demo erases all received files after being dumped.
     RamFileSystem::formatFileSystem();
-
     ZMODEM_SERIAL.println(szUsage);
   }
 }

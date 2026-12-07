@@ -48,9 +48,9 @@ public:
   enum EVENT {
     NONE,
     SESSION_DONE,
+    SESSION_ABORTED_BY_DISK_FULL,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_PEER,
-    SESSION_ABORTED_BY_DISC_SPACE_LIMIT,
 
     FILE_SKIPPED,
     FILE_TRANSFER_STARTED,
@@ -63,22 +63,29 @@ public:
     ATTN_RECEIVED
   };
 
-  static ZSESSION_EVENT toSessionEvent(const enum EVENT event) {
+  static ZSESSION_EVENT toSessionEvent(const enum EVENT event)
+    {
       if(event == SESSION_DONE) {
         return ZSESSION_EVENT::DONE;
       }
+
+      if(event == SESSION_ABORTED_BY_DISK_FULL) {
+        return ZSESSION_EVENT::ABORTED_DISK_FULL;
+      }
+
       if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_PEER) {
         return ZSESSION_EVENT::ABORTED;
       }
+
       return ZSESSION_EVENT::NONE;
-  }
+    }
 
   static const char* eventToText(const EVENT& event);
 
   enum STATE {
     WAITING_FOR_ZFILE,
     RECEIVING_ZDATA,
-    WAITING_TX_FIFO_EMPTY,
+    WAITING_FOR_TX_FIFO_EMPTY,
   };
 
   static const char* stateToText(const STATE& state);
@@ -151,6 +158,7 @@ private:
   SubPacket mSubPacket;
   Header mHeader;
 
+  // Buffer closure event across WAITING_TX_FIFO_EMPTY state.
   EVENT mSessionClosureEvent;
 };
 

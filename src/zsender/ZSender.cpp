@@ -50,10 +50,10 @@ const char* ZSender::eventToText(const ZSender::EVENT& event) {
     "NONE",
     "SESSION_DONE",
     "SESSION_ABORTED",
+    "SESSION_ABORTED_BY_OPEN_FILE_ERROR",
+    "SESSION_ABORTED_BY_RETRY_COUNTER",
     "SESSION_ABORTED_BY_PEER",
     "SESSION_ABORTED_BY_PEER_ZFERR",
-    "SESSION_ABORTED_BY_RETRY_COUNTER",
-    "SESSION_ABORTED_UPON_OPEN_FILE_ERROR",
 
     "INITIATED_ZRQINIT",
     "INITIATED_ZFILE_TRANSFER",
@@ -305,7 +305,7 @@ ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
         // File cannot be opened, so abort the transfer.
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ATTN()");
         getTxFrame().send_ATTN();
-        return abortSession(SESSION_ABORTED_UPON_OPEN_FILE_ERROR);
+        return abortSession(SESSION_ABORTED_BY_OPEN_FILE_ERROR);
       }
 
       startTimer();

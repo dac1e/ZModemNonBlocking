@@ -20,17 +20,21 @@
 #define ZMODEM_RAM_FILESYS_MAX_SIZE (0x10000);
 #endif
 
+#ifndef ZMODEM_RAM_FILESYS_MAX_FILES
+#define ZMODEM_RAM_FILESYS_MAX_FILES (8)
+#endif
+
+
 #if not defined ARRAY_SIZE
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof(a[0]))
 #endif
+
 
 class Stream;
 
 namespace ZModemNonBlocking {
 
 namespace RamFileSystem { // File system for demo purpose.
-  static constexpr size_t MAX_FILES = 8;
-
   extern file_pos_t fileSystemCurrentFreeBytes();
   extern void setFileSysMaxSize(file_pos_t maxSize);
   extern void formatFileSystem();

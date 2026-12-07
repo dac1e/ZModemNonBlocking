@@ -56,10 +56,10 @@ public:
     NONE,
     SESSION_DONE,
     SESSION_ABORTED,
+    SESSION_ABORTED_BY_OPEN_FILE_ERROR,
+    SESSION_ABORTED_BY_RETRY_COUNTER,
     SESSION_ABORTED_BY_PEER,
     SESSION_ABORTED_BY_PEER_ZFERR,
-    SESSION_ABORTED_BY_RETRY_COUNTER,
-    SESSION_ABORTED_UPON_OPEN_FILE_ERROR,
 
     INITIATED_ZRQINIT,
     INITIATED_ZFILE_TRANSFER,
@@ -68,15 +68,16 @@ public:
     ZFIN_SENT,
   };
 
-  static ZSESSION_EVENT toSessionEvent(const enum EVENT event) {
+  static ZSESSION_EVENT toSessionEvent(const enum EVENT event)
+    {
       if(event == SESSION_DONE) {
         return ZSESSION_EVENT::DONE;
       }
-      if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_PEER_ZFERR) {
+      if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_OPEN_FILE_ERROR) {
         return ZSESSION_EVENT::ABORTED;
       }
       return ZSESSION_EVENT::NONE;
-  }
+    }
 
   enum STATE {
     IDLE,

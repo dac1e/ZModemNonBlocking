@@ -42,9 +42,9 @@ const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
   static const char* const szReceiverEvent[] = {
     "NONE",
     "SESSION_DONE",
+    "SESSION_ABORTED_BY_DISK_FULL",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
-    "SESSION_ABORTED_BY_DISC_SPACE_OVERRUN",
 
     "FILE_SKIPPED",
     "FILE_TRANSFER_STARTED",
@@ -142,8 +142,8 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
 
     const MANAGEMENT_OPTIONS &managementOptions = receiveState.getManagementOptions();
     const file_pos_t expectedFileLen = subPacketParser.getFileLen();
-    if(mWriteFileHandling.fileSystemCurrentFreeBytes() >= expectedFileLen) {
-      abortSession(SESSION_ABORTED_BY_DISC_SPACE_LIMIT);
+    if(mWriteFileHandling.fileSystemCurrentFreeBytes() < expectedFileLen) {
+      return abortSession(SESSION_ABORTED_BY_DISK_FULL);
     }
 
     const bool isResume = receiveState.getConversionOptions().get() == CONVERSION_OPTIONS::ZCRESUM;
@@ -279,7 +279,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum("send_ZFIN() upon", rxFrameEvent));
         getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
         mSessionClosureEvent = SESSION_DONE;
-        return reset(FILE_BATCH_COMPLETED, WAITING_TX_FIFO_EMPTY);
+        return reset(FILE_BATCH_COMPLETED, WAITING_FOR_TX_FIFO_EMPTY);
       }
 
       case RxFrame::ZABORT_RECEIVED: {
@@ -533,7 +533,7 @@ ZModemNonBlocking::ZReceiver::EVENT ZReceiver::abortSession(EVENT event)
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE);
     getTxFrame().send_SESSION_ABORT();
     mSessionClosureEvent = event;
-    return abort_(NONE, WAITING_TX_FIFO_EMPTY);
+    return abort_(NONE, WAITING_FOR_TX_FIFO_EMPTY);
   }
 
 ZReceiver::EVENT ZReceiver::onRx(const uint8_t received)
@@ -575,7 +575,7 @@ ZModemNonBlocking::file_pos_t ZReceiver::getFilePos() const
 
 ZReceiver::EVENT ZReceiver::update()
   {
-    if(mState != WAITING_TX_FIFO_EMPTY) {
+    if(mState != WAITING_FOR_TX_FIFO_EMPTY) {
       const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
       size_t i = maxRxBytesToProcess;
       while ((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
@@ -590,13 +590,15 @@ ZReceiver::EVENT ZReceiver::update()
       return ZReceiver::NONE;
     }
 
-    // Do not receive any bytes. Just sent the ZFIN message.
     if(mSession->updateTxFifo()) {
       return ZReceiver::NONE;
     }
 
     // Tx fifo empty.
-    return reset(mSessionClosureEvent);
+    ZMODEM_ASSERT(mSessionClosureEvent !=NONE);
+    const EVENT event = mSessionClosureEvent;
+    mSessionClosureEvent = NONE;
+    return reset(event);
   }
 
 ZReceiver::EVENT ZReceiver::reset(const EVENT event, const STATE state)

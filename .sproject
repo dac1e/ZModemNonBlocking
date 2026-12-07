@@ -6,7 +6,7 @@ Config.DebugReceiver.compile.sloeber.extra.all=
 Config.DebugReceiver.compile.sloeber.extra.archive=
 Config.DebugReceiver.compile.sloeber.extra.assembly=
 Config.DebugReceiver.compile.sloeber.extra.c.compile=
-Config.DebugReceiver.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DZMODEM_DEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true
+Config.DebugReceiver.compile.sloeber.extra.compile=-O0 -DZMODEM_SERIAL=RX1_TX1 -DZMODEM_DEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DZMODEM_DEBUG=true -DENABLE_LOGGING=true -DZMODEM_RAM_FILESYS_MAX_SIZE=2048
 Config.DebugReceiver.compile.sloeber.extra.cpp.compile=
 Config.DebugReceiver.compile.sloeber.extra.link=
 Config.DebugReceiver.compile.sloeber.size.custom=
@@ -54,7 +54,7 @@ Config.ReleaseReceiver.compile.sloeber.extra.all=
 Config.ReleaseReceiver.compile.sloeber.extra.archive=
 Config.ReleaseReceiver.compile.sloeber.extra.assembly=
 Config.ReleaseReceiver.compile.sloeber.extra.c.compile=
-Config.ReleaseReceiver.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DZMODEM_DEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true
+Config.ReleaseReceiver.compile.sloeber.extra.compile=-DZMODEM_SERIAL=RX1_TX1 -DZMODEM_DEBUG_SERIAL=RX2_TX2 -DNO_ZMODEM_SENDER_DEMO=true -DZMODEM_RAM_FILESYS_MAX_SIZE=2048
 Config.ReleaseReceiver.compile.sloeber.extra.cpp.compile=
 Config.ReleaseReceiver.compile.sloeber.extra.link=
 Config.ReleaseReceiver.compile.sloeber.size.custom=
