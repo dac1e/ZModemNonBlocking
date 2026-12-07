@@ -187,9 +187,10 @@ void setup()
   // target format for EndOfLine.
   writeFileHandling.setEolType(EOL_TYPE::WIN);
 
-  // Process 16 transmit bytes and 16 receive bytes at max whithin an update() call.
-  receiveSession.setMaxRxBytesToProcessOnUpdate(16);
-  receiveSession.setMaxTxBytesToProcessOnUpdate(16);
+  // Transmit 32 bytes at most and receive 128 bytes at most within a
+  // single update() call.
+  receiveSession.setMaxRxBytesToProcessOnUpdate(128);
+  receiveSession.setMaxTxBytesToProcessOnUpdate(32);
 
   ZMODEM_SERIAL.println("**** ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ****");
   ZMODEM_SERIAL.println("**** Warning: When uploading big files, the Arduino could run out of memory. *");

@@ -167,15 +167,15 @@ void setup()
 
   // ---- Use several options within this demo.
 
-  // We use the option to process 16 transmit bytes and 16 receive bytes at
-  // max within an update() call.
-  sendSession.setMaxRxBytesToProcessOnUpdate(16);
-  sendSession.setMaxTxBytesToProcessOnUpdate(16);
+  // We use the option to receive 128 bytes at most and transmit 64 bytes at
+  // most within an update() call.
+  sendSession.setMaxRxBytesToProcessOnUpdate(128);
+  sendSession.setMaxTxBytesToProcessOnUpdate(64);
   // We use the option to send the file contents in small chunks of 32 bytes.
   sendSession.setZDataChunkSize(32);
   // We use the option to wait for a receiver acknowledge after 256 bytes
   // have been sent.
-  sendSession.setZDataWindowSize(256);
+  sendSession.setZDataWindowSize(1024);
   // ---- End of options.
 
   // When the file batch provider 'filesToSend' is attached to the send

@@ -588,7 +588,7 @@ size_t ZSender::send_ZDATA_()
         const file_pos_t lastZackFilePos = mTransmitState.getLastZackFilePos();
         ZMODEM_ASSERT(filePos >= lastZackFilePos);
 
-        // if there is neither a mZDataWindowSize nor a peerFileBufferSize,
+        // If there is neither a mZDataWindowSize nor a peerFileBufferSize,
         // the window size is assumed to be infinite.
         const file_pos_t zdataWindowGap = zdataWindowSize > 0 ?
             zdataWindowSize - (filePos - lastZackFilePos) : std::numeric_limits<file_pos_t>::max();
@@ -600,7 +600,7 @@ size_t ZSender::send_ZDATA_()
         const file_pos_t nextPos = (filePos + mLastZDataChunkSize);
         ZMODEM_ASSERT(nextPos <= fileLen);
 
-        // if mZDataWindowSize is 0, we want a ZACK after each chunk. Otherwise
+        // If mZDataWindowSize is 0, we want a ZACK after each chunk. Otherwise
         // we request a ZACK when the window size is reached.
         const bool zdataWindowSizeReached = (not mZDataWindowSize)
             || (nextPos - lastZackFilePos) >= zdataWindowSize;

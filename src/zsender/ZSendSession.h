@@ -96,6 +96,9 @@ public:
   // the receiver. If the window size is set to 0, the sender never waits
   // for an acknowledgment, and errors may be detected only after the last
   // byte was sent.
+  // The actual window size used for file transmission may be narrowed
+  // by the receiver's receive buffer size, that is sent to the sender
+  // at session start along with the ZRINIT frame.
   // The window size applies only to the bytes of the file to be transmitted.
   // It has no meaning for any protocol overhead frames.
   void setZDataWindowSize(size_t windowSize) {mSender.setZDataWindowSize(windowSize);}
