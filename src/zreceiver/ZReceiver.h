@@ -47,7 +47,7 @@ class ZReceiver : public IFilePosProvider {
 public:
   enum EVENT {
     NONE,
-    SESSION_DONE,
+    SESSION_FINISHED,
     SESSION_ABORTED_BY_DISK_FULL,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_PEER,
@@ -65,8 +65,8 @@ public:
 
   static ZSESSION_EVENT toSessionEvent(const enum EVENT event)
     {
-      if(event == SESSION_DONE) {
-        return ZSESSION_EVENT::DONE;
+      if(event == SESSION_FINISHED) {
+        return ZSESSION_EVENT::FINISHED;
       }
 
       if(event == SESSION_ABORTED_BY_DISK_FULL) {

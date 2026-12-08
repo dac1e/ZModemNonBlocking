@@ -117,7 +117,7 @@ void dumpFile_(T &output, const file_handle_t handle, bool binary)
     }
     charCount += output.println();
 
-    // Note: zdelay delays only in case NO_ZMODEM_TEST macro is set to false
+    // Note: zdelay delays only in case ZMODEM_TEST macro is set to true
     ZModemTest::zdelay(charCount, USEC_DELAY_PER_CHAR);
   }
 
@@ -162,12 +162,10 @@ void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions
       const file_handle_t fileHandle = i + 1;
       if(gFilePaths[fileHandle]) {
         output.print(gFilePaths[fileHandle]);
-        output.println(", contents: ");
-        output.println("-------->");
+        output.println(" contents: >>>>");
         dumpFile(output, gFilePaths[fileHandle], not fileMatchesExtension(gFilePaths[fileHandle],
           textFileExtensions));
-        output.println("<-------");
-        output.println();
+        output.println("<<<<");
       }
     }
   }

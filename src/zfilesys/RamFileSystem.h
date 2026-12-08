@@ -15,6 +15,8 @@
 #include "IFileHandling.h"
 #include "zutilities/DynamicByteArray.h"
 #include "zutilities/NullSaveOstream.h"
+#include "zfilesys/RamFileSystem.h"
+#include "zarduino_dependencies/arduinoStream.h"
 
 #ifndef ZMODEM_RAM_FILESYS_MAX_SIZE
 #define ZMODEM_RAM_FILESYS_MAX_SIZE (0x10000);
@@ -29,8 +31,6 @@
 #define ARRAY_SIZE(a) (sizeof(a)/sizeof(a[0]))
 #endif
 
-
-class Stream;
 
 namespace ZModemNonBlocking {
 

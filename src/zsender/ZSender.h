@@ -54,7 +54,7 @@ public:
 
   enum EVENT {
     NONE,
-    SESSION_DONE,
+    SESSION_FINISHED,
     SESSION_ABORTED,
     SESSION_ABORTED_BY_OPEN_FILE_ERROR,
     SESSION_ABORTED_BY_RETRY_COUNTER,
@@ -70,8 +70,8 @@ public:
 
   static ZSESSION_EVENT toSessionEvent(const enum EVENT event)
     {
-      if(event == SESSION_DONE) {
-        return ZSESSION_EVENT::DONE;
+      if(event == SESSION_FINISHED) {
+        return ZSESSION_EVENT::FINISHED;
       }
       if(event >= SESSION_ABORTED && event <= SESSION_ABORTED_BY_OPEN_FILE_ERROR) {
         return ZSESSION_EVENT::ABORTED;

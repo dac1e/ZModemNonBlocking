@@ -63,7 +63,7 @@ public:
   // Disconnect the ioStream from the session.
   void end();
 
-  // Return true, if there is a file transmission in progress.
+  // Return true, if there is a file transmission in progress. Otherwise false.
   bool isBusy() const;
 
   // Abort the current file transmission. The sender is informed that

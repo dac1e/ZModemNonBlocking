@@ -30,7 +30,7 @@ namespace ZModemNonBlocking {
 
 namespace ZModemTest {
 
-#if not NO_ZMODEM_TEST
+#if ZMODEM_TEST
 
 void zdelay(size_t count, uint32_t usecPerCount)
   {

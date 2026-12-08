@@ -89,8 +89,7 @@ static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, CMD_BUFFER
       if(c == '\n' || c == '\r') {
         // See if we got a upload command.
         cmdBuf.push('\n');
-        if(cmdBuf.endsWith(UPLOAD_COMMAND,
-          ARRAY_SIZE(UPLOAD_COMMAND))) {
+        if(cmdBuf.endsWith(UPLOAD_COMMAND, ARRAY_SIZE(UPLOAD_COMMAND))) {
           // Yes, start zmodem transfer on this client.
           uploadCommandDetected = true;
           ioStream.println("ZModem Receive Session started, waiting for files.");
@@ -104,7 +103,7 @@ static bool checkForUploadCommand(ZModemNonBlocking::RingBuffer<char, CMD_BUFFER
     return uploadCommandDetected;
   }
 
-// Derive an own file handling class, just to dump the received files.
+// Derive an own file handling class, just for demo purpose.
 class MyFileHandling : public WriteFileHandling {
   typedef WriteFileHandling base_class_t;
 public:
@@ -200,15 +199,85 @@ void setup()
 static ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> commandBuffer;
 static uint32_t uploadStartTime = 0;
 
-void printWarning(Stream& stream)
+static void printWarning(Stream& stream)
   {
     stream.println("!*************** WARNING WARNING WARNING **************!");
   }
 
-void printDiskFullWarning(Stream& stream)
+void printFilesDropped(Stream &stream)
+  {
+    stream.println("!******** Some files have not been transferred. *******!");
+  }
+
+static void printDiskFullWarning(Stream& stream)
   {
     stream.println("!********* Receive Session aborted, Disk full. ********!");
-    stream.println("!******** Some files have not been transferred. *******!");
+  }
+
+static void printAbortWarning(Stream &stream)
+  {
+    stream.println("!************** Receive Session aborted. **************!");
+  }
+
+static void printSessionFinished(Stream &stream)
+  {
+    stream.println("*********  Receive Session successfully done.  *********");
+  }
+
+static void printFileDumpHeadline(Stream &stream)
+  {
+    stream.println("Files on Arduino:");
+    stream.println();
+  }
+
+static void printAsterisks(Stream &stream)
+  {
+    stream.println("********************************************************");
+  }
+
+static void printSessionTimeout(Stream &stream)
+  {
+    stream.println("*************** Receive Session timeout. ***************");
+  }
+
+void printSessionResult(const ZSESSION_EVENT sessionEvent, Stream &stream)
+  {
+    stream.println();
+    switch(sessionEvent) {
+      case ZSESSION_EVENT::NONE:
+        printSessionTimeout(stream);
+        return;
+      case ZSESSION_EVENT::ABORTED_DISK_FULL:
+        printWarning(stream);
+        printDiskFullWarning(stream);
+        break;
+      case ZSESSION_EVENT::ABORTED:
+        printWarning(stream);
+        printAbortWarning(stream);
+        break;
+      case ZSESSION_EVENT::FINISHED:
+        printAsterisks(stream);
+        printSessionFinished(stream);
+        break;
+    }
+
+    printFileDumpHeadline(stream);
+    RamFileSystem::dumpAllFileSystemFiles(stream, ".bat,.txt,.cpp,.h,.c");
+    stream.println();
+
+    switch(sessionEvent) {
+      case ZSESSION_EVENT::ABORTED_DISK_FULL:
+        printFilesDropped(stream);
+        printDiskFullWarning(stream);
+        break;
+      case ZSESSION_EVENT::ABORTED:
+        printFilesDropped(stream);
+        printAbortWarning(stream);
+        break;
+      case ZSESSION_EVENT::FINISHED:
+        printSessionFinished(stream);
+        break;
+    }
   }
 
 // The loop function is called in an endless loop
@@ -235,32 +304,10 @@ void loop()
   const ZSESSION_EVENT sessionEvent = receiveSession.update();
   if(sessionEvent != ZSESSION_EVENT::NONE) {
     receiveSession.end();
-    ZMODEM_SERIAL.println();
-    switch(sessionEvent) {
-      case ZSESSION_EVENT::ABORTED_DISK_FULL:
-        printWarning(ZMODEM_SERIAL);
-        printDiskFullWarning(ZMODEM_SERIAL);
-        break;
-      case ZSESSION_EVENT::ABORTED:
-        ZMODEM_SERIAL.println("!***       Receive Session aborted.       ***!");
-        break;
-      case ZSESSION_EVENT::DONE:
-        ZMODEM_SERIAL.println("----  Receive Session successfully done.  ----");
-        break;
-    }
-    ZMODEM_SERIAL.println    ("-- The following files arrived on Arduino: ---");
-    ZMODEM_SERIAL.println();
-    RamFileSystem::dumpAllFileSystemFiles(ZMODEM_SERIAL, ".bat,.txt,.cpp,.h,.c");
-
-      if(sessionEvent == ZSESSION_EVENT::ABORTED_DISK_FULL) {
-        printDiskFullWarning(ZMODEM_SERIAL);
-        printWarning(ZMODEM_SERIAL);
-      }
-    ZMODEM_SERIAL.println();
+    printSessionResult(sessionEvent, ZMODEM_SERIAL);
 
     // This demo erases all received files after being dumped.
     RamFileSystem::formatFileSystem();
-    ZMODEM_SERIAL.println(szUsage);
   }
 }
 

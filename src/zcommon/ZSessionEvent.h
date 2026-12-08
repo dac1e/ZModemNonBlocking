@@ -33,7 +33,7 @@ enum class ZSESSION_EVENT {
   ABORTED_DISK_FULL = -2,
   ABORTED = -1,
   NONE = 0,
-  DONE = 1,
+  FINISHED = 1,
 };
 
 }

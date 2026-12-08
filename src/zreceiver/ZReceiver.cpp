@@ -41,7 +41,7 @@ const char* const szRxFrameEventName = "rxFrameEvent";
 const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
   static const char* const szReceiverEvent[] = {
     "NONE",
-    "SESSION_DONE",
+    "SESSION_FINISHED",
     "SESSION_ABORTED_BY_DISK_FULL",
     "SESSION_ABORTED",
     "SESSION_ABORTED_BY_PEER",
@@ -79,7 +79,7 @@ template<> const uint32_t StateMachineState<ZReceiver::STATE>::mLogSource = MY_L
 
 ZReceiver::ZReceiver(const IWriteFileHandling &writeFileHandling) :
     mWriteFileHandling(writeFileHandling), mSession(nullptr), mState(WAITING_FOR_ZFILE),
-    mRxFrame(writeFileHandling), mSessionClosureEvent(SESSION_DONE)
+    mRxFrame(writeFileHandling), mSessionClosureEvent(SESSION_FINISHED)
   {
   }
 
@@ -278,7 +278,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
       case RxFrame::ZFIN_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum("send_ZFIN() upon", rxFrameEvent));
         getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
-        mSessionClosureEvent = SESSION_DONE;
+        mSessionClosureEvent = SESSION_FINISHED;
         return reset(FILE_BATCH_COMPLETED, WAITING_FOR_TX_FIFO_EMPTY);
       }
 
