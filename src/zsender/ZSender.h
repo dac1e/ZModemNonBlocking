@@ -196,7 +196,6 @@ private:
   size_t mZDataWindowSize;
 
   bool mZackExpected;
-  uint32_t mTimer;
 
   file_pos_t mZDataChunkSize;
   file_pos_t mLastZDataChunkSize;
@@ -205,7 +204,8 @@ private:
   size_t mFileTransferErrorCounter;
 
   static constexpr size_t MAX_RETRIES = 6;
-  size_t mRetryCounter;
+  uint32_t mTimer;
+  int mRetryCounter;
 
   uint32_t mZRQINIT_RepeatPeriod;// in milliseconds
   uint32_t mZFILE_RepeatPeriod;  // in milliseconds

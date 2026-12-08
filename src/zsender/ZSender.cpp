@@ -87,8 +87,8 @@ template<> const uint32_t StateMachineState<ZSender::STATE>::mLogSource = MY_LOG
 ZSender::ZSender(const IReadFileHandling &readFileHandling) :
     mReadFileHandling(readFileHandling), mFilesToSend(nullptr), mSession(nullptr), mState(IDLE),
     mRxFrame(readFileHandling), mZDataWindowSize(DEFAULT_WINDOW_SIZE), mZackExpected(false),
-    mLastZDataChunkSize(0), mTimer(0), mFileTransferErrorCounter(0), mZDataChunkSize(DEFAULT_CHUNK_SIZE),
-    mRetryCounter(0), mZRQINIT_RepeatPeriod(ZRQINIT_REPEAT_PERIOD_DEFAULT),
+    mLastZDataChunkSize(0), mFileTransferErrorCounter(0), mZDataChunkSize(DEFAULT_CHUNK_SIZE), mTimer(0),
+    mRetryCounter(MAX_RETRIES), mZRQINIT_RepeatPeriod(ZRQINIT_REPEAT_PERIOD_DEFAULT),
     mZFILE_RepeatPeriod(ZFILE_REPEAT_PERIOD_DEFAULT), mZEOF_RepeatPeriod(ZEOF_REPEAT_PERIOD_DEFAULT),
     mZFIN_ResponseTimeout(ZFIN_RESPONSE_TIMEOUT_DEFAULT)
   {
@@ -185,9 +185,10 @@ ZSender::EVENT ZSender::send_ZFILE(ZSender::EVENT event)
 
 ZSender::EVENT ZSender::repeat_ZRQINIT()
   {
-    if (++mRetryCounter >= MAX_RETRIES) {
+    if (mRetryCounter >= (MAX_RETRIES - 1)) {
       return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
     }
+    ++mRetryCounter;
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ZRQINIT()");
 
@@ -198,9 +199,10 @@ ZSender::EVENT ZSender::repeat_ZRQINIT()
 
 ZSender::EVENT ZSender::repeat_ZEOF()
   {
-    if (++mRetryCounter >= MAX_RETRIES) {
+    if (mRetryCounter >= (MAX_RETRIES - 1)) {
       return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
     }
+    ++mRetryCounter;
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZEOF()", "file pos", mTransmitState.getFilePos());
     getTxFrame().send_ZEOF(HEADER_FORMAT::HEX16, mTransmitState.getFilePos());
@@ -357,9 +359,10 @@ ZSender::EVENT ZSender::abortSession(EVENT event)
 
 ZSender::EVENT ZSender::repeat_ZFILE()
   {
-    if (++mRetryCounter >= MAX_RETRIES) {
+    if (mRetryCounter >= (MAX_RETRIES - 1)) {
       return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
     }
+    ++mRetryCounter;
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
     startTimer();
     return send_ZFILE(NONE);

@@ -45,12 +45,15 @@ class ZfileSubPacketParser;
 
 class ZReceiver : public IFilePosProvider {
 public:
+  static constexpr uint32_t ZRINIT_REPEAT_PERIOD = 10000; // milliseconds
+
   enum EVENT {
     NONE,
     SESSION_FINISHED,
-    SESSION_ABORTED_BY_DISK_FULL,
     SESSION_ABORTED,
+    SESSION_ABORTED_BY_RETRY_COUNTER,
     SESSION_ABORTED_BY_PEER,
+    SESSION_ABORTED_BY_DISK_FULL,
 
     FILE_SKIPPED,
     FILE_TRANSFER_STARTED,
@@ -147,6 +150,9 @@ private:
 
   const TxFrame& getTxFrame()const {return mRxFrame.getTxFrame();}
   TxFrame& getTxFrame() {return mRxFrame.getTxFrame();}
+  void startZFileTimer();
+  void stopZFileTimer();
+  bool isTimerElapsed(const uint32_t elapseTime);
 
   const IWriteFileHandling& mWriteFileHandling;
   ZSession* mSession;
@@ -158,13 +164,20 @@ private:
   SubPacket mSubPacket;
   Header mHeader;
 
+  static constexpr size_t MAX_RETRIES = 6;
+  bool mZFileTimerIsActive;
+  uint32_t mZFileTimer;
+  int mZRinitRetryCounter;
+
   // Buffer closure event across WAITING_TX_FIFO_EMPTY state.
   EVENT mSessionClosureEvent;
+
 };
 
 extern const char* const szUnhandledOverwriteLogic;
 extern const char* const szRxReceiverEventName;
 extern const char* const szRxFrameEventName;
+
 } /* namespace ZModemNonBlocking */
 
 #endif /* DECODER_RECEIVER_H_ */

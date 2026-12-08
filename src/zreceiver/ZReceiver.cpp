@@ -24,6 +24,7 @@
 
 #include "zreceiver/ZReceiver.h"
 
+#include "zarduino_dependencies/arduinoMillis.h"
 #include "zdecoder/ZfileSubPacketParser.h"
 #include "zcommon/ZModemConstants.h"
 #include "zcommon/ZSession.h"
@@ -42,9 +43,10 @@ const char* ZReceiver::eventToText(const ZReceiver::EVENT& event) {
   static const char* const szReceiverEvent[] = {
     "NONE",
     "SESSION_FINISHED",
-    "SESSION_ABORTED_BY_DISK_FULL",
     "SESSION_ABORTED",
+    "SESSION_ABORTED_BY_RETRY_COUNTER",
     "SESSION_ABORTED_BY_PEER",
+    "SESSION_ABORTED_BY_DISK_FULL",
 
     "FILE_SKIPPED",
     "FILE_TRANSFER_STARTED",
@@ -79,7 +81,8 @@ template<> const uint32_t StateMachineState<ZReceiver::STATE>::mLogSource = MY_L
 
 ZReceiver::ZReceiver(const IWriteFileHandling &writeFileHandling) :
     mWriteFileHandling(writeFileHandling), mSession(nullptr), mState(WAITING_FOR_ZFILE),
-    mRxFrame(writeFileHandling), mSessionClosureEvent(SESSION_FINISHED)
+    mRxFrame(writeFileHandling), mZFileTimerIsActive(false), mZFileTimer(0), mZRinitRetryCounter(MAX_RETRIES),
+    mSessionClosureEvent(SESSION_FINISHED)
   {
   }
 
@@ -229,6 +232,7 @@ ZReceiver::EVENT ZReceiver::onZFileReceived()
   {
     // There might be an old transfer pending. If so, abort it.
     ensureCurrentFileClosed(true);
+    stopZFileTimer();
 
     const ZfileSubPacketParser& subPacketParser(mSubPacket);
     const char *const szFilePath = subPacketParser.getFilePath();
@@ -243,6 +247,26 @@ ZReceiver::EVENT ZReceiver::onZFileReceived()
       return evaluateZfileFrame(subPacketParser, receiveState, szFilePath);
     }
     return skipFileTransfer();
+  }
+
+inline void ZReceiver::startZFileTimer()
+  {
+    mZFileTimerIsActive = true;
+    mZFileTimer = millis();
+  }
+
+void ZReceiver::stopZFileTimer()
+  {
+    mZFileTimerIsActive = false;
+  }
+
+inline bool ZReceiver::isTimerElapsed(const uint32_t elapseTime)
+  {
+    if(mZFileTimerIsActive) {
+      const uint32_t delta = millis() - mZFileTimer;
+      return delta >= elapseTime;
+    }
+    return false;
   }
 
 ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEvent)
@@ -288,8 +312,19 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
         return reset(SESSION_ABORTED_BY_PEER);
       }
 
-      case RxFrame::NONE:
+      case RxFrame::NONE: {
+        if(isTimerElapsed(ZRINIT_REPEAT_PERIOD)) {
+          if(mZRinitRetryCounter >= (MAX_RETRIES - 1)) {
+            return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
+          }
+          ++mZRinitRetryCounter;
+          ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mZRinitRetryCounter);
+          ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZRINIT()");
+          getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
+          startZFileTimer();
+        }
         return NONE;
+      }
     }
 
     ZMODEM_LOG_FATAL_ERROR( make_StringableEnum(szUnhandledEvent, rxFrameEvent));
@@ -484,6 +519,8 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
               getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
             getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
             receiveState.clear(true);
+            mZRinitRetryCounter = 0;
+            startZFileTimer();
             return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETED);
           }
 
