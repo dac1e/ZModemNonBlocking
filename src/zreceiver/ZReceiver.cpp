@@ -628,6 +628,10 @@ ZReceiver::EVENT ZReceiver::update()
     }
 
     if(mSession->updateTxFifo()) {
+      // drop received bytes while waiting
+      while(getSession().rxAvailable()) {
+        getSession().rxRead();
+      }
       return ZReceiver::NONE;
     }
 
