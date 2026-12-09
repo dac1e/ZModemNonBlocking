@@ -189,10 +189,10 @@ void TxFrame::setSession(ZSession *session)
     mSession = session;
   }
 
-void TxFrame::send_OverAndOut() const
+void TxFrame::send_OverAndOut(const bool bFlushTxFifo) const
   {
     mSession->getTxStream().write(reinterpret_cast<const uint8_t*>("OO"), 2);
-    mSession->updateTxFifo();
+    if(bFlushTxFifo) {mSession->flushTxFifo();}
   }
 
 void TxFrame::send_SESSION_ABORT() const

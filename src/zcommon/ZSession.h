@@ -87,6 +87,11 @@ public:
       return mTxStream.update(mMaxTxBytesToProcess);
     }
 
+  size_t flushTxFifo() const
+    {
+      return mTxStream.flush();
+    }
+
   bool isTxFifoBusy() const
     {
       return mTxStream.fifoSize() > 0;

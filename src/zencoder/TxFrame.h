@@ -96,7 +96,7 @@ public:
   // -- Sequences without frame  --
   void send_SESSION_ABORT() const;
   void send_ATTN() const;
-  void send_OverAndOut() const;
+  void send_OverAndOut(const bool bFlushTxFifo) const;
   // -- End of sequences without frame  --
 
   static inline uint8_t getCrc16Byte(uint16_t crc16, bool bHighByte)

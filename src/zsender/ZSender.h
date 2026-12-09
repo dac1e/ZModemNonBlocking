@@ -46,7 +46,7 @@ public:
   static constexpr uint32_t ZRQINIT_REPEAT_PERIOD_DEFAULT = 10000; // milliseconds
   static constexpr uint32_t ZFILE_REPEAT_PERIOD_DEFAULT = 10000;   // milliseconds
   static constexpr uint32_t ZEOF_REPEAT_PERIOD_DEFAULT = 10000;    // milliseconds
-  static constexpr uint32_t ZFIN_RESPONSE_TIMEOUT_DEFAULT = 10000; // milliseconds
+  static constexpr uint32_t ZFIN_RESPONSE_TIMEOUT_DEFAULT = 1000; // milliseconds
 
   static constexpr uint16_t DEFAULT_WINDOW_SIZE = 8192;
   static constexpr uint16_t DEFAULT_CHUNK_SIZE  = 1024;
@@ -165,6 +165,7 @@ private:
   EVENT repeat_ZRQINIT();
   EVENT repeat_ZFILE();
   EVENT repeat_ZEOF();
+  EVENT repeat_ZFIN();
 
   EVENT send_ZFILE(EVENT event);
   EVENT send_ZDATA();
@@ -203,6 +204,7 @@ private:
   static constexpr size_t MAX_FILE_TRANSFER_ERRORS = 3;
   size_t mFileTransferErrorCounter;
 
+  static constexpr size_t MAX_ZFIN_RETRIES = 3;
   static constexpr size_t MAX_RETRIES = 6;
   uint32_t mTimer;
   int mRetryCounter;
@@ -210,7 +212,7 @@ private:
   uint32_t mZRQINIT_RepeatPeriod;// in milliseconds
   uint32_t mZFILE_RepeatPeriod;  // in milliseconds
   uint32_t mZEOF_RepeatPeriod;   // in milliseconds
-  uint32_t mZFIN_ResponseTimeout;        // in milliseconds
+  uint32_t mZFIN_ResponseTimeout;// in milliseconds
 
   IBatchOfFilesProvider::iterator mLastTransferredFile;
 };

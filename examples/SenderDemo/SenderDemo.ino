@@ -276,10 +276,6 @@ void loop() {
         // Timeout after 60 seconds
         sendSession.end();
         ZMODEM_SERIAL.println("No file transfer started, Send Session stopped by timeout.");
-//      } else {
-//      // send_ZRQINIT() will let pop up the Tera Term send dialog,
-//      // when TERATERM.INI has set ZmodemAuto=on.
-//      sendSession.send_ZRQINIT();
       }
     }
   }

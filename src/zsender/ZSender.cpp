@@ -210,6 +210,27 @@ ZSender::EVENT ZSender::repeat_ZEOF()
     return NONE;
   }
 
+ZSender::EVENT ZSender::repeat_ZFIN()
+  {
+    if (mRetryCounter >= (MAX_ZFIN_RETRIES - 1)) {
+      // We flush the "OO" string so that we don't need another state
+      // to wait until the two "OO" characters are processed by the
+      // update() function. There will be anyway not any bytes in
+      // the Tx fifo, since we are just waiting for ZFIN here, after
+      // we sent out our ZFIN. So we would only ignore the
+      // maxTxBytesToSent setting, if it was set to 1, which doesn't
+      // make sense at all.
+      getTxFrame().send_OverAndOut(true);
+      return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
+    }
+    ++mRetryCounter;
+    ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
+    ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZFIN()", "file pos", mTransmitState.getFilePos());
+    getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
+    startTimer();
+    return NONE;
+  }
+
 ZSender::EVENT ZSender::checkPeerCapabilitiesUpdate()
   {
     // Check if the peer capabilities have been updated by a received ZRINIT frame.
@@ -317,7 +338,7 @@ ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
     // No more files to send
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "no more files to send");
     getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
-    getTxFrame().send_OverAndOut();
+    mRetryCounter = 0;
     startTimer();
     return switchState(WAITING_FOR_ZFIN, ZFIN_SENT);
   }
@@ -485,8 +506,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
   {
     if (not mSession->rxAvailable()) {
       if (isTimerElapsed(mZFIN_ResponseTimeout)) {
-        ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "ZFIN timeout ", mZFIN_ResponseTimeout);
-        return reset(SESSION_FINISHED);
+        return repeat_ZFIN();
       }
       return NONE;
     }
@@ -498,6 +518,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
 
       case RxFrame::ZFIN_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, event));
+        getTxFrame().send_OverAndOut(true);
         return reset(SESSION_FINISHED);
       }
 
