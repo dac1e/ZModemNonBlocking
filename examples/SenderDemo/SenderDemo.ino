@@ -134,7 +134,7 @@ static ReadFileHandling readFileHandling;
 static ZSendSession sendSession(readFileHandling);
 static my_batch_of_files_type filesToSend;
 
-static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend);
+static void printTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend);
 static size_t storeDemoFilesOnRamFileSystem();
 
 static const char* const szUsage = "Type 'download <enter>' to start ZModem sender.";
@@ -207,13 +207,12 @@ static CmdBuffer commandBuffer;
 
 //The setup function is called once at startup of the sketch
 void setup()
-{
-  ZMODEM_SERIAL.begin(ZMODEM_SERIAL_BAUDRATE);
-  ZMODEM_DEBUG_SERIAL.begin(ZMODEM_DEBUG_SERIAL_BAUDRATE);
+  {
+    ZMODEM_SERIAL.begin(ZMODEM_SERIAL_BAUDRATE);
+    ZMODEM_DEBUG_SERIAL.begin(ZMODEM_DEBUG_SERIAL_BAUDRATE);
 
-  // Clear the ram file system
-  RamFileSystem::formatFileSystem();
-
+    // Clear the ram file system
+    RamFileSystem::formatFileSystem();
 
 #if ENABLE_LOGGING // Logging will appear on ZMODEM_DEBUG_SERIAL
   // Important: if logging is enabled and WITH_RX_BUFFER_LIMIT is set to false,
@@ -233,95 +232,98 @@ void setup()
   sendSession.getLogger().setLogLevelFilter(LOGLEVEL::DEBUG);
 #endif
 
-  // ---- Use several options within this demo.
+    // ---- Use several options within this demo.
 
-  // We use the option to receive 128 bytes at most and transmit 64 bytes at
-  // most within an update() call.
-  sendSession.setMaxRxBytesToProcessOnUpdate(128);
-  sendSession.setMaxTxBytesToProcessOnUpdate(64);
-  // We use the option to send the file contents in small chunks of 32 bytes.
-  sendSession.setZDataChunkSize(32);
-  // We use the option to wait for a receiver acknowledge after 256 bytes
-  // have been sent.
-  sendSession.setZDataWindowSize(1024);
-  // ---- End of options.
+    // We use the option to receive 128 bytes at most and transmit 64 bytes at
+    // most within an update() call.
+    sendSession.setMaxRxBytesToProcessOnUpdate(128);
+    sendSession.setMaxTxBytesToProcessOnUpdate(64);
+    // We use the option to send the file contents in small chunks of 32 bytes.
+    sendSession.setZDataChunkSize(32);
+    // We use the option to wait for a receiver acknowledge after 256 bytes
+    // have been sent.
+    sendSession.setZDataWindowSize(1024);
+    // ---- End of options.
 
-  ZMODEM_SERIAL.println();
-  ZMODEM_SERIAL.println("--- ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ---");
-  ZMODEM_SERIAL.println(szUsage);
+    ZMODEM_SERIAL.println();
+    ZMODEM_SERIAL.println("--- ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ---");
+    ZMODEM_SERIAL.println(szUsage);
 
-  // Push the demo files to the batch of files provider.
-  const size_t nFiles = storeDemoFilesOnRamFileSystem();
-  for(size_t i = 0; i < nFiles; i++) {
-    filesToSend.push(DemoFiles::filePaths[i], DemoFiles::fileOptions[i]);
+    // Push the demo files to the batch of files provider.
+    const size_t nFiles = storeDemoFilesOnRamFileSystem();
+    for(size_t i = 0; i < nFiles; i++) {
+      filesToSend.push(DemoFiles::filePaths[i], DemoFiles::fileOptions[i]);
+    }
   }
-
-}
 
 // The loop function is called in an endless loop
-void loop() {
-  if(not sendSession.isActive()) {
-    if(checkForDownloadCommand(commandBuffer, ZMODEM_SERIAL)) {
-      sendSession.begin(ZMODEM_SERIAL);
-      uploadStartTime = millis();
+void loop()
+  {
+    if(not sendSession.isActive()) {
+      if(checkForDownloadCommand(commandBuffer, ZMODEM_SERIAL)) {
+        sendSession.begin(ZMODEM_SERIAL);
+        uploadStartTime = millis();
 
-      // The file batch provider will be detached from the send session
-      // automatically, when file transfer is finished or no receiver
-      // did respond within 60 seconds.
-      sendSession.send(filesToSend);
-    }
-  } else {
-    if(not sendSession.isBusy()) {
-      if(millis() - uploadStartTime > 60000) {
-        // Timeout after 60 seconds
-        sendSession.end();
-        ZMODEM_SERIAL.println("No file transfer started, Send Session stopped by timeout.");
+        // The file batch provider will be detached from the send session
+        // automatically, when file transfer is finished or no receiver
+        // did respond within 60 seconds.
+        sendSession.send(filesToSend);
+      }
+    } else {
+      if(not sendSession.isBusy()) {
+        if(millis() - uploadStartTime > 60000) {
+          // Timeout after 60 seconds
+          sendSession.end();
+          ZMODEM_SERIAL.println("No file transfer started, Send Session stopped by timeout.");
+        }
       }
     }
-  }
 
-  const ZSESSION_EVENT sessionEvent = sendSession.update();
-  if(sessionEvent != ZSESSION_EVENT::NONE) {
-    sendSession.end();
-    dumpTransferResult(ZMODEM_SERIAL, filesToSend);
-  }
-}
-
-static size_t storeDemoFilesOnRamFileSystem() {
-  WriteFileHandling writeFileHandling;
-
-  // Create demo files in the ram file system
-  for (size_t i = 0; i < ARRAY_SIZE(DemoFiles::filePaths); i++) {
-    bool bFileCreated = writeFileHandling.createFile(DemoFiles::filePaths[i], 0);
-    if (!bFileCreated) {
-      ZMODEM_DEBUG_SERIAL.print("Error, file ");
-      ZMODEM_DEBUG_SERIAL.print(DemoFiles::filePaths[i]);
-      ZMODEM_DEBUG_SERIAL.println("could not be created.");
-      while (true)
-        ;
-
+    const ZSESSION_EVENT sessionEvent = sendSession.update();
+    if(sessionEvent != ZSESSION_EVENT::NONE) {
+      sendSession.end();
+      printTransferResult(ZMODEM_SERIAL, filesToSend);
     }
-    const file_handle_t handle = writeFileHandling.openFile(DemoFiles::filePaths[i], 0, true);
-    writeFileHandling.write(handle,
-      reinterpret_cast<const uint8_t*>(DemoFiles::filesContents[i]),
-      std::strlen(DemoFiles::filesContents[i]));
-    writeFileHandling.closeFile(handle);
-    writeFileHandling.setModificationTime(DemoFiles::filePaths[i],
-      DemoFiles::utcModifications[i]);
   }
 
-  return ARRAY_SIZE(DemoFiles::filePaths);
-}
+static size_t storeDemoFilesOnRamFileSystem()
+  {
+    WriteFileHandling writeFileHandling;
 
-static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend) {
-  my_batch_of_files_type::const_iterator iterator = filesToSend.begin();
-  while(iterator != filesToSend.end()) {
-    stream.print('\t');
-    stream.print(iterator->filePath());
-    stream.print(": ");
-    stream.println(iterator->getTransferResultAsString());
-    ++iterator;
+    // Create demo files in the ram file system
+    for(size_t i = 0; i < ARRAY_SIZE(DemoFiles::filePaths); i++) {
+      bool bFileCreated = writeFileHandling.createFile(DemoFiles::filePaths[i], 0);
+      if(!bFileCreated) {
+        ZMODEM_DEBUG_SERIAL.print("Error, file ");
+        ZMODEM_DEBUG_SERIAL.print(DemoFiles::filePaths[i]);
+        ZMODEM_DEBUG_SERIAL.println("could not be created.");
+        while(true)
+          ;
+
+      }
+      const file_handle_t handle = writeFileHandling.openFile(DemoFiles::filePaths[i], 0, true);
+      writeFileHandling.write(handle, reinterpret_cast<const uint8_t*>(DemoFiles::filesContents[i]),
+        std::strlen(DemoFiles::filesContents[i]));
+      writeFileHandling.closeFile(handle);
+      writeFileHandling.setModificationTime(DemoFiles::filePaths[i], DemoFiles::utcModifications[i]);
+    }
+
+    return ARRAY_SIZE(DemoFiles::filePaths);
   }
-}
+
+static void printTransferResult(Stream &stream, const my_batch_of_files_type &filesToSend)
+  {
+    stream.println();
+    stream.println("Transfer result: ");
+    my_batch_of_files_type::const_iterator iterator = filesToSend.begin();
+    while(iterator != filesToSend.end()) {
+      stream.print('\t');
+      stream.print(iterator->filePath());
+      stream.print(": ");
+      stream.println(iterator->getTransferResultAsString());
+      ++iterator;
+    }
+    stream.println("If using TeraTerm, find files in the Downloads folder.");
+  }
 
 #endif // #if not NO_ZMODEM_SENDER_DEMO
