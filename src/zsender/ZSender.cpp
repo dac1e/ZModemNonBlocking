@@ -90,7 +90,7 @@ ZSender::ZSender(const IReadFileHandling &readFileHandling) :
     mLastZDataChunkSize(0), mFileTransferErrorCounter(0), mZDataChunkSize(DEFAULT_CHUNK_SIZE), mTimer(0),
     mRetryCounter(MAX_RETRIES), mZRQINIT_RepeatPeriod(ZRQINIT_REPEAT_PERIOD_DEFAULT),
     mZFILE_RepeatPeriod(ZFILE_REPEAT_PERIOD_DEFAULT), mZEOF_RepeatPeriod(ZEOF_REPEAT_PERIOD_DEFAULT),
-    mZFIN_ResponseTimeout(ZFIN_RESPONSE_TIMEOUT_DEFAULT)
+    mZFIN_ResponseTimeout(ZFIN_REPEAT_PERIOD_DEFAULT)
   {
   }
 

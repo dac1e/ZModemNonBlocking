@@ -46,7 +46,7 @@ public:
   static constexpr uint32_t ZRQINIT_REPEAT_PERIOD_DEFAULT = 10000; // milliseconds
   static constexpr uint32_t ZFILE_REPEAT_PERIOD_DEFAULT = 10000;   // milliseconds
   static constexpr uint32_t ZEOF_REPEAT_PERIOD_DEFAULT = 10000;    // milliseconds
-  static constexpr uint32_t ZFIN_RESPONSE_TIMEOUT_DEFAULT = 1000; // milliseconds
+  static constexpr uint32_t ZFIN_REPEAT_PERIOD_DEFAULT = 1000; // milliseconds
 
   static constexpr uint16_t DEFAULT_WINDOW_SIZE = 8192;
   static constexpr uint16_t DEFAULT_CHUNK_SIZE  = 1024;

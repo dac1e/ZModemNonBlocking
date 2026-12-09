@@ -52,6 +52,11 @@ public:
   // enabled: setIacEscape(true);
   bool begin(Stream &ioStream);
 
+  // if your stream is a stream from a Telnet session (port23), you must
+  // enable the Telnet IAC Escape feature. When using TeraTerm, you must
+  // have TeraTerm Raw TCP mode disabled in that case.
+  void setIacEscape(const bool bEnable) {base_class_t::setIacEscape(bEnable);}
+
   // Return true, if there is an communication stream assigned.
   // Otherwise false;
   bool hasIoStream() const {return base_class_t::hasRxStream();}
