@@ -77,32 +77,66 @@ static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 static const char* const szUsage = "Type 'upload <enter>' to start ZModem receiver.";
 
 // The command for starting the zmodem communication.
-static const char UPLOAD_COMMAND[] = {'u', 'p', 'l', 'o', 'a', 'd', '\n'};
+static const char UPLOAD_COMMAND[] = {'u', 'p', 'l', 'o', 'a', 'd'};
 static constexpr size_t CMD_BUFFER_SIZE = (ARRAY_SIZE(UPLOAD_COMMAND));
-typedef ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> cmd_buf_type;
 
-static bool checkForUploadCommand(cmd_buf_type &cmdBuf, Stream &ioStream)
+class CmdBuffer: public ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> {
+  typedef ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> baseClass_t;
+  size_t mCharCount;
+  bool mIsCR;
+
+public:
+  CmdBuffer() : mCharCount(0), mIsCR(false) {}
+
+  void reset() {baseClass_t::reset(); mCharCount = 0;}
+  size_t charCount() const {return mCharCount;}
+
+  static bool isCR(const element_type &c) {
+    if(c == '\n' || c == '\r') {
+      return true;
+    }
+    return false;
+  }
+
+  bool isCR() const {return mIsCR;}
+
+  void push(const element_type &c)
+    {
+      if(isCR(c)) {
+        mIsCR = not mIsCR;
+      } else {
+        baseClass_t::push(c);
+        ++mCharCount;
+        mIsCR = false;
+      }
+    }
+};
+
+static bool checkForUploadCommand(CmdBuffer &cmdBuf, Stream &ioStream)
   {
-    bool uploadCommandDetected = false;
-    // There is currently no client performing zmodem transfer
+    bool detected = false;
     while(ioStream.available()) {
       const uint8_t c = ioStream.read();
-      if(c == '\n' || c == '\r') {
-        // See if we got a upload command.
-        cmdBuf.push('\n');
-        if(cmdBuf.endsWith(UPLOAD_COMMAND, ARRAY_SIZE(UPLOAD_COMMAND))) {
-          // Yes, start zmodem transfer on this client.
-          uploadCommandDetected = true;
-          ioStream.println("ZModem Receive Session started, waiting for files.");
+      cmdBuf.push(c);
+      if(cmdBuf.isCR()) {
+        if(cmdBuf.size()) {
+          // See if we got the upload command.
+          detected = (cmdBuf.charCount() == ARRAY_SIZE(UPLOAD_COMMAND)) &&
+              cmdBuf.endsWith(UPLOAD_COMMAND, ARRAY_SIZE(UPLOAD_COMMAND));
           cmdBuf.reset();
+          if(detected) {
+            // start zmodem transfer on this client.
+            ioStream.println("ZModem Receive Session started, waiting for files.");
+          } else {
+            ioStream.println(szUsage);
+          }
+          break;
         } else {
           ioStream.println(szUsage);
         }
-      } else {
-        cmdBuf.push(c);
       }
     }
-    return uploadCommandDetected;
+    return detected;
   }
 
 // Derive an own file handling class, just for demo purpose.
@@ -199,7 +233,7 @@ void setup()
 }
 
 static uint32_t uploadStartTime = 0;
-static cmd_buf_type commandBuffer;
+static CmdBuffer commandBuffer;
 
 static void printWarning(Stream& stream)
   {
