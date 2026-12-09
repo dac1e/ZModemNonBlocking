@@ -24,12 +24,13 @@
 
 #if not NO_ZMODEM_SENDER_DEMO // For easier library development by author. Can be removed together with the #endif at the bottom.
 
-#include "ZModemNonBlocking.h"
+#include <Arduino.h>
+
+#include "zarduino_dependencies/arduinoSerial.h"
 #include "zsender/ZBatchOfFilesProvider.h"
 #include "zfilesys/RamFileSystem.h"
-#include "zarduino_dependencies/arduinoSerial.h"
-
-#include <Arduino.h>
+#include "zutilities/RingBuffer.h"
+#include "ZModemNonBlocking.h"
 
 static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 9600;
 
@@ -136,6 +137,74 @@ static my_batch_of_files_type filesToSend;
 static void dumpTransferResult(Stream& stream, const my_batch_of_files_type& filesToSend);
 static size_t storeDemoFilesOnRamFileSystem();
 
+static const char* const szUsage = "Type 'download <enter>' to start ZModem sender.";
+
+// The command for starting the zmodem communication.
+static const char DOWNLOAD_COMMAND[] = {'d', 'o', 'w', 'n', 'l', 'o', 'a', 'd'};
+static constexpr size_t CMD_BUFFER_SIZE = (ARRAY_SIZE(DOWNLOAD_COMMAND));
+
+class CmdBuffer: public ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> {
+  typedef ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> baseClass_t;
+  size_t mCharCount;
+  bool mIsCR;
+
+public:
+  CmdBuffer() : mCharCount(0), mIsCR(false) {}
+
+  void reset() {baseClass_t::reset(); mCharCount = 0;}
+  size_t charCount() const {return mCharCount;}
+
+  static bool isCR(const element_type &c) {
+    if(c == '\n' || c == '\r') {
+      return true;
+    }
+    return false;
+  }
+
+  bool isCR() const {return mIsCR;}
+
+  void push(const element_type &c)
+    {
+      if(isCR(c)) {
+        mIsCR = not mIsCR;
+      } else {
+        baseClass_t::push(c);
+        ++mCharCount;
+        mIsCR = false;
+      }
+    }
+};
+
+static bool checkForDownloadCommand(CmdBuffer &cmdBuf, Stream &ioStream)
+  {
+    bool detected = false;
+    while(ioStream.available()) {
+      const uint8_t c = ioStream.read();
+      cmdBuf.push(c);
+      if(cmdBuf.isCR()) {
+        if(cmdBuf.size()) {
+          // See if we got the upload command.
+          detected = (cmdBuf.charCount() == CMD_BUFFER_SIZE) &&
+              cmdBuf.endsWith(DOWNLOAD_COMMAND, CMD_BUFFER_SIZE);
+          cmdBuf.reset();
+          if(detected) {
+            // start zmodem transfer on this client.
+            ioStream.println("ZModem Send Session started, waiting for files.");
+          } else {
+            ioStream.println(szUsage);
+          }
+          break;
+        } else {
+          ioStream.println(szUsage);
+        }
+      }
+    }
+    return detected;
+  }
+
+static uint32_t uploadStartTime = 0;
+static CmdBuffer commandBuffer;
+
 //The setup function is called once at startup of the sketch
 void setup()
 {
@@ -145,7 +214,6 @@ void setup()
   // Clear the ram file system
   RamFileSystem::formatFileSystem();
 
-  sendSession.begin(ZMODEM_SERIAL);
 
 #if ENABLE_LOGGING // Logging will appear on ZMODEM_DEBUG_SERIAL
   // Important: if logging is enabled and WITH_RX_BUFFER_LIMIT is set to false,
@@ -178,17 +246,9 @@ void setup()
   sendSession.setZDataWindowSize(1024);
   // ---- End of options.
 
-  // When the file batch provider 'filesToSend' is attached to the send
-  // session by calling 'sendSession.send(filesToSend)', the transmission
-  // starts immediately.
-  // The file batch provider will be detached from the send session
-  // automatically, when file transfer is finished or no receiver did
-  // respond within 60 seconds.
-
-  // This demo tries just one file transfer. Hence start a receiver
-  // 60 seconds after startup. E.g. connect TeraTerm to the serial port
-  // that the  Arduino is physically connected to. Then open menu
-  // TeraTerm menu 'File/transfer/ZMODEM/Receive'
+  ZMODEM_SERIAL.println();
+  ZMODEM_SERIAL.println("--- ZModem Receive Session demo. Set ZmodemAuto=on when using Tera Term. ---");
+  ZMODEM_SERIAL.println(szUsage);
 
   // Push the demo files to the batch of files provider.
   const size_t nFiles = storeDemoFilesOnRamFileSystem();
@@ -196,25 +256,39 @@ void setup()
     filesToSend.push(DemoFiles::filePaths[i], DemoFiles::fileOptions[i]);
   }
 
-  sendSession.send(filesToSend);
 }
-
-static bool senderBusy = false;
 
 // The loop function is called in an endless loop
 void loop() {
-  const bool busy = sendSession.isBusy();
-  if (busy != senderBusy) {
-    if (busy) {
-      ZMODEM_DEBUG_SERIAL.println("transfer started.");
-    } else {
-      ZMODEM_DEBUG_SERIAL.println("transfer stopped: ");
-      dumpTransferResult(ZMODEM_DEBUG_SERIAL, filesToSend);
+  if(not sendSession.isActive()) {
+    if(checkForDownloadCommand(commandBuffer, ZMODEM_SERIAL)) {
+      sendSession.begin(ZMODEM_SERIAL);
+      uploadStartTime = millis();
+
+      // The file batch provider will be detached from the send session
+      // automatically, when file transfer is finished or no receiver
+      // did respond within 60 seconds.
+      sendSession.send(filesToSend);
     }
-    senderBusy = busy;
+  } else {
+    if(not sendSession.isBusy()) {
+      if(millis() - uploadStartTime > 60000) {
+        // Timeout after 60 seconds
+        sendSession.end();
+        ZMODEM_SERIAL.println("No file transfer started, Send Session stopped by timeout.");
+//      } else {
+//      // send_ZRQINIT() will let pop up the Tera Term send dialog,
+//      // when TERATERM.INI has set ZmodemAuto=on.
+//      sendSession.send_ZRQINIT();
+      }
+    }
   }
 
-  sendSession.update();
+  const ZSESSION_EVENT sessionEvent = sendSession.update();
+  if(sessionEvent != ZSESSION_EVENT::NONE) {
+    sendSession.end();
+    dumpTransferResult(ZMODEM_SERIAL, filesToSend);
+  }
 }
 
 static size_t storeDemoFilesOnRamFileSystem() {

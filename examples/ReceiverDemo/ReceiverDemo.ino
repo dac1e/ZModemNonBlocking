@@ -121,8 +121,8 @@ static bool checkForUploadCommand(CmdBuffer &cmdBuf, Stream &ioStream)
       if(cmdBuf.isCR()) {
         if(cmdBuf.size()) {
           // See if we got the upload command.
-          detected = (cmdBuf.charCount() == ARRAY_SIZE(UPLOAD_COMMAND)) &&
-              cmdBuf.endsWith(UPLOAD_COMMAND, ARRAY_SIZE(UPLOAD_COMMAND));
+          detected = (cmdBuf.charCount() == CMD_BUFFER_SIZE) &&
+              cmdBuf.endsWith(UPLOAD_COMMAND, CMD_BUFFER_SIZE);
           cmdBuf.reset();
           if(detected) {
             // start zmodem transfer on this client.

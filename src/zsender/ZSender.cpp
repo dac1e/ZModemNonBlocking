@@ -163,7 +163,7 @@ ZModemNonBlocking::ZSender::EVENT ZSender::do_IDLE()
       startTimer();
       return switchState(WAITING_FOR_ZRINIT, INITIATED_ZRQINIT);
     }
-    return SESSION_FINISHED;
+    return NONE;
   }
 
 ZSender::EVENT ZSender::send_ZFILE(ZSender::EVENT event)
