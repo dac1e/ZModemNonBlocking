@@ -24,6 +24,9 @@ public:
   // Return 0 indefinite amount of free space.
   virtual file_pos_t fileSystemCurrentFreeBytes() const = 0;
   virtual file_pos_t fileLength(const char* const filePath) const = 0;
+  // The following function is only required for protocol logging. It may return
+  // a dummy string, if the underlying file system does not support to convert
+  // a file path from a handle.
   virtual const char* fileHandleToFilePath(file_handle_t handle) const = 0;
   // Return modification time as UTC
   virtual std::time_t modificationTime(const char* const filePath) const = 0;

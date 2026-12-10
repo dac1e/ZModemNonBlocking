@@ -10,12 +10,12 @@
 #ifndef FILE_POS_T_H_
 #define FILE_POS_T_H_
 
-#include <stdint.h>
+#include <cstdint>
 
 namespace ZModemNonBlocking {
 
-typedef uint32_t file_handle_t;
-typedef uint32_t file_pos_t;
+typedef std::uintptr_t file_handle_t;
+typedef std::uintptr_t file_pos_t;
 
 } // namespace ZModemNonBlocking
 
