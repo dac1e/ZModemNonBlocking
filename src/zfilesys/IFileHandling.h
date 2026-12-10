@@ -21,10 +21,12 @@ namespace ZModemNonBlocking {
 
 class IFileHandling {
 public:
-  virtual file_pos_t fileSystemCurrentFreeBytes() const = 0; /* Returning 0 means indefinite amount of free space. */
-  virtual std::time_t modificationTime(const char* const filePath) const = 0; // as UTC
+  // Return 0 indefinite amount of free space.
+  virtual file_pos_t fileSystemCurrentFreeBytes() const = 0;
   virtual file_pos_t fileLength(const char* const filePath) const = 0;
   virtual const char* fileHandleToFilePath(file_handle_t handle) const = 0;
+  // Return modification time as UTC
+  virtual std::time_t modificationTime(const char* const filePath) const = 0;
 };
 
 class IReadFileHandling : public IFileHandling {
@@ -32,45 +34,42 @@ public:
   IReadFileHandling() {}
   virtual ~IReadFileHandling() {}
 
-  /* Open file for reading */
-  virtual file_handle_t openFile(const char* const filePath) const = 0;
-
-  /* Return the number of read bytes */
-  virtual file_pos_t read(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t* bytes, file_pos_t len) const = 0;
+  // Open file for reading
+  virtual file_handle_t openFile(const char *const filePath) const = 0;
   virtual bool closeFile(const file_handle_t fileHandle) const = 0;
+  // Return the number of read bytes
+  virtual file_pos_t read(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
+    file_pos_t len) const = 0;
 };
 
-class IWriteFileHandling : public IFileHandling {
+class IWriteFileHandling: public IFileHandling {
 public:
   IWriteFileHandling() {}
   virtual ~IWriteFileHandling() {}
 
-  /* Get end of line sequence. Either "\r\n\" (win) or "\n" (unix) or \r (mac os until version 9) */
-  virtual EOL_TYPE eolType() const = 0;
-
-  virtual bool canReceiveFile(const char* const filePath) const = 0;
-  virtual bool doesFileExist(const char* const filePath) const = 0;
-  virtual bool createFile(const char* const filePath, const uint32_t fileMode /* Unix Permissions */) const = 0;
-  virtual void deleteFile(const char *const filePath) const = 0;
-  virtual void setModificationTime(const char* const filePath, const std::time_t modificationTime) const = 0;
-
-  /* Open file for writing. bTruncate will only truncate from filePos to the end. */
-  virtual file_handle_t openFile(const char* const filePath, const file_pos_t filePos, bool bTruncate) const = 0;
-
-  /* Set write position */
+  // Open file for writing. bTruncate will truncate from filePos to the end.
+  virtual file_handle_t openFile(const char *const filePath, const file_pos_t filePos,
+    bool bTruncate) const = 0;
+  virtual bool closeFile(const file_handle_t fileHandle) const = 0;
+  // Set write position
   virtual bool setPos(const file_handle_t fileHandle, const file_pos_t filePos) const = 0;
   virtual file_pos_t getPos(const file_handle_t fileHandle) const = 0;
-  virtual bool write(const file_handle_t fileHandle, const uint8_t* bytes, file_pos_t len) const = 0;
-  virtual bool closeFile(const file_handle_t fileHandle) const = 0;
-
-  /* Called from the receiver when transfer is aborted by any reason.
-   * This default implementation just calls closeFile.
-   * Returns the result of the closeFile call. */
+  virtual bool write(const file_handle_t fileHandle, const uint8_t *bytes, file_pos_t len) const = 0;
+  virtual bool createFile(const char *const filePath,
+    const uint32_t fileMode /* Unix Permissions */) const = 0;
+  virtual void deleteFile(const char *const filePath) const = 0;
+  virtual bool doesFileExist(const char *const filePath) const = 0;
+  virtual void setModificationTime(const char *const filePath,
+    const std::time_t modificationTime) const = 0;
+  // Get end of line sequence. Either "\r\n\" (win) or "\n" (unix) or \r (mac os until version 9) */
+  virtual EOL_TYPE eolType() const = 0;
+  // Called from the receiver when transfer is aborted by any reason.
+  // This default implementation just calls closeFile.
+  // Returns the result of the closeFile call.
   virtual bool onTransferAborted(const file_handle_t fileHandle) const;
-
-  /* Called from the receiver when transfer was successfully completed.
-   * This default implementation just calls closeFile.
-   * Returns the result of the closeFile call. */
+  // Called from the receiver when transfer was successfully completed.
+  // This default implementation just calls closeFile.
+  // Returns the result of the closeFile call. */
   virtual bool onTransferComplete(const file_handle_t fileHandle) const;
 };
 

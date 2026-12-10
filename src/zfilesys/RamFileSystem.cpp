@@ -237,8 +237,7 @@ using namespace RamFileSystem;
 
 /* --- WriteFileHandling --- */
 
-WriteFileHandling::WriteFileHandling() :
-    mCanReceiveFile(true), mEolType(EOL_TYPE::WIN)
+WriteFileHandling::WriteFileHandling() : mEolType(EOL_TYPE::WIN)
   {
     for(size_t i = 0; i < ARRAY_SIZE(gFilePaths); i++) {
       gFilePaths[i] = nullptr;
@@ -335,11 +334,6 @@ void WriteFileHandling::deleteFile(const char *const filePath) const
   {
     file_handle_t fileHandle = filePathToHandle_(filePath);
     deleteFile_(fileHandle);
-  }
-
-bool WriteFileHandling::canReceiveFile(const char *const filePath) const
-  {
-    return mCanReceiveFile;
   }
 
 file_pos_t WriteFileHandling::fileSystemCurrentFreeBytes() const

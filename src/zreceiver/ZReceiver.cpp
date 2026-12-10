@@ -234,19 +234,16 @@ ZReceiver::EVENT ZReceiver::onZFileReceived()
     ensureCurrentFileClosed(true);
     stopZFileTimer();
 
-    const ZfileSubPacketParser& subPacketParser(mSubPacket);
+    const ZfileSubPacketParser &subPacketParser(mSubPacket);
     const char *const szFilePath = subPacketParser.getFilePath();
 
-    if(mWriteFileHandling.canReceiveFile(szFilePath)) {
-      // Transport options will be stored but ignored, because most
-      // ZModem emulators support just NORMAL transport.
-      ReceiveState &receiveState = getReceiveState();
-      receiveState.getConversionOptions().set(mHeader[ZF0]);
-      receiveState.getManagementOptions().set(mHeader[ZF1]);
-      receiveState.getTransportOptions().set(mHeader[ZF2]);
-      return evaluateZfileFrame(subPacketParser, receiveState, szFilePath);
-    }
-    return skipFileTransfer();
+    // Transport options will be stored but ignored, because most
+    // ZModem emulators support just NORMAL transport.
+    ReceiveState &receiveState = getReceiveState();
+    receiveState.getConversionOptions().set(mHeader[ZF0]);
+    receiveState.getManagementOptions().set(mHeader[ZF1]);
+    receiveState.getTransportOptions().set(mHeader[ZF2]);
+    return evaluateZfileFrame(subPacketParser, receiveState, szFilePath);
   }
 
 inline void ZReceiver::startZFileTimer()
