@@ -76,43 +76,40 @@ public:
 
   RxFrame(const IFileHandling& fileHandling, Stream* outputStream = nullptr);
   void setOutputStream(Stream* outputStream) {mOutputStream = outputStream;}
+
   EVENT onRx(const uint8_t received, Header &header, SubPacket &subPacket,
     const bool bHandleAckResponse);
-  void abort() {mRxSubPacketOrHeaderIntro.abort(); mRxHeader.abort(); mState = RECEIVING_SUBPACKET_OR_HEADER_INTRO;}
-  const bool isAwaitingHeader() const {return mState == RECEIVING_HEADER;}
-  void setSession(ZSession *session);
+
   size_t peerCapabilitiesUpdates() const {return mPeerCapabilitiesUpdateCounter;}
   void resetPeerCapabilitiesUpdate() {mPeerCapabilitiesUpdateCounter = 0;}
 
   const TxFrame& getTxFrame()const {return mTxFrame;}
   TxFrame& getTxFrame() {return mTxFrame;}
 
-private:
   const ZSession& getSession() const {return mState.getSession();}
-  ZSession& getSession() {return mState.getSession();}
+  void setSession(ZSession *session);
 
-  EVENT jumpInto_RECEIVING_HEADER(HEADER_FORMAT headerFormat);
+  void reset();
+private:
+  ZSession& getSession_() {return mState.getSession();}
 
-  HEADER_FORMAT headerToSubPacketCrcFormat();
 
-  ZModemNonBlocking::RxFrame::EVENT reset(EVENT event, Header &header);
-  ZModemNonBlocking::RxFrame::EVENT reset(EVENT event);
+  EVENT reset_(EVENT event, Header &header);
+  EVENT reset_(EVENT event);
 
-  ZModemNonBlocking::RxFrame::EVENT switchState(STATE state);
-  ZModemNonBlocking::RxFrame::EVENT switchState(STATE state, Header &header);
+  EVENT switchState_(STATE state);
+  EVENT switchState_(STATE state, Header &header);
 
-  ZModemNonBlocking::RxFrame::EVENT keepState(EVENT event = NONE) const;
-  ZModemNonBlocking::RxFrame::EVENT keepState(EVENT event, Header &header) const;
+  EVENT onSubPacketReceived_(Header &header, SubPacket &subpacket, const bool bHandleAckResponse);
+  EVENT onHeaderReceived_(Header &header);
 
-  EVENT onSubPacketReceived(Header &header, SubPacket &subpacket, const bool bHandleAckResponse);
-  EVENT onHeaderReceived(Header &header);
+  EVENT ensureSubPacketZACK_(const uint32_t zpx, const EVENT event, const bool bHandleAckResponse);
+  EVENT ensureSubPacketZNAK_(const EVENT event, const bool bHandleAckResponse);
 
-  EVENT ensureSubPacketZACK(const uint32_t zpx, const EVENT event, const bool bHandleAckResponse);
-  EVENT ensureSubPacketZNAK(const EVENT event, const bool bHandleAckResponse);
-
-  EVENT do_RECEIVING_HEADER(const uint8_t received, Header &header, const bool bHandleAckResponse);
   EVENT do_RECEIVING_SUBPACKET_OR_HEADER_INTRO(const uint8_t received, Header &header, SubPacket &subPacket,
     const bool bHandleAckResponse);
+  EVENT do_RECEIVING_HEADER(const uint8_t received, Header &header, const bool bHandleAckResponse);
+  EVENT jumpInto_RECEIVING_HEADER(HEADER_FORMAT headerFormat);
 
   const IFileHandling& mFileHandling;
   StateMachineState<STATE> mState;

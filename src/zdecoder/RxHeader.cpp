@@ -172,13 +172,13 @@ RxHeader::EVENT RxHeader::do_RECEIVING_BODY(const uint8_t received, Header &head
 
 void RxHeader::abort()
   {
-    mByteDecoder.abort();
+    mByteDecoder.reset();
     reset(NONE);
   }
 
 void RxHeader::jumpInto_RECEIVING_HEADER_BODY(HEADER_FORMAT headerFormat)
   {
-    mByteDecoder.abort();
+    mByteDecoder.reset();
     mState = RECEIVING_HEADER_BODY;
     mTailCharCount = 0;
     mNibbleBuffer.clear();

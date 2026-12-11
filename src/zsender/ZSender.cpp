@@ -156,7 +156,7 @@ ZModemNonBlocking::ZSender::EVENT ZSender::do_IDLE()
     const size_t filesCount = mFilesToSend ?
         mFilesToSend->getRemainingFilesCount(mLastTransferredFile) : 0;
     if (filesCount) {
-      mRxFrame.abort();
+      mRxFrame.reset();
       mRxFrame.resetPeerCapabilitiesUpdate();
       ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ZRQINIT()");
       getTxFrame().send_ZRQINIT(HEADER_FORMAT::HEX16);
@@ -366,7 +366,7 @@ bool ZSender::sendFiles(IBatchOfFilesProvider &fileBatchProvider)
 ZSender::EVENT ZSender::abort_(EVENT event)
   {
     ensureCurrentFileClosed();
-    mRxFrame.abort();
+    mRxFrame.reset();
     return reset(event);
   }
 
@@ -740,7 +740,7 @@ inline void ZSender::ensureCurrentFileClosed()
 ZSender::EVENT ZSender::onAbortReceived(EVENT event)
   {
     ensureCurrentFileClosed();
-    mRxFrame.abort();
+    mRxFrame.reset();
     getTxFrame().abort();
     return reset(event);
   }

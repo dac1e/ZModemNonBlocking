@@ -86,6 +86,13 @@ RxFrame::RxFrame(const IFileHandling &fileHandling, Stream *outputStream) :
   {
   }
 
+void RxFrame::reset()
+  {
+    mRxSubPacketOrHeaderIntro.abort();
+    mRxHeader.abort();
+    mState = RECEIVING_SUBPACKET_OR_HEADER_INTRO;
+  }
+
 void RxFrame::setSession(ZSession *session)
   {
     mState.setSession(session);
@@ -106,10 +113,10 @@ RxFrame::EVENT RxFrame::onRx(const uint8_t received, Header &header, SubPacket &
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledState, mState));
-    return reset(NONE);
+    return reset_(NONE);
   }
 
-inline RxFrame::EVENT RxFrame::ensureSubPacketZACK(const uint32_t zpx, const EVENT event,
+inline RxFrame::EVENT RxFrame::ensureSubPacketZACK_(const uint32_t zpx, const EVENT event,
   const bool bHandleAckResponse)
   {
     if (bHandleAckResponse) {
@@ -123,7 +130,7 @@ inline RxFrame::EVENT RxFrame::ensureSubPacketZACK(const uint32_t zpx, const EVE
     return event;
   }
 
-inline RxFrame::EVENT RxFrame::ensureSubPacketZNAK(const EVENT event, const bool bHandleAckResponse)
+inline RxFrame::EVENT RxFrame::ensureSubPacketZNAK_(const EVENT event, const bool bHandleAckResponse)
   {
     // In case of a ZDATA subpacket the response will not be handled here (bHandleAckResponse = false).
     if (bHandleAckResponse) {
@@ -150,19 +157,19 @@ RxFrame::EVENT RxFrame::do_RECEIVING_HEADER(const uint8_t received, Header &head
               make_StringableEnum("send_ZNAK() as reaction upon", rxHeaderEvent));
           mTxFrame.send_ZNAK();
         }
-        return reset(CORRUPTED_HEADER_RECEIVED);
+        return reset_(CORRUPTED_HEADER_RECEIVED);
       }
 
       case RxHeader::HEADER_RECEIVED: {
-        return onHeaderReceived(header);
+        return onHeaderReceived_(header);
       }
 
       case RxHeader::NONE:
-        return keepState();
+        return NONE;
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledEvent, rxHeaderEvent));
-    return reset(NONE);
+    return reset_(NONE);
   }
 
 RxFrame::EVENT RxFrame::do_RECEIVING_SUBPACKET_OR_HEADER_INTRO(const uint8_t received, Header &header,
@@ -176,18 +183,18 @@ RxFrame::EVENT RxFrame::do_RECEIVING_SUBPACKET_OR_HEADER_INTRO(const uint8_t rec
         // Note: Here we send or do not send a ZNAK frame, according to the sub packet's ZDLE CRC sequence.
         // The caller may react with a ZRPOS frame.
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum(szRxSubPacketEventName, rxSubPacketEvent));
-        return ensureSubPacketZNAK(CORRUPTED_SUBPACKET_RECEIVED, bHandleAckResponse);
+        return ensureSubPacketZNAK_(CORRUPTED_SUBPACKET_RECEIVED, bHandleAckResponse);
       }
 
       case RxSubPacketOrHeaderIntro::SUBPACKET_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxSubPacketEventName, rxSubPacketEvent),
           dleSeqToSemantics(mSubPacket.getCrcDleSequence()));
-        const EVENT result = onSubPacketReceived(header, subPacket, bHandleAckResponse);
+        const EVENT result = onSubPacketReceived_(header, subPacket, bHandleAckResponse);
 
         if(isFrameContinued(mSubPacket.getCrcDleSequence())) {
           return result;
         }
-        return reset(result);
+        return reset_(result);
       }
 
       case RxSubPacketOrHeaderIntro::BIN_CRC_16_HEADER_INTRO_RECEIVED:
@@ -203,14 +210,14 @@ RxFrame::EVENT RxFrame::do_RECEIVING_SUBPACKET_OR_HEADER_INTRO(const uint8_t rec
         return jumpInto_RECEIVING_HEADER(HEADER_FORMAT::HEX16);
 
       case RxSubPacketOrHeaderIntro::NONE:
-        return keepState();
+        return NONE;
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledEvent, rxSubPacketEvent));
-    return reset(NONE);
+    return reset_(NONE);
   }
 
-RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
+RxFrame::EVENT RxFrame::onHeaderReceived_(Header &header)
   {
     const FRAME_TYPE ftype = mHeader.getFrameType();
 
@@ -221,7 +228,7 @@ RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
       // Subpackets fill follow. Hence we save the associated header.
       ZMODEM_ASSERT(mHeader.subPacketIndex() == 0);
       mRxSubPacketOrHeaderIntro.saveHeader(mHeader);
-      return switchState(RECEIVING_SUBPACKET_OR_HEADER_INTRO, header);
+      return switchState_(RECEIVING_SUBPACKET_OR_HEADER_INTRO, header);
     }
 
     // Frames that come without subpacket:
@@ -231,7 +238,7 @@ RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
           make_StringableEnum("frame type", ftype));
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZCHALLANGE()");
         mTxFrame.respond_ZCHALLANGE(mHeader);
-        return reset(NONE);
+        return reset_(NONE);
 
       case ZFREECNT:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
@@ -239,16 +246,16 @@ RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
 
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZFREECNT()", mFileHandling.fileSystemCurrentFreeBytes());
         mTxFrame.respond_ZFREECNT(mFileHandling.fileSystemCurrentFreeBytes());
-        return reset(NONE);
+        return reset_(NONE);
 
       case ZRINIT: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        Capabilities &peerCapabilities = getSession().getPeerCapabilities();
+        Capabilities &peerCapabilities = getSession_().getPeerCapabilities();
         peerCapabilities.setFlags(mHeader[ZF0], mHeader[ZF1]);
         peerCapabilities.setFileBufferSize(mHeader[ZP0], mHeader[ZP1]);
         mPeerCapabilitiesUpdateCounter++;
-        return reset(NONE, header);
+        return reset_(NONE, header);
       }
 
       case ZRQINIT: {
@@ -257,57 +264,57 @@ RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
 
         char zf[15];
         char zp[15];
-        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, getSession().getOwnCapabilities().zfToString(zf),
-          getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
+        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, getSession_().getOwnCapabilities().zfToString(zf),
+          getSession_().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
 
         mTxFrame.send_ZRINIT(HEADER_FORMAT::HEX16);
-        return reset(NONE);
+        return reset_(NONE);
       }
 
       case ZEOF:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype), mHeader.getFilePos());
-        return reset(ZEOF_RECEIVED, header);
+        return reset_(ZEOF_RECEIVED, header);
 
       case ZFIN:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZFIN_RECEIVED, header);
+        return reset_(ZFIN_RECEIVED, header);
 
       case ZCOMPL:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZCOMPL_RECEIVED, header);
+        return reset_(ZCOMPL_RECEIVED, header);
 
       case ZABORT:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZABORT_RECEIVED, header);
+        return reset_(ZABORT_RECEIVED, header);
 
       case ZACK:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype), mHeader.getFilePos());
-        return reset(ZACK_RECEIVED, header);
+        return reset_(ZACK_RECEIVED, header);
 
       case ZNAK:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZNAK_RECEIVED, header);
+        return reset_(ZNAK_RECEIVED, header);
 
       case ZRPOS:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype), mHeader.getFilePos());
-        return reset(ZRPOS_RECEIVED, header);
+        return reset_(ZRPOS_RECEIVED, header);
 
       case ZSKIP:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZSKIP_RECEIVED, header);
+        return reset_(ZSKIP_RECEIVED, header);
 
       case ZFERR:
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
-        return reset(ZFERR_RECEIVED, header);
+        return reset_(ZFERR_RECEIVED, header);
 
       default:
         break;
@@ -320,21 +327,16 @@ RxFrame::EVENT RxFrame::onHeaderReceived(Header &header)
 inline ZModemNonBlocking::RxFrame::EVENT RxFrame::jumpInto_RECEIVING_HEADER(HEADER_FORMAT headerFormat)
   {
     mRxHeader.jumpInto_RECEIVING_HEADER_BODY(headerFormat);
-    return switchState(RECEIVING_HEADER);
+    return switchState_(RECEIVING_HEADER);
   }
 
-inline ZModemNonBlocking::HEADER_FORMAT RxFrame::headerToSubPacketCrcFormat()
-  {
-    return subPacketCrcFormat(mHeader.getHeaderFormat());
-  }
-
-inline ZModemNonBlocking::RxFrame::EVENT RxFrame::reset(EVENT event, Header &header)
+inline ZModemNonBlocking::RxFrame::EVENT RxFrame::reset_(EVENT event, Header &header)
   {
     header = mHeader;
-    return reset(event);
+    return reset_(event);
   }
 
-ZModemNonBlocking::RxFrame::EVENT RxFrame::reset(EVENT event)
+ZModemNonBlocking::RxFrame::EVENT RxFrame::reset_(EVENT event)
   {
     mState = RECEIVING_SUBPACKET_OR_HEADER_INTRO;
     mSubPacket.clear();
@@ -342,42 +344,31 @@ ZModemNonBlocking::RxFrame::EVENT RxFrame::reset(EVENT event)
     return event;
   }
 
-inline ZModemNonBlocking::RxFrame::EVENT RxFrame::switchState(STATE state, Header &header)
+inline ZModemNonBlocking::RxFrame::EVENT RxFrame::switchState_(STATE state, Header &header)
   {
     header = mHeader;
-    return switchState(state);
+    return switchState_(state);
   }
 
-inline ZModemNonBlocking::RxFrame::EVENT RxFrame::switchState(STATE state)
+inline ZModemNonBlocking::RxFrame::EVENT RxFrame::switchState_(STATE state)
   {
     mState = state;
     return NONE;
   }
 
-inline ZModemNonBlocking::RxFrame::EVENT RxFrame::keepState(EVENT event, Header &header) const
-  {
-    header = mHeader;
-    return event;
-  }
-
-inline ZModemNonBlocking::RxFrame::EVENT RxFrame::keepState(EVENT event) const
-  {
-    return event;
-  }
-
-RxFrame::EVENT RxFrame::onSubPacketReceived(Header &header, SubPacket &subPacket, const bool bHandleAckResponse)
+RxFrame::EVENT RxFrame::onSubPacketReceived_(Header &header, SubPacket &subPacket, const bool bHandleAckResponse)
   {
     const FRAME_TYPE ftype = mSubPacket.getFrameType();
     switch (ftype) {
 
       case ZSINIT: {
-        Capabilities &peerCapabilities = getSession().getPeerCapabilities();
+        Capabilities &peerCapabilities = getSession_().getPeerCapabilities();
         if (peerCapabilities.setAttn(mSubPacket.data(), mSubPacket.crcPos())) {
-          return ensureSubPacketZACK(0 /* ZACK upon ZSINIT contains 0 for ZP0..ZP3 */, NONE,
+          return ensureSubPacketZACK_(0 /* ZACK upon ZSINIT contains 0 for ZP0..ZP3 */, NONE,
             bHandleAckResponse);
         }
         // Do not bother the upper layer with this event.
-        return ensureSubPacketZNAK(NONE, bHandleAckResponse);
+        return ensureSubPacketZNAK_(NONE, bHandleAckResponse);
       }
 
         // ZCHALLENGE frames do not carry a subpacket. But we handle it here anyway
@@ -413,7 +404,7 @@ RxFrame::EVENT RxFrame::onSubPacketReceived(Header &header, SubPacket &subPacket
         subPacket.move(mSubPacket);
         header = subPacket.getHeader();
         // ZACK upon ZDATA contains current file position for ZP0..ZP3
-        return ensureSubPacketZACK(getSession().getFilePos(), ZDATA_RECEIVED, bHandleAckResponse);
+        return ensureSubPacketZACK_(getSession_().getFilePos(), ZDATA_RECEIVED, bHandleAckResponse);
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledFrameType, ftype));

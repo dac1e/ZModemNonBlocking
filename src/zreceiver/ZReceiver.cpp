@@ -650,7 +650,7 @@ ZReceiver::EVENT ZReceiver::reset(const EVENT event, const STATE state)
 ZReceiver::EVENT ZReceiver::abort_(const EVENT event, const STATE state)
   {
     ensureCurrentFileClosed(false);
-    mRxFrame.abort();
+    mRxFrame.reset();
     return reset(event, state);
   }
 
