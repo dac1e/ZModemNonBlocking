@@ -109,7 +109,7 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::onRx(const uint8_t rec
 ZModemNonBlocking::RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::reset(EVENT event,
   const bool clearSubpacketHeader)
   {
-    mByteDecoder.abort();
+    mByteDecoder.reset();
     mHeaderIntro.abort();
     mSubPacket.clear();
     if(clearSubpacketHeader) {

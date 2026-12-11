@@ -35,11 +35,6 @@ namespace ZModemNonBlocking {
 class ZSession;
 
 class ByteDecoder {
-  ZSession* mSession;
-
-  const ZSession& getSession() const {return *mSession;}
-  ZSession& getSession() {return *mSession;}
-
 public:
   enum EVENT {
     NONE, BYTE_RECEIVED, ZDLE_SEQUENCE_RECEIVED, ILLEGAL_ZDLE_SEQUENCE_RECEIVED
@@ -53,24 +48,23 @@ public:
 
   static const char* stateToText(const ByteDecoder::STATE& state);
 
-  static const char* decodeEscapedByte(EVENT &event, const uint8_t received, uint8_t &decoded,
-      const bool bEscapeAllControlCharacters);
-
-  void abort() {reset(NONE);}
   ByteDecoder();
 
-  void setSession(ZSession *session);
-
   EVENT onRx(const uint8_t received, uint8_t& decoded);
+  const ZSession& getSession() const {return *mSession;}
+  void setSession(ZSession *session);
+  void reset() {reset_(NONE);}
+  static const char* decodeEscapedByte(EVENT &event, const uint8_t received, uint8_t &decoded,
+    const bool bEscapeAllControlCharacters);
 
 private:
-  EVENT reset(const EVENT event) {mState = RECEIVING_BYTE; return event;}
-  EVENT switchState(const STATE state);
-  inline EVENT keepState(const EVENT event = NONE) const {return event;}
+  EVENT reset_(const EVENT event) {mState = RECEIVING_BYTE; return event;}
+  EVENT switchState_(const STATE state);
 
   EVENT do_RECEIVING_BYTE(const uint8_t received, uint8_t& decoded);
   EVENT do_RECEIVING_ESCAPED_BYTE(const uint8_t received, uint8_t& decoded);
 
+  ZSession* mSession;
   StateMachineState<STATE> mState;
 };
 

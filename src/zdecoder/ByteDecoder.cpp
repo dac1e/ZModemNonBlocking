@@ -67,7 +67,7 @@ void ByteDecoder::setSession(ZSession *session)
     mSession = session;
   }
 
-inline ZModemNonBlocking::ByteDecoder::EVENT ByteDecoder::switchState(const STATE state)
+inline ZModemNonBlocking::ByteDecoder::EVENT ByteDecoder::switchState_(const STATE state)
   {
     mState = state;
     return NONE;
@@ -77,17 +77,17 @@ ByteDecoder::EVENT ByteDecoder::do_RECEIVING_BYTE(const uint8_t received, uint8_
   {
     switch(received) {
       case ZDLE:
-        return switchState(RECEIVING_ESCAPED_BYTE);
+        return switchState_(RECEIVING_ESCAPED_BYTE);
       case XON:
       case (XON | 0x80):
         /* XON is frequently dropped as it appears often after a frame header, so we issue an info only. */
         ZMODEM_LOG_DEBUG(LOGSRC_BYTE_DECODER, "dropping flow ctrl char", received);
-        return keepState();
+        return NONE;
 
       case XOFF:
       case (XOFF | 0x80): {
         ZMODEM_LOG_WARNING(LOGSRC_BYTE_DECODER, "dropping flow ctrl char", received);
-        return keepState();
+        return NONE;
       }
       default:
         /*
@@ -95,15 +95,15 @@ ByteDecoder::EVENT ByteDecoder::do_RECEIVING_BYTE(const uint8_t received, uint8_
          * and this one wasn't then its spurious and
          * should be dropped.
          */
-        if(getSession().isEscapeAllControlCharacters() && (received & 0x60) == 0) {
+        if(mSession->isEscapeAllControlCharacters() && (received & 0x60) == 0) {
           ZMODEM_LOG_WARNING(LOGSRC_BYTE_DECODER, szWarnDroppingUnescapedChar, received);
-          return keepState();
+          return NONE;
         }
         /*
          * normal character; return it.
          */
         decoded = received;
-        return keepState(BYTE_RECEIVED);
+        return BYTE_RECEIVED;
     }
   }
 
@@ -163,15 +163,15 @@ ByteDecoder::EVENT ByteDecoder::do_RECEIVING_ESCAPED_BYTE(const uint8_t received
   {
     EVENT event;
     const char *const logMessage = decodeEscapedByte(event, received, decoded,
-      getSession().isEscapeAllControlCharacters());
+      mSession->isEscapeAllControlCharacters());
     if(logMessage) {
       ZMODEM_LOG_WARNING(LOGSRC_BYTE_DECODER, logMessage, received);
       if(event == ILLEGAL_ZDLE_SEQUENCE_RECEIVED) {
-        return reset(NONE);
+        return reset_(NONE);
       }
-      return keepState();
+      return NONE;
     }
-    return reset(event);
+    return reset_(event);
   }
 
 ByteDecoder::EVENT ByteDecoder::onRx(const uint8_t received, uint8_t &decoded)
@@ -185,7 +185,7 @@ ByteDecoder::EVENT ByteDecoder::onRx(const uint8_t received, uint8_t &decoded)
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledState, mState));
-    return reset(NONE);
+    return reset_(NONE);
   }
 
 } // namespace ZModemNonBlocking
