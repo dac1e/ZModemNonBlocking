@@ -49,7 +49,7 @@ void TestRxFrame::setDefaultCapabilities(ZSession &session) {
 
 void TestRxFrame::test_ZRQINIT()
   {
-    WriteFileHandling writeFileHandlingStub;
+    WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
     FilePosProviderStub filePosProviderStub;
 
     ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -93,7 +93,7 @@ void TestRxFrame::test_ZRQINIT()
 void TestRxFrame::test_ZSINIT()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
-    WriteFileHandling writeFileHandlingStub;
+    WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
     FilePosProviderStub filePosProviderStub;
 
     ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -143,7 +143,7 @@ void TestRxFrame::test_ZSINIT()
 void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
-    WriteFileHandling writeFileHandlingStub;
+    WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
     FilePosProviderStub filePosProviderStub;
     ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
     ZStreamStub senderOutputStream(senderSession, "sender", AnsiiEscape::PREFIX_COLOR_SENDER);
@@ -198,7 +198,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
 void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
-    WriteFileHandling writeFileHandlingStub;
+    WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
 
     FilePosProviderStub filePosProviderStub;
     ZSession senderSession(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);

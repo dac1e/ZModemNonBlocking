@@ -143,6 +143,8 @@ static bool checkForUploadCommand(CmdBuffer &cmdBuf, Stream &ioStream)
 class MyFileHandling : public WriteFileHandling {
   typedef WriteFileHandling base_class_t;
 public:
+  MyFileHandling() : base_class_t(EOL_TYPE::WIN) {}
+
   // Override onTransferAborted for notification.
   bool onTransferAborted(const file_handle_t fileHandle) const override
     {
@@ -217,10 +219,6 @@ void setup()
     ownCapabilities.resetCANFDX();
   }
 #endif
-
-  // If the sender transmits a file with ZCNL the receiver must know the
-  // target format for EndOfLine.
-  writeFileHandling.setEolType(EOL_TYPE::WIN);
 
   // Transmit 32 bytes at most and receive 128 bytes at most within a
   // single update() call.

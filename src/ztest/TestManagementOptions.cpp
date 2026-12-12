@@ -97,18 +97,20 @@ const char *const TestManagementOptions::fileContents2211[] = {
 static ZBatchOfFilesProvider<ARRAY_SIZE(TestManagementOptions::filePaths)> gfilesToSend;
 
 TestManagementOptions::TestManagementOptions() :
-    mReceiverStub(mWriteFileHandling), mReceiverSession(&mReceiverStub, &ZMODEM_DEBUG_SERIAL, "receiver"),
+    mWriteFileHandling(EOL_TYPE::WIN), mReceiverStub(mWriteFileHandling),
+    mReceiverSession(&mReceiverStub, &ZMODEM_DEBUG_SERIAL, "receiver"),
     mReceiverOutputStream(mReceiverSession, "receiverOutput", AnsiiEscape::PREFIX_COLOR_RECEIVER),
     mReadFileHandlingStub(filePaths, utcModifications_rr, fileContents11),
     mSenderStub(mReadFileHandlingStub), mSenderSession(&mSenderStub, &ZMODEM_DEBUG_SERIAL, "sender"),
-    mSenderOutputStream(mSenderSession, "senderOutput", AnsiiEscape::PREFIX_COLOR_SENDER) {
+    mSenderOutputStream(mSenderSession, "senderOutput", AnsiiEscape::PREFIX_COLOR_SENDER)
+  {
 
-  mReceiverSession.setTxStream(&mReceiverOutputStream);
-  mReceiverSession.setRxStream(&mSenderOutputStream);
+    mReceiverSession.setTxStream(&mReceiverOutputStream);
+    mReceiverSession.setRxStream(&mSenderOutputStream);
 
-  mSenderSession.setTxStream(&mSenderOutputStream);
-  mSenderSession.setRxStream(&mReceiverOutputStream);
-}
+    mSenderSession.setTxStream(&mSenderOutputStream);
+    mSenderSession.setRxStream(&mReceiverOutputStream);
+  }
 
 void TestManagementOptions::assertFiles(const ReadFileHandlingStub& reference)
   {

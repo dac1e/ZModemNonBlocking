@@ -50,7 +50,8 @@ const ZFileTransferOptions TestSender::mFileTransferOptions[2];
 ZBatchOfFilesProvider<ARRAY_SIZE(TestSender::filePaths)> gfilesToSend;
 
 TestSender::TestSender() :
-    mReceiverStub(mWriteFileHandling), mReceiverSession(&mReceiverStub, &ZMODEM_DEBUG_SERIAL, "receiver"),
+    mWriteFileHandling(EOL_TYPE::WIN), mReceiverStub(mWriteFileHandling),
+    mReceiverSession(&mReceiverStub, &ZMODEM_DEBUG_SERIAL, "receiver"),
     mReceiverOutputStream(mReceiverSession, "receiverOutput", AnsiiEscape::PREFIX_COLOR_RECEIVER),
     mReadFileHandlingStub(filePaths, utcModifications, fileContents), mSender(mReadFileHandlingStub),
     mSenderSession(&mSender, &ZMODEM_DEBUG_SERIAL, "sender"),

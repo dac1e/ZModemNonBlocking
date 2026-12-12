@@ -237,7 +237,7 @@ using namespace RamFileSystem;
 
 /* --- WriteFileHandling --- */
 
-WriteFileHandling::WriteFileHandling() : mEolType(EOL_TYPE::WIN)
+WriteFileHandling::WriteFileHandling(const EOL_TYPE eol) : mEolType(eol)
   {
     for(size_t i = 0; i < ARRAY_SIZE(gFilePaths); i++) {
       gFilePaths[i] = nullptr;

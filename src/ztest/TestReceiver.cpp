@@ -116,7 +116,7 @@ public:
 
 void TestReceiver::test(bool withZackExpected, const bool withUnexpectedNewFrame) {
   const ZFileTransferOptions options {CONVERSION_OPTIONS::NORMAL, MANAGEMENT_OPTIONS::ZMNEWL, TRANPORT_OPTIONS::NORMAL};
-  WriteFileHandling writeFileHandling;
+  WriteFileHandling writeFileHandling(EOL_TYPE::WIN);
 
   const char* const   filePaths[] = {"Weihnachtsmann.txt"     , "Oma.txt"};
   const time_t utcModifications[] = {TEST_UTC_FIRST_OF_JANUARY_2000, TEST_UTC_FIRST_OF_JANUARY_2000};
@@ -145,8 +145,7 @@ void TestReceiver::test(bool withZackExpected, const bool withUnexpectedNewFrame
 
 void TestReceiver::testCnl(bool withZackExpected, const bool withUnexpectedNewFrame, const EOL_TYPE targetEol) {
   const ZFileTransferOptions options {CONVERSION_OPTIONS::ZCNL, MANAGEMENT_OPTIONS::ZMNEWL, TRANPORT_OPTIONS::NORMAL};
-  WriteFileHandling writeFileHandling;
-  writeFileHandling.setEolType(targetEol);
+  WriteFileHandling writeFileHandling(EOL_TYPE::WIN);
 
   const char*  filePaths[] =        {"WeihnachtsmannMac.txt", "WeihnachtsmannWin.txt", "WeihnachtsmannUnx.txt"};
   const time_t utcModifications[] = {TEST_UTC_FIRST_OF_JANUARY_2000, TEST_UTC_FIRST_OF_JANUARY_2000, TEST_UTC_FIRST_OF_JANUARY_2000};

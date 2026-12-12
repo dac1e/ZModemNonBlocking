@@ -288,7 +288,7 @@ void loop()
 
 static size_t storeDemoFilesOnRamFileSystem()
   {
-    WriteFileHandling writeFileHandling;
+    WriteFileHandling writeFileHandling(EOL_TYPE::WIN);
 
     // Create demo files in the ram file system
     for(size_t i = 0; i < ARRAY_SIZE(DemoFiles::filePaths); i++) {

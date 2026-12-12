@@ -16,6 +16,7 @@
 #include "zutilities/DynamicByteArray.h"
 #include "zutilities/NullSaveOstream.h"
 #include "zfilesys/RamFileSystem.h"
+#include "zfilesys/endOfLine.h"
 #include "zarduino_dependencies/arduinoStream.h"
 
 #ifndef ZMODEM_RAM_FILESYS_MAX_SIZE
@@ -52,7 +53,7 @@ namespace RamFileSystem { // File system for demo purpose only.
 
 class WriteFileHandling : public IWriteFileHandling {
 public:
-  WriteFileHandling();
+  WriteFileHandling(const EOL_TYPE eol);
 
   file_pos_t fileSystemCurrentFreeBytes() const override;
   file_pos_t fileLength(const char *const filePath) const override;
@@ -70,7 +71,6 @@ public:
   bool doesFileExist(const char *const filePath) const override;
   void setModificationTime(const char *const filePath, const std::time_t modificationTime) const override;
   EOL_TYPE eolType() const override;
-  void setEolType(const EOL_TYPE eol) {mEolType = eol;}
 private:
   EOL_TYPE mEolType;
 };

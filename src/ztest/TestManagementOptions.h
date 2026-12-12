@@ -27,6 +27,7 @@
 
 #include "ZSenderStub.h"
 #include "ZReceiverStub.h"
+#include "zfilesys/endOfLine.h"
 #include "zfilesys/RamFileSystem.h"
 #include "zreceiver/ZReceiveSession.h"
 #include "ztest/ZStreamStub.h"
