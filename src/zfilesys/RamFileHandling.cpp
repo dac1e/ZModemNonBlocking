@@ -1,13 +1,29 @@
 /*
- * WriteFileHandlingStub.cpp
- *
- *  Created on: 16.09.2026
- *      Author: Wolfgang
- */
+  ZModemNonBlocking - Arduino ZModem protocol library  Copyright (c)
+  2026 Wolfgang Schmieder.  All right reserved.
 
+  Contributors:
+  - Wolfgang Schmieder
+
+  Project home: https://github.com/dac1e/ZModemNonBlocking/
+
+  This library is free software; you can redistribute it and/or modify it
+  the terms of the GNU Lesser General Public License as under published
+  by the Free Software Foundation; either version 3.0 of the License,
+  or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
+*/
 
 #include "zutilities/ZModemTestDelay.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "zutilities/hexBin.h"
 
 #include "zarduino_dependencies/arduinoSerial.h"
@@ -61,7 +77,7 @@ file_handle_t filePathToHandle_(const char *const filePath)
     return 0;
   }
 
-const char* fileHandleToFilePath(file_handle_t fileHandle)
+const char* getPath(file_handle_t fileHandle)
   {
     return gFilePaths[fileHandle];
   }
@@ -170,7 +186,7 @@ void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions
     }
   }
 
-std::time_t modificationTime(const char *const filePath)
+std::time_t getLastModified(const char *const filePath)
   {
     const file_handle_t handle = filePathToHandle_(filePath);
     if(handle) {
@@ -209,12 +225,12 @@ void formatFileSystem()
     }
   }
 
-void setFileSysMaxSize(file_pos_t maxSize)
+void setTotalSpace(file_pos_t maxSize)
   {
     gFileSysMaxSize = maxSize;
   }
 
-file_pos_t fileSystemCurrentFreeBytes()
+file_pos_t getFreeSpace()
   {
     file_pos_t consumed = 0;
     for(size_t i = 0; i < ZMODEM_RAM_FILESYS_MAX_FILES; i++) {
@@ -244,17 +260,17 @@ WriteFileHandling::WriteFileHandling(const EOL_TYPE eol) : mEolType(eol)
     }
   }
 
-const char* WriteFileHandling::fileHandleToFilePath(file_handle_t handle) const
+const char* WriteFileHandling::getPath(file_handle_t handle) const
   {
-    return RamFileSystem::fileHandleToFilePath(handle);
+    return RamFileSystem::getPath(handle);
   }
 
-bool WriteFileHandling::doesFileExist(const char *const filePath) const
+bool WriteFileHandling::exists(const char *const filePath) const
   {
     return filePathToHandle_(filePath) != 0;
   }
 
-file_pos_t WriteFileHandling::fileLength(const char *const filePath) const
+file_pos_t WriteFileHandling::getSize(const char *const filePath) const
   {
     const file_handle_t handle = filePathToHandle_(filePath);
     if(handle) {
@@ -264,12 +280,12 @@ file_pos_t WriteFileHandling::fileLength(const char *const filePath) const
     return 0;
   }
 
-std::time_t WriteFileHandling::modificationTime(const char *const filePath) const
+std::time_t WriteFileHandling::getLastModified(const char *const filePath) const
   {
-    return RamFileSystem::modificationTime(filePath);
+    return RamFileSystem::getLastModified(filePath);
   }
 
-void WriteFileHandling::setModificationTime(const char *const filePath,
+void WriteFileHandling::fixLastModified(const char *const filePath,
   const std::time_t modificationTime) const
   {
     const file_handle_t handle = filePathToHandle_(filePath);
@@ -282,7 +298,7 @@ bool WriteFileHandling::createFile(const char *const filePath, const uint32_t fi
     return createFile_(filePath, fileMode) != 0;
   }
 
-file_handle_t WriteFileHandling::openFile(const char *const filePath, const file_pos_t writePosition,
+file_handle_t WriteFileHandling::open(const char *const filePath, const file_pos_t writePosition,
   bool bTruncate) const
   {
     const file_handle_t handle = filePathToHandle_(filePath);
@@ -301,44 +317,44 @@ file_handle_t WriteFileHandling::openFile(const char *const filePath, const file
     return handle;
   }
 
-bool WriteFileHandling::setPos(const file_handle_t fileHandle, const file_pos_t writePosition) const
+bool WriteFileHandling::seek(const file_handle_t fileHandle, const file_pos_t offset) const
   {
     FileStub &file = getFile(fileHandle);
-    if(writePosition > file.mFileContents.size()) {
-      const file_pos_t fillLength = writePosition - file.mFileContents.size();
-      file.mFileContents.fill('\0', writePosition);
+    if(offset > file.mFileContents.size()) {
+      const file_pos_t fillLength = offset - file.mFileContents.size();
+      file.mFileContents.fill('\0', offset);
     }
-    file.mWritePosition = writePosition;
+    file.mWritePosition = offset;
     return true;
   }
 
-ZModemNonBlocking::file_pos_t WriteFileHandling::getPos(const file_handle_t fileHandle) const
+ZModemNonBlocking::file_pos_t WriteFileHandling::position(const file_handle_t fileHandle) const
   {
     const FileStub &file = getFile(fileHandle);
     return file.mWritePosition;
   }
 
-bool WriteFileHandling::write(const file_handle_t fileHandle, const uint8_t *bytes, file_pos_t len) const
+bool WriteFileHandling::writeBytes(const file_handle_t fileHandle, const uint8_t *bytes, file_pos_t len) const
   {
     FileStub &file = getFile(fileHandle);
     file.write(bytes, len);
     return true;
   }
 
-bool WriteFileHandling::closeFile(const file_handle_t fileHandle) const
+bool WriteFileHandling::close(const file_handle_t fileHandle) const
   {
     return true;
   }
 
-void WriteFileHandling::deleteFile(const char *const filePath) const
+void WriteFileHandling::removeFile(const char *const filePath) const
   {
     file_handle_t fileHandle = filePathToHandle_(filePath);
     deleteFile_(fileHandle);
   }
 
-file_pos_t WriteFileHandling::fileSystemCurrentFreeBytes() const
+file_pos_t WriteFileHandling::getFreeSpace() const
   {
-    return RamFileSystem::fileSystemCurrentFreeBytes();
+    return RamFileSystem::getFreeSpace();
   }
 
 EOL_TYPE WriteFileHandling::eolType() const
@@ -347,12 +363,12 @@ EOL_TYPE WriteFileHandling::eolType() const
   }
 
 /* --- ReadFile handling --- */
-file_handle_t ReadFileHandling::openFile(const char *const filePath) const
+file_handle_t ReadFileHandling::open(const char *const filePath) const
   {
     return filePathToHandle_(filePath);
   }
 
-file_pos_t ReadFileHandling::read(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
+file_pos_t ReadFileHandling::readBytes(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
   file_pos_t len) const
   {
     FileStub &file = getFile(fileHandle & 0xffff);
@@ -366,31 +382,31 @@ file_pos_t ReadFileHandling::read(const file_handle_t fileHandle, const file_pos
     return 0;
   }
 
-bool ReadFileHandling::closeFile(const file_handle_t fileHandle) const
+bool ReadFileHandling::close(const file_handle_t fileHandle) const
   {
     return true;
   }
 
-std::time_t ReadFileHandling::modificationTime(const char *const filePath) const
+std::time_t ReadFileHandling::getLastModified(const char *const filePath) const
   {
-    return RamFileSystem::modificationTime(filePath);
+    return RamFileSystem::getLastModified(filePath);
   }
 
-file_pos_t ReadFileHandling::fileLength(const char *const filePath) const
+file_pos_t ReadFileHandling::getSize(const char *const filePath) const
   {
     const file_handle_t handle = filePathToHandle_(filePath);
     const FileStub &file = getFile(handle);
     return file.fileLength();
   }
 
-file_pos_t ReadFileHandling::fileSystemCurrentFreeBytes() const
+file_pos_t ReadFileHandling::getFreeSpace() const
   {
     return 0;
   }
 
-const char* ReadFileHandling::fileHandleToFilePath(file_handle_t handle) const
+const char* ReadFileHandling::getPath(file_handle_t handle) const
   {
-    return RamFileSystem::fileHandleToFilePath(handle);
+    return RamFileSystem::getPath(handle);
   }
 
 } // namespace ZModemNonBlocking

@@ -122,15 +122,15 @@ void TestManagementOptions::assertFiles(const ReadFileHandlingStub& reference)
       logFileContents(logger, filePath);
 
       // assert modification time
-      TS_ASSERT(readFileHandling.modificationTime(filePath) == reference.mModificationTimes[i]);
+      TS_ASSERT(readFileHandling.getLastModified(filePath) == reference.mModificationTimes[i]);
 
       // assert file contents
-      const file_handle_t handle = readFileHandling.openFile(filePath);
-      const file_pos_t len = readFileHandling.fileLength(filePath);
+      const file_handle_t handle = readFileHandling.open(filePath);
+      const file_pos_t len = readFileHandling.getSize(filePath);
       const char* const fileCont = reference.mFileContents[i];
       TS_ASSERT(len == std::strlen(fileCont));
       uint8_t *const buffer = new uint8_t[len];
-      readFileHandling.read(handle, 0, buffer, len);
+      readFileHandling.readBytes(handle, 0, buffer, len);
       const int cmp = std::memcmp(buffer, fileCont, len);
       TS_ASSERT(cmp == 0);
       delete[] buffer;

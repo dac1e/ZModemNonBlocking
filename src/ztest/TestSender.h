@@ -26,7 +26,7 @@
 #define ZTEST_TESTSENDER_H_
 
 #include "zsender/ZSender.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "zreceiver/ZReceiveSession.h"
 #include "ztest/ZStreamStub.h"
 #include "ReadFileHandlingStub.h"

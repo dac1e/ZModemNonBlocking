@@ -98,10 +98,10 @@ ZReceiver::EVENT ZReceiver::beginFileTransfer(const char *const szFilePath, file
   {
     ReceiveState &receiveState = getReceiveState();
     ZMODEM_ASSERT(not receiveState.getFileHandle());
-    const bool bFileExists = mWriteFileHandling.doesFileExist(szFilePath) ?
+    const bool bFileExists = mWriteFileHandling.exists(szFilePath) ?
         true : mWriteFileHandling.createFile(szFilePath, subPacketParser.getFileMode());
     if(bFileExists) {
-      receiveState.setFileHandle(mWriteFileHandling.openFile(szFilePath, startPos, true));
+      receiveState.setFileHandle(mWriteFileHandling.open(szFilePath, startPos, true));
     }
 
     if(not receiveState.getFileHandle()) {
@@ -110,7 +110,7 @@ ZReceiver::EVENT ZReceiver::beginFileTransfer(const char *const szFilePath, file
       return FATAL_FILE_ERROR;
     }
 
-    mWriteFileHandling.setModificationTime(szFilePath, subPacketParser.getModificationTime());
+    mWriteFileHandling.fixLastModified(szFilePath, subPacketParser.getModificationTime());
     receiveState.setFilePath(szFilePath);
     receiveState.mExpectedFileLen = expectedFileLen;
     receiveState.mStartPos = startPos;
@@ -138,14 +138,14 @@ inline void ZReceiver::ensureCurrentFileClosed(const bool busy)
 ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPacketParser,
   ReceiveState &receiveState, const char *const szFilePath)
   {
-    const bool bFileExists = mWriteFileHandling.doesFileExist(szFilePath);
+    const bool bFileExists = mWriteFileHandling.exists(szFilePath);
     if(receiveState.getManagementOptions().isZMSKNOLOC() && !bFileExists) {
       return skipFileTransfer();
     }
 
     const MANAGEMENT_OPTIONS &managementOptions = receiveState.getManagementOptions();
     const file_pos_t expectedFileLen = subPacketParser.getFileLen();
-    if(mWriteFileHandling.fileSystemCurrentFreeBytes() < expectedFileLen) {
+    if(mWriteFileHandling.getFreeSpace() < expectedFileLen) {
       return abortSession(SESSION_ABORTED_BY_DISK_FULL);
     }
 
@@ -163,25 +163,25 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
       // Consistency check whether we can resume.
       const char *const remoteFilePath = subPacketParser.getFilePath();
       if(std::strcmp(receiveState.getLastTransferredFilePath(), remoteFilePath) == 0) {
-        receiveState.mBytesReceived = mWriteFileHandling.fileLength(remoteFilePath);
+        receiveState.mBytesReceived = mWriteFileHandling.getSize(remoteFilePath);
         // Go forward with the conversion options that we received in the ZFILE frame of the aborted transfer.
         return beginFileTransfer(szFilePath, receiveState.mBytesReceived, expectedFileLen, subPacketParser);
       }
 
       // Start at the end of the file in resume mode.
       receiveState.mBytesReceived = bFileExists ?
-          mWriteFileHandling.fileLength(szFilePath) : 0;
+          mWriteFileHandling.getSize(szFilePath) : 0;
     }
 
     switch(managementOptions.getOverwriteLogic()) {
       case MANAGEMENT_OPTIONS::ZMAPND: /* Append contents to existing file (if any) */
-        return beginFileTransfer(szFilePath, mWriteFileHandling.fileLength(szFilePath), expectedFileLen,
+        return beginFileTransfer(szFilePath, mWriteFileHandling.getSize(szFilePath), expectedFileLen,
           subPacketParser);
 
       case MANAGEMENT_OPTIONS::ZMNEWL: {/* Transfer if source newer or longer */
         const bool bDoFileTransfer = (subPacketParser.getFileLen()
-            > mWriteFileHandling.fileLength(szFilePath))
-            || (subPacketParser.getModificationTime() > mWriteFileHandling.modificationTime(szFilePath));
+            > mWriteFileHandling.getSize(szFilePath))
+            || (subPacketParser.getModificationTime() > mWriteFileHandling.getLastModified(szFilePath));
         return
             bDoFileTransfer ?
                 beginFileTransfer(szFilePath, receiveState.mBytesReceived, expectedFileLen,
@@ -199,7 +199,7 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
 
       case MANAGEMENT_OPTIONS::ZMNEW: { /* Transfer if source newer */
         const bool bDoFileTransfer = subPacketParser.getModificationTime()
-            > mWriteFileHandling.modificationTime(szFilePath);
+            > mWriteFileHandling.getLastModified(szFilePath);
         return bDoFileTransfer ?
                 beginFileTransfer(szFilePath, receiveState.mBytesReceived, expectedFileLen,
                   subPacketParser) :
@@ -207,8 +207,8 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
       }
 
       case MANAGEMENT_OPTIONS::ZMDIFF: {/* Transfer if dates or lengths different */
-        const bool bDoFileTransfer = subPacketParser.getFileLen() != mWriteFileHandling.fileLength(szFilePath)
-            || subPacketParser.getModificationTime() != mWriteFileHandling.modificationTime(szFilePath);
+        const bool bDoFileTransfer = subPacketParser.getFileLen() != mWriteFileHandling.getSize(szFilePath)
+            || subPacketParser.getModificationTime() != mWriteFileHandling.getLastModified(szFilePath);
         return bDoFileTransfer ?
                 beginFileTransfer(szFilePath, receiveState.mBytesReceived, expectedFileLen,
                   subPacketParser) : skipFileTransfer();
@@ -333,7 +333,7 @@ bool ZReceiver::writeFileTransparent()
     const size_t payloadSize = mSubPacket.payloadSize();
     if(payloadSize) {
       ReceiveState &receiveState = getReceiveState();
-      return mWriteFileHandling.write(receiveState.getFileHandle(), mSubPacket.data(), payloadSize);
+      return mWriteFileHandling.writeBytes(receiveState.getFileHandle(), mSubPacket.data(), payloadSize);
     }
     return true;
   }
@@ -356,13 +356,13 @@ bool ZReceiver::writeFileWithCnlConversion()
         const uint8_t *const dataEnd = dataNext - skippedEolCharsCnt;
         const size_t len = dataEnd - data;
         if(len) {
-          bWriteFileSuccess = mWriteFileHandling.write(receiveState.getFileHandle(), data, len);
+          bWriteFileSuccess = mWriteFileHandling.writeBytes(receiveState.getFileHandle(), data, len);
         }
 
         if((prefix || skippedEolCharsCnt) && bWriteFileSuccess) {
           size_t eolLen = 0;
           const uint8_t *const eol = eolTypeToString(mWriteFileHandling.eolType(), eolLen);
-          bWriteFileSuccess = mWriteFileHandling.write(receiveState.getFileHandle(), eol, eolLen);
+          bWriteFileSuccess = mWriteFileHandling.writeBytes(receiveState.getFileHandle(), eol, eolLen);
         }
 
         if(not bWriteFileSuccess) {
@@ -387,7 +387,7 @@ ZReceiver::EVENT ZReceiver::rewindToConfirmedFilePos(const bool bFilePosAvailabl
   {
     ReceiveState &receiveState = getReceiveState();
 
-    mWriteFileHandling.setPos(receiveState.getFileHandle(), receiveState.rewindToConfirmed());
+    mWriteFileHandling.seek(receiveState.getFileHandle(), receiveState.rewindToConfirmed());
 
     // Skip sending ZRPOS if we received a file pos that already matches our last confirmed file pos.
     if(not bFilePosAvailable || (mHeader.getFilePos() != receiveState.mConfirmed.mBytesReceived)) {
@@ -405,7 +405,7 @@ void ZReceiver::updateReceiveState(const bool bFilePosAvailable)
     ReceiveState &receiveState = getReceiveState();
     receiveState.mBytesReceived += mSubPacket.payloadSize();
     if(bFilePosAvailable) {
-      receiveState.confirmBytesReceived(mWriteFileHandling.getPos(receiveState.getFileHandle()));
+      receiveState.confirmBytesReceived(mWriteFileHandling.position(receiveState.getFileHandle()));
       ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, mWriteFileHandling, receiveState.getFileHandle(),
         "receiveState.mConfirmed.mBytesReceived", receiveState.mConfirmed.mBytesReceived);
     }
@@ -497,7 +497,7 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
             receiveState.mZdataEndedWithWinEolFirstChar = false;
             size_t eolLen = 0;
             const uint8_t *const eol = eolTypeToString(mWriteFileHandling.eolType(), eolLen);
-            if(not mWriteFileHandling.write(receiveState.getFileHandle(), eol, eolLen)) {
+            if(not mWriteFileHandling.writeBytes(receiveState.getFileHandle(), eol, eolLen)) {
               // write file failed.
               ensureCurrentFileClosed(true);
               ZMODEM_LOG_ERROR(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, FATAL_FILE_ERROR));

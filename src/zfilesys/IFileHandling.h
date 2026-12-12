@@ -1,9 +1,26 @@
 /*
- * IReceiveFile.h
- *
- *  Created on: 14.09.2026
- *      Author: Wolfgang
- */
+  ZModemNonBlocking - Arduino ZModem protocol library  Copyright (c)
+  2026 Wolfgang Schmieder.  All right reserved.
+
+  Contributors:
+  - Wolfgang Schmieder
+
+  Project home: https://github.com/dac1e/ZModemNonBlocking/
+
+  This library is free software; you can redistribute it and/or modify it
+  the terms of the GNU Lesser General Public License as under published
+  by the Free Software Foundation; either version 3.0 of the License,
+  or (at your option) any later version.
+
+  This library is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+  Lesser General Public License for more details.
+
+  You should have received a copy of the GNU Lesser General Public
+  License along with this library; if not, write to the Free Software
+  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301 USA
+*/
 
 #pragma once
 
@@ -22,14 +39,14 @@ namespace ZModemNonBlocking {
 class IFileHandling {
 public:
   // Return 0 indefinite amount of free space.
-  virtual file_pos_t fileSystemCurrentFreeBytes() const = 0;
-  virtual file_pos_t fileLength(const char* const filePath) const = 0;
+  virtual file_pos_t getFreeSpace() const = 0;
+  virtual file_pos_t getSize(const char* const filePath) const = 0;
   // The following function is only required for protocol logging. It may return
   // a dummy string, if the underlying file system does not support to convert
   // a file path from a handle.
-  virtual const char* fileHandleToFilePath(file_handle_t handle) const = 0;
+  virtual const char* getPath(file_handle_t handle) const = 0;
   // Return modification time as UTC
-  virtual std::time_t modificationTime(const char* const filePath) const = 0;
+  virtual std::time_t getLastModified(const char* const filePath) const = 0;
 };
 
 class IReadFileHandling : public IFileHandling {
@@ -38,10 +55,10 @@ public:
   virtual ~IReadFileHandling() {}
 
   // Open file for reading
-  virtual file_handle_t openFile(const char *const filePath) const = 0;
-  virtual bool closeFile(const file_handle_t fileHandle) const = 0;
+  virtual file_handle_t open(const char *const filePath) const = 0;
+  virtual bool close(const file_handle_t fileHandle) const = 0;
   // Return the number of read bytes
-  virtual file_pos_t read(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
+  virtual file_pos_t readBytes(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
     file_pos_t len) const = 0;
 };
 
@@ -51,18 +68,18 @@ public:
   virtual ~IWriteFileHandling() {}
 
   // Open file for writing. bTruncate will truncate from filePos to the end.
-  virtual file_handle_t openFile(const char *const filePath, const file_pos_t filePos,
+  virtual file_handle_t open(const char *const filePath, const file_pos_t filePos,
     bool bTruncate) const = 0;
-  virtual bool closeFile(const file_handle_t fileHandle) const = 0;
+  virtual bool close(const file_handle_t fileHandle) const = 0;
   // Set write position
-  virtual bool setPos(const file_handle_t fileHandle, const file_pos_t filePos) const = 0;
-  virtual file_pos_t getPos(const file_handle_t fileHandle) const = 0;
-  virtual bool write(const file_handle_t fileHandle, const uint8_t *bytes, file_pos_t len) const = 0;
+  virtual bool seek(const file_handle_t fileHandle, const file_pos_t offset) const = 0;
+  virtual file_pos_t position(const file_handle_t fileHandle) const = 0;
+  virtual bool writeBytes(const file_handle_t fileHandle, const uint8_t *bytes, file_pos_t len) const = 0;
   virtual bool createFile(const char *const filePath,
     const uint32_t fileMode /* Unix Permissions */) const = 0;
-  virtual void deleteFile(const char *const filePath) const = 0;
-  virtual bool doesFileExist(const char *const filePath) const = 0;
-  virtual void setModificationTime(const char *const filePath,
+  virtual void removeFile(const char *const filePath) const = 0;
+  virtual bool exists(const char *const filePath) const = 0;
+  virtual void fixLastModified(const char *const filePath,
     const std::time_t modificationTime) const = 0;
   // Get end of line sequence. Either "\r\n\" (win) or "\n" (unix) or \r (mac os until version 9) */
   virtual EOL_TYPE eolType() const = 0;

@@ -244,8 +244,8 @@ RxFrame::EVENT RxFrame::onHeaderReceived_(Header &header)
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
 
-        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZFREECNT()", mFileHandling.fileSystemCurrentFreeBytes());
-        mTxFrame.respond_ZFREECNT(mFileHandling.fileSystemCurrentFreeBytes());
+        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZFREECNT()", mFileHandling.getFreeSpace());
+        mTxFrame.respond_ZFREECNT(mFileHandling.getFreeSpace());
         return reset_(NONE);
 
       case ZRINIT: {
@@ -387,8 +387,8 @@ RxFrame::EVENT RxFrame::onSubPacketReceived_(Header &header, SubPacket &subPacke
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(RxHeader::HEADER_RECEIVED),
           make_StringableEnum("frame type", ftype));
 
-        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZFREECNT()", mFileHandling.fileSystemCurrentFreeBytes());
-        mTxFrame.respond_ZFREECNT(mFileHandling.fileSystemCurrentFreeBytes());
+        ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "respond_ZFREECNT()", mFileHandling.getFreeSpace());
+        mTxFrame.respond_ZFREECNT(mFileHandling.getFreeSpace());
         return (NONE); // Do not bother the upper layer with this event.
 
       case ZFILE:

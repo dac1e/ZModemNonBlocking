@@ -41,34 +41,34 @@ size_t ReadFileHandlingStub::findIndex(file_path_t filePath) const
     return i;
   }
 
-ZModemNonBlocking::file_pos_t ReadFileHandlingStub::fileSystemCurrentFreeBytes() const
+ZModemNonBlocking::file_pos_t ReadFileHandlingStub::getFreeSpace() const
   {
     return 0; /* no limitiation */
   }
 
-time_t ReadFileHandlingStub::modificationTime(const char *const filePath) const
+time_t ReadFileHandlingStub::getLastModified(const char *const filePath) const
   {
     const size_t i = findIndex(filePath);
     return mModificationTimes[i];
   }
 
-ZModemNonBlocking::file_pos_t ReadFileHandlingStub::fileLength(const char *const filePath) const
+ZModemNonBlocking::file_pos_t ReadFileHandlingStub::getSize(const char *const filePath) const
   {
     const size_t i = findIndex(filePath);
     return std::strlen(mFileContents[i]);
   }
 
-ZModemNonBlocking::file_handle_t ReadFileHandlingStub::openFile(const char *const filePath) const
+ZModemNonBlocking::file_handle_t ReadFileHandlingStub::open(const char *const filePath) const
   {
     return findIndex(filePath) + 1;
   }
 
-const char* ReadFileHandlingStub::fileHandleToFilePath(file_handle_t handle) const
+const char* ReadFileHandlingStub::getPath(file_handle_t handle) const
   {
     return mFilePaths[handle - 1];
   }
 
-ZModemNonBlocking::file_pos_t ReadFileHandlingStub::read(const file_handle_t fileHandle,
+ZModemNonBlocking::file_pos_t ReadFileHandlingStub::readBytes(const file_handle_t fileHandle,
   const file_pos_t filePos, uint8_t *bytes, file_pos_t len) const
   {
     const file_contents_t contents = mFileContents[fileHandle - 1];
@@ -83,7 +83,7 @@ ZModemNonBlocking::file_pos_t ReadFileHandlingStub::read(const file_handle_t fil
     return 0;
   }
 
-bool ReadFileHandlingStub::closeFile(const file_handle_t fileHandle) const
+bool ReadFileHandlingStub::close(const file_handle_t fileHandle) const
   {
     return true;
   }

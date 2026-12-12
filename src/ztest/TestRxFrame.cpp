@@ -28,7 +28,7 @@
 #include "zcommon/ZSession.h"
 #include "zdecoder/RxFrame.h"
 #include "zencoder/TxFrame.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "ztest/ZStreamStub.h"
 #include "zcommon/ZModemConstants.h"
 

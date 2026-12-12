@@ -33,7 +33,7 @@
 #include "zcrc/crc16.h"
 #include "zencoder/TxFrame.h"
 #include "zfilesys/endOfLine.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "ztest/ZStreamStub.h"
 #include "ztest/Test.h"
 #include "zutilities/hexBin.h"

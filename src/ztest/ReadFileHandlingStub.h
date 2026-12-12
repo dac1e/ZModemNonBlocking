@@ -66,14 +66,14 @@ public:
       mFileContents = fileContents;
     }
 
-  const char* fileHandleToFilePath(file_handle_t handle) const override;
-  file_pos_t fileSystemCurrentFreeBytes() const override;
-  std::time_t modificationTime(const char *const filePath) const override;
-  file_pos_t fileLength(const char *const filePath) const override;
-  file_handle_t openFile(const char *const filePath) const override;
-  file_pos_t read(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
+  const char* getPath(file_handle_t handle) const override;
+  file_pos_t getFreeSpace() const override;
+  std::time_t getLastModified(const char *const filePath) const override;
+  file_pos_t getSize(const char *const filePath) const override;
+  file_handle_t open(const char *const filePath) const override;
+  file_pos_t readBytes(const file_handle_t fileHandle, const file_pos_t filePos, uint8_t *bytes,
     file_pos_t len) const override;
-  bool closeFile(const file_handle_t fileHandle) const override;
+  bool close(const file_handle_t fileHandle) const override;
 };
 
 } /* namespace ZModemNonBlocking */

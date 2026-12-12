@@ -175,10 +175,10 @@ ZSender::EVENT ZSender::send_ZFILE(ZSender::EVENT event)
     const size_t remainingFilesCount = mFilesToSend->getRemainingFilesCount(mLastTransferredFile);
     const ZFileTransferOptions &options = mLastTransferredFile->fileTransferOptions();
     const char *const filePath = mLastTransferredFile->filePath();
-    const std::time_t modificationTime = mReadFileHandling.modificationTime(filePath);
+    const std::time_t modificationTime = mReadFileHandling.getLastModified(filePath);
 
-    ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, filePath, "file length", mReadFileHandling.fileLength(filePath));
-    getTxFrame().send_ZFILE(HEADER_FORMAT::HEX16, options, filePath, mReadFileHandling.fileLength(filePath),
+    ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, filePath, "file length", mReadFileHandling.getSize(filePath));
+    getTxFrame().send_ZFILE(HEADER_FORMAT::HEX16, options, filePath, mReadFileHandling.getSize(filePath),
       modificationTime, 0, remainingFilesCount, remainingBytesCount);
     return event;
   }
@@ -323,7 +323,7 @@ ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
     ensureCurrentFileClosed();
     if (selectNextFile(bCurrentFileSkipped)) {
       const char *const szFilePath = mLastTransferredFile->filePath();
-      mTransmitState.setFileHandle(mReadFileHandling.openFile(szFilePath));
+      mTransmitState.setFileHandle(mReadFileHandling.open(szFilePath));
       if (not mTransmitState.getFileHandle()) {
         // File cannot be opened, so abort the transfer.
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ATTN()");
@@ -595,7 +595,7 @@ inline TxFrame::CRC_OPTION ZSender::getCrcOption(const bool isLastChunk,
 size_t ZSender::send_ZDATA_()
   {
     const char *const filePath = mLastTransferredFile->filePath();
-    const file_pos_t fileLen = mReadFileHandling.fileLength(filePath);
+    const file_pos_t fileLen = mReadFileHandling.getSize(filePath);
     const file_pos_t filePos = mTransmitState.getFilePos();
 
     ZMODEM_ASSERT(mZDataChunkSize >= MIN_CHUNK_SIZE);
@@ -635,7 +635,7 @@ size_t ZSender::send_ZDATA_()
         {
           uint8_t *buffer = new uint8_t[mLastZDataChunkSize];
 
-          mReadFileHandling.read(mTransmitState.getFileHandle(), filePos, buffer, mLastZDataChunkSize);
+          mReadFileHandling.readBytes(mTransmitState.getFileHandle(), filePos, buffer, mLastZDataChunkSize);
           const bool bNewFrameRequest = mTransmitState.onSendingZDATA(nextPos);
 
           ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, dleSeqToSemantics(crcDleSeq(crcOption)[1]), "filePos", filePos);
@@ -733,7 +733,7 @@ inline void ZSender::ensureCurrentFileClosed()
   {
     const file_handle_t fileHandle = mTransmitState.clear();
     if (fileHandle) {
-      mReadFileHandling.closeFile(fileHandle);
+      mReadFileHandling.close(fileHandle);
     }
   }
 

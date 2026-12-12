@@ -35,7 +35,7 @@ size_t IBatchOfFilesProvider::getRemainingBytesCount(const IReadFileHandling &re
   {
     size_t result = 0;
     while(iterator != end()) {
-      result += readFileHandling.fileLength(iterator->filePath());
+      result += readFileHandling.getSize(iterator->filePath());
       ++iterator;
     }
     return result;

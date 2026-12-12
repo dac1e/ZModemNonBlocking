@@ -28,7 +28,7 @@
 
 #include "zarduino_dependencies/arduinoSerial.h"
 #include "zsender/ZBatchOfFilesProvider.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "zutilities/RingBuffer.h"
 #include "ZModemNonBlocking.h"
 
@@ -301,11 +301,11 @@ static size_t storeDemoFilesOnRamFileSystem()
           ;
 
       }
-      const file_handle_t handle = writeFileHandling.openFile(DemoFiles::filePaths[i], 0, true);
-      writeFileHandling.write(handle, reinterpret_cast<const uint8_t*>(DemoFiles::filesContents[i]),
+      const file_handle_t handle = writeFileHandling.open(DemoFiles::filePaths[i], 0, true);
+      writeFileHandling.writeBytes(handle, reinterpret_cast<const uint8_t*>(DemoFiles::filesContents[i]),
         std::strlen(DemoFiles::filesContents[i]));
-      writeFileHandling.closeFile(handle);
-      writeFileHandling.setModificationTime(DemoFiles::filePaths[i], DemoFiles::utcModifications[i]);
+      writeFileHandling.close(handle);
+      writeFileHandling.fixLastModified(DemoFiles::filePaths[i], DemoFiles::utcModifications[i]);
     }
 
     return ARRAY_SIZE(DemoFiles::filePaths);

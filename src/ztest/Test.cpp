@@ -24,8 +24,8 @@
 
 #include <ctime>
 #include "ztest/Test.h"
-#include "zfilesys/RamFileSystem.h"
 #include "zlog/ZModemLogger.h"
+#include "zfilesys/RamFileHandling.h"
 
 namespace ZModemNonBlocking {
 
@@ -47,7 +47,7 @@ void logFileContents(ZModemLogger &logger, const char *const filePath)
     logger.println();
     logger.print(filePath);
     logger.print(", modification time: ");
-    logger.print(testUtcToString( RamFileSystem::modificationTime(filePath)));
+    logger.print(testUtcToString( RamFileSystem::getLastModified(filePath)));
     logger.println(", contents: ");
     logger.println("------->");
     RamFileSystem::dumpFile(logger, filePath, false);

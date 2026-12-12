@@ -29,8 +29,12 @@
 
 #include "zarduino_dependencies/arduinoSerial.h"
 #include "zutilities/RingBuffer.h"
-#include "zfilesys/RamFileSystem.h"
+#include "zfilesys/RamFileHandling.h"
 #include "ZModemNonBlocking.h"
+
+#if not defined ARRAY_SIZE
+#define ARRAY_SIZE(a) (sizeof(a)/sizeof(a[0]))
+#endif
 
 // Delete Arduino macros that are in conflict with std::min and std::max
 #undef min
@@ -148,7 +152,7 @@ public:
   // Override onTransferAborted for notification.
   bool onTransferAborted(const file_handle_t fileHandle) const override
     {
-      const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
+      const char *const filePath = RamFileSystem::getPath(fileHandle);
       ZMODEM_DEBUG_SERIAL.print(filePath);
       ZMODEM_DEBUG_SERIAL.println(" transfer aborted. ");
 
@@ -159,17 +163,17 @@ public:
   // Override onTransferComplete for notification.
   virtual bool onTransferComplete(const file_handle_t fileHandle) const
     {
-      const char *const filePath = RamFileSystem::fileHandleToFilePath(fileHandle);
+      const char *const filePath = RamFileSystem::getPath(fileHandle);
       ZMODEM_DEBUG_SERIAL.print(filePath);
       ZMODEM_DEBUG_SERIAL.println(" transfer successfully completed. ");
       // Never forget to call the base class implementation.
       return base_class_t::onTransferComplete(fileHandle);
     }
 
-  bool closeFile(const file_handle_t fileHandle) const override
+  bool close(const file_handle_t fileHandle) const override
     {
       if(fileHandle) {
-        const bool result = base_class_t::closeFile(fileHandle);
+        const bool result = base_class_t::close(fileHandle);
         return result;
       }
       ZMODEM_DEBUG_SERIAL.println("Warning, closeFile called with NULL file handle.");

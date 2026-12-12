@@ -134,12 +134,12 @@ void TestSender::assertFiles()
     ReadFileHandling readFileHandling;
     for(size_t i = 0; i < mReadFileHandlingStub.mFileCount; i++) {
       const char* const filePath = mReadFileHandlingStub.mFilePaths[i];
-      const file_handle_t handle = readFileHandling.openFile(filePath);
-      const file_pos_t len = readFileHandling.fileLength(filePath);
+      const file_handle_t handle = readFileHandling.open(filePath);
+      const file_pos_t len = readFileHandling.getSize(filePath);
       const char* const fileCont = mReadFileHandlingStub.mFileContents[i];
       TS_ASSERT(len == std::strlen(fileCont));
       uint8_t *const buffer = new uint8_t[len];
-      readFileHandling.read(handle, 0, buffer, len);
+      readFileHandling.readBytes(handle, 0, buffer, len);
       const int cmp = std::memcmp(buffer, fileCont, len);
       TS_ASSERT(cmp == 0);
       delete[] buffer;
@@ -155,7 +155,7 @@ void TestSender::prepare(bool bElicitZack)
     ReadFileHandling readFileHandling;
     for(size_t i = 0; i < ARRAY_SIZE(filePaths); i++) {
       // assert that files do not exist on the file system where the receiver will store them.
-      TS_ASSERT(readFileHandling.openFile(filePaths[i]) == 0);
+      TS_ASSERT(readFileHandling.open(filePaths[i]) == 0);
       gfilesToSend.push(filePaths[i], mFileTransferOptions[i]);
     }
   }

@@ -164,7 +164,7 @@ public:
       charCount += base_class_t::print(", ");
 
       {
-        const char* const  filePath = fileHandling.fileHandleToFilePath(fileHandle);
+        const char* const  filePath = fileHandling.getPath(fileHandle);
         if(filePath) {
           charCount += base_class_t::print(filePath);
         } else {
