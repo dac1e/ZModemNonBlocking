@@ -288,7 +288,20 @@ void TestStateMachines::testFileTransfer(const ZFileTransferOptions (&fileTransf
         break;
       }
 
-      if(receiverEvent == ZReceiver::FILE_BATCH_COMPLETED) {
+      if(receiverEvent == ZReceiver::SESSION_FINISHED) {
+        // Send receiver's ZFIN response.
+        while(mReceiverSession.updateTxFifo()) {
+          mSenderStub.update();
+        }
+
+        // Let the sender receover the ZFIN response.
+        while(mReceiverOutputStream.size() > mReceiverOutputStream.consumed()) {
+          mSenderStub.update();
+        }
+
+        // Let the sender issue the OO sequence.
+        while(mSenderSession.updateTxFifo());
+
         assertFiles(reference);
         break;
       }
