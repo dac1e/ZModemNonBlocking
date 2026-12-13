@@ -124,96 +124,100 @@ void TestStateMachines::testWrongReceiverCrc(const uint16_t chunkSize, const uin
     mSenderStub.setZDataChunkSize(); // reset chunk size
   }
 
-void TestStateMachines::run() {
+void TestStateMachines::run()
   {
-    TestStateMachines instance;
-    instance.setLogLevelFilter(LOGLEVEL::DEBUG);
-    instance.printLogLevels();
+    {
+      TestStateMachines instance;
+      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
+      instance.printLogLevels();
 
-    instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
-    instance.setSenderLogSourceFilter(LOGSRC_SENDER);
+      // Enlarge repeat periods, since dumping streams causes timeout.
+      instance.mReceiverStub.set_ZRINIT_RepeatPeriod(60000);
+      instance.mReceiverStub.set_ZRPOS_RepeatPeriod(60000);
 
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 0, 0, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 0, 0, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 8, 0, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 8, 0, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 0, 8, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 0, 8, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 8, 8, 128);
-    instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 8, 8, 128);
-  }
-  {
-    TestStateMachines instance;
-    instance.setLogLevelFilter(LOGLEVEL::DEBUG);
+      instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
+      instance.setSenderLogSourceFilter(LOGSRC_SENDER);
 
-    instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
-    instance.setSenderLogSourceFilter(LOGSRC_SENDER);
-    ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 0, 0, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 0, 0, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 8, 0, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 8, 0, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 0, 8, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 0, 8, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, false, 8, 8, 128);
+      instance.testFileTransfer(mFileTransferOptions, instance.mReadFileHandlingStub, true, 8, 8, 128);
+    }
+    {
+      TestStateMachines instance;
+      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
 
-    // file pos error on the first ZACK, which is the 3rd chunk
-    instance.testZRPOS(mFileTransferOptions, instance.mReadFileHandlingStub, 8, 3 * 8 /* window size */,
-      1 /* first ZACK */);
+      instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
+      instance.setSenderLogSourceFilter(LOGSRC_SENDER);
+      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
 
-    // file pos error on the second ZACK, which is the 4th chunk
-    // Perform CNL conversion.
-    ZFileTransferOptions fileTransferOptions[2];
-    fileTransferOptions[0].mZF0_ConversionOptions.set(CONVERSION_OPTIONS::ZCNL);
-    fileTransferOptions[1].mZF0_ConversionOptions.set(CONVERSION_OPTIONS::ZCNL);
+      // file pos error on the first ZACK, which is the 3rd chunk
+      instance.testZRPOS(mFileTransferOptions, instance.mReadFileHandlingStub, 8, 3 * 8 /* window size */,
+        1 /* first ZACK */);
 
-    instance.mReadFileHandlingStub.setFileContents(fileContentsUnx);
-    instance.testZRPOS(fileTransferOptions,
-      ReadFileHandlingStub(filePaths, utcModifications, fileContents), 8, 2 * 8 /* window size */,
-      2 /* first ZACK */);
-  }
+      // file pos error on the second ZACK, which is the 4th chunk
+      // Perform CNL conversion.
+      ZFileTransferOptions fileTransferOptions[2];
+      fileTransferOptions[0].mZF0_ConversionOptions.set(CONVERSION_OPTIONS::ZCNL);
+      fileTransferOptions[1].mZF0_ConversionOptions.set(CONVERSION_OPTIONS::ZCNL);
 
-  {
-    TestStateMachines instance;
-    instance.setLogLevelFilter(LOGLEVEL::DEBUG);
+      instance.mReadFileHandlingStub.setFileContents(fileContentsUnx);
+      instance.testZRPOS(fileTransferOptions,
+        ReadFileHandlingStub(filePaths, utcModifications, fileContents), 8, 2 * 8 /* window size */,
+        2 /* first ZACK */);
+    }
 
-    instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER| LOGSRC_RX_FRAME);
-    instance.setSenderLogSourceFilter(LOGSRC_SENDER);
-    ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+    {
+      TestStateMachines instance;
+      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
 
-    instance.testSubpacketDrop(10, 3 * 10, 0, 0);
-    instance.testSubpacketDrop(13, 3 * 13, 0, 0);
-    instance.testSubpacketDrop(10, 3 * 10, 8, 0);
-    instance.testSubpacketDrop(13, 3 * 13, 0, 8);
-    instance.testSubpacketDrop(10, 3 * 10, 8, 8);
-  }
+      instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
+      instance.setSenderLogSourceFilter(LOGSRC_SENDER);
+      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
 
-  {
-    TestStateMachines instance;
-    instance.setLogLevelFilter(LOGLEVEL::DEBUG);
+      instance.testSubpacketDrop(10, 3 * 10, 0, 0);
+      instance.testSubpacketDrop(13, 3 * 13, 0, 0);
+      instance.testSubpacketDrop(10, 3 * 10, 8, 0);
+      instance.testSubpacketDrop(13, 3 * 13, 0, 8);
+      instance.testSubpacketDrop(10, 3 * 10, 8, 8);
+    }
 
-    instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
-    instance.setSenderLogSourceFilter(LOGSRC_SENDER | LOGSRC_RX_FRAME);
-    ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+    {
+      TestStateMachines instance;
+      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
 
-    // Change repeat period to 1 second for faster test execution
-    instance.mSenderStub.set_ZRQINIT_RepeatPeriod(1000);
-    instance.mSenderStub.set_ZFILE_RepeatPeriod(3000);
-    instance.mSenderStub.set_ZEOF_RepeatPeriod(3000);
+      instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
+      instance.setSenderLogSourceFilter(LOGSRC_SENDER | LOGSRC_RX_FRAME);
+      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
 
-    // Switch to stub function provider
-    instance.stubZReceiverSendFunctionProvider(&SendFunctionProviderStub::instance);
+      // Change repeat period to 1 second for faster test execution
+      instance.mSenderStub.set_ZRQINIT_RepeatPeriod(1000);
+      instance.mSenderStub.set_ZFILE_RepeatPeriod(3000);
+      instance.mSenderStub.set_ZEOF_RepeatPeriod(3000);
 
-    // Configure stub function
-    SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZRINIT, 2);
-    SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZRPOS, 2);
-    SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZACK, 2);
+      // Switch to stub function provider
+      instance.stubZReceiverSendFunctionProvider(&SendFunctionProviderStub::instance);
+
+      // Configure stub function
+      SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZRINIT, 2);
+      SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZRPOS, 2);
+      SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZACK, 2);
 //    SendFunctionProviderStub::instance.enableHeaderCrcModification(FRAME_TYPE::ZFIN, 2);
-    instance.testWrongReceiverCrc(10, 3 * 10);
-    SendFunctionProviderStub::instance.clearAllCrcModifications();
+      instance.testWrongReceiverCrc(10, 3 * 10);
+      SendFunctionProviderStub::instance.clearAllCrcModifications();
 
-    // Restore original function provider
-    instance.unstubZReceiverSendFunctionProvider();
+      // Restore original function provider
+      instance.unstubZReceiverSendFunctionProvider();
 
-    instance.mSenderStub.set_ZEOF_RepeatPeriod(ZSender::ZEOF_REPEAT_PERIOD_DEFAULT);
-    instance.mSenderStub.set_ZFILE_RepeatPeriod(ZSender::ZFILE_REPEAT_PERIOD_DEFAULT);
-    instance.mSenderStub.set_ZRQINIT_RepeatPeriod(ZSender::ZRQINIT_REPEAT_PERIOD_DEFAULT);
+      instance.mSenderStub.set_ZEOF_RepeatPeriod(ZSender::ZEOF_REPEAT_PERIOD_DEFAULT);
+      instance.mSenderStub.set_ZFILE_RepeatPeriod(ZSender::ZFILE_REPEAT_PERIOD_DEFAULT);
+      instance.mSenderStub.set_ZRQINIT_RepeatPeriod(ZSender::ZRQINIT_REPEAT_PERIOD_DEFAULT);
+    }
   }
-
-}
 
 void TestStateMachines::assertFiles(const ReadFileHandlingStub& reference)
   {
@@ -254,8 +258,9 @@ void TestStateMachines::prepare(const ZFileTransferOptions (&fileTransferOptions
     }
   }
 
-void TestStateMachines::testFileTransfer(const ZFileTransferOptions (&fileTransferOptions)[2], const ReadFileHandlingStub& reference, bool bWithFileBufferLimitation,
-  const size_t maxTxBytesToProcess, const size_t maxRxBytesToProcess, size_t maxLoops)
+void TestStateMachines::testFileTransfer(const ZFileTransferOptions (&fileTransferOptions)[2],
+  const ReadFileHandlingStub &reference, bool bWithFileBufferLimitation, const size_t maxTxBytesToProcess,
+  const size_t maxRxBytesToProcess, size_t maxLoops)
   {
     prepare(fileTransferOptions, bWithFileBufferLimitation);
 

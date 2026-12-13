@@ -86,8 +86,8 @@ template<> const uint32_t StateMachineState<ZSender::STATE>::mLogSource = MY_LOG
 
 ZSender::ZSender(const IReadFileHandling &readFileHandling) :
     mReadFileHandling(readFileHandling), mFilesToSend(nullptr), mSession(nullptr), mState(IDLE),
-    mRxFrame(readFileHandling), mZDataWindowSize(DEFAULT_WINDOW_SIZE), mZackExpected(false),
-    mLastZDataChunkSize(0), mFileTransferErrorCounter(0), mZDataChunkSize(DEFAULT_CHUNK_SIZE), mTimer(0),
+    mRxFrame(readFileHandling), mZDataWindowSize(WINDOW_SIZE_DEFAULT), mZackExpected(false),
+    mLastZDataChunkSize(0), mFileTransferErrorCounter(0), mZDataChunkSize(CHUNK_SIZE_DEFAULT), mTimer(0),
     mRetryCounter(MAX_RETRIES), mZRQINIT_RepeatPeriod(ZRQINIT_REPEAT_PERIOD_DEFAULT),
     mZFILE_RepeatPeriod(ZFILE_REPEAT_PERIOD_DEFAULT), mZEOF_RepeatPeriod(ZEOF_REPEAT_PERIOD_DEFAULT),
     mZFIN_ResponseTimeout(ZFIN_REPEAT_PERIOD_DEFAULT)

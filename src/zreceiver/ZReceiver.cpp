@@ -82,8 +82,9 @@ template<> const uint32_t StateMachineState<ZReceiver::STATE>::mLogSource = MY_L
 
 ZReceiver::ZReceiver(const IWriteFileHandling &writeFileHandling) :
     mWriteFileHandling(writeFileHandling), mSession(nullptr), mState(WAITING_FOR_ZFILE),
-    mRxFrame(writeFileHandling), mTimerActive(false), mTimer(0), mRetryCounter(MAX_RETRIES),
-    mOOCounter(0), mSessionClosureEvent(SESSION_FINISHED)
+    mRxFrame(writeFileHandling), mZRINIT_RepeatPeriod(ZRINIT_REPEAT_PERIOD),
+    mZRPOS_RepeatPeriod(ZRPOS_REPEAT_PERIOD), mTimerActive(false), mTimer(0),
+    mRetryCounter(MAX_RETRIES), mOOCounter(0), mSessionClosureEvent(SESSION_FINISHED)
   {
   }
 
@@ -118,6 +119,8 @@ ZReceiver::EVENT ZReceiver::beginFileTransfer(const char *const szFilePath, file
     receiveState.mBusy = true;
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZRPOS()", receiveState.mBytesReceived);
     getTxFrame().send_ZRPOS(HEADER_FORMAT::HEX16, receiveState.mBytesReceived);
+    mRetryCounter = 0;
+    startTimer();
     return switchState(RECEIVING_ZDATA, FILE_TRANSFER_STARTED);
   }
 
@@ -170,8 +173,7 @@ ZReceiver::EVENT ZReceiver::evaluateZfileFrame(const ZfileSubPacketParser &subPa
       }
 
       // Start at the end of the file in resume mode.
-      receiveState.mBytesReceived = bFileExists ?
-          mWriteFileHandling.getSize(szFilePath) : 0;
+      receiveState.mBytesReceived = bFileExists ? mWriteFileHandling.getSize(szFilePath) : 0;
     }
 
     switch(managementOptions.getOverwriteLogic()) {
@@ -312,7 +314,7 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
       }
 
       case RxFrame::NONE: {
-        if(isTimerElapsed(ZRINIT_REPEAT_PERIOD)) {
+        if(isTimerElapsed(mZRINIT_RepeatPeriod)) {
           if(mRetryCounter >= (MAX_RETRIES - 1)) {
             return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
           }
@@ -458,6 +460,9 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
           getReceiveState().getFileHandle(), "getReceiveState().mConfirmed.mWriteFilePos",
           getReceiveState().mConfirmed.mWriteFilePos);
 
+        mRetryCounter = 0;
+        startTimer();
+
         return rewindToConfirmedFilePos(false, rxFrameEvent);
       }
 
@@ -466,6 +471,10 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, rxFrameEvent));
         ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "repeat send_ZRPOS() upon ZFILE_RECEIVED",
           getReceiveState().mBytesReceived);
+
+        mRetryCounter = 0;
+        startTimer();
+
         getTxFrame().send_ZRPOS(HEADER_FORMAT::HEX16, getReceiveState().mBytesReceived);
         return UNEXPECTED_FRAME;
       }
@@ -478,6 +487,10 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
 
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, rxFrameEvent),
           "mSubPacket.payloadSize()", mSubPacket.payloadSize());
+
+        mRetryCounter = 0;
+        startTimer();
+
         if(receiveState.mBytesReceived == filePos) {
           return writeFile(bFilePosAvailable, rxFrameEvent);
         }
@@ -512,14 +525,15 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
 
           // File transfer completed successfully.
           if(mWriteFileHandling.onTransferComplete(receiveState.getFileHandle())) {
-            char zf[15];
-            char zp[15];
+            char zf[15]; char zp[15];
             ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, getSession().getOwnCapabilities().zfToString(zf),
               getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
             getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
             receiveState.clear(true);
+
             mRetryCounter = 0;
             startTimer();
+
             return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETED);
           }
 
@@ -531,6 +545,9 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
         }
 
         // file position differs from expected one
+        mRetryCounter = 0;
+        startTimer();
+
         return rewindToConfirmedFilePos(false, rxFrameEvent);
       }
 
@@ -554,10 +571,24 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
             make_StringableEnum("repeat last ZACK as reaction upon", rxFrameEvent), getSession().getFilePos());
           getTxFrame().send_ZACK(getSession().getFilePos());
         }
+        mRetryCounter = 0;
+        startTimer();
+
         return NONE;
 
-      case RxFrame::NONE:
+      case RxFrame::NONE: {
+        if(isTimerElapsed(mZRPOS_RepeatPeriod)) {
+          if(mRetryCounter >= (MAX_RETRIES - 1)) {
+            return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
+          }
+          ++mRetryCounter;
+          ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
+          ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZRINIT()");
+          getTxFrame().send_ZRPOS(HEADER_FORMAT::HEX16, getReceiveState().mBytesReceived);
+          startTimer();
+        }
         return NONE;
+      }
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledEvent, rxFrameEvent));
@@ -651,7 +682,6 @@ ZReceiver::EVENT ZReceiver::update()
         }
 
         // Timer elapsed or two 'O' characters received.
-        stopTimer();
         ZMODEM_ASSERT(mSessionClosureEvent !=NONE);
         const EVENT event = mSessionClosureEvent;
         mSessionClosureEvent = NONE;
@@ -681,6 +711,7 @@ ZReceiver::EVENT ZReceiver::reset(const EVENT event, const STATE state)
     mSubPacket.clear();
     mHeader.clear();
     mState = state;
+    stopTimer();
     return event;
   }
 

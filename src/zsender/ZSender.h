@@ -48,8 +48,8 @@ public:
   static constexpr uint32_t ZEOF_REPEAT_PERIOD_DEFAULT = 10000;    // milliseconds
   static constexpr uint32_t ZFIN_REPEAT_PERIOD_DEFAULT = 1000; // milliseconds
 
-  static constexpr uint16_t DEFAULT_WINDOW_SIZE = 8192;
-  static constexpr uint16_t DEFAULT_CHUNK_SIZE  = 1024;
+  static constexpr uint16_t WINDOW_SIZE_DEFAULT = 8192;
+  static constexpr uint16_t CHUNK_SIZE_DEFAULT  = 1024;
   static constexpr uint16_t MIN_CHUNK_SIZE = 8;
 
   enum EVENT {
@@ -107,11 +107,11 @@ public:
   bool setAttnSequence(const char *const attn);
 
   // Set the number of payload bytes that are placed in all sub packets of a single ZDATA frame.
-  void setZDataWindowSize(uint16_t value = DEFAULT_WINDOW_SIZE) {mZDataWindowSize = value;}
+  void setZDataWindowSize(uint16_t value = WINDOW_SIZE_DEFAULT) {mZDataWindowSize = value;}
   uint16_t getZDataWindowSize() const {return mZDataWindowSize;}
 
   // The number of payload bytes that are transmitted in a single ZDATA frame sub packet.
-  bool setZDataChunkSize(uint16_t chunkSize = DEFAULT_CHUNK_SIZE);
+  bool setZDataChunkSize(uint16_t chunkSize = CHUNK_SIZE_DEFAULT);
   uint16_t getZDataChunkSize() const {return mZDataChunkSize;};
 
   // Return true on success. Return false if other file batch in progress.

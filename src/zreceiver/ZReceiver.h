@@ -46,6 +46,7 @@ class ZfileSubPacketParser;
 class ZReceiver : public IFilePosProvider {
 public:
   static constexpr uint32_t ZRINIT_REPEAT_PERIOD = 10000; // milliseconds
+  static constexpr uint32_t ZRPOS_REPEAT_PERIOD =  10000; // milliseconds
   static constexpr uint32_t OO_TIMEOUT = 30000; // milliseconds, Over And Out sequence
 
   enum EVENT {
@@ -118,6 +119,9 @@ public:
   const ZSession& getSession() const {return *mSession;}
   ZSession& getSession() {return *mSession;}
 
+  void set_ZRINIT_RepeatPeriod(uint32_t millisec){mZRINIT_RepeatPeriod = millisec;}
+  void set_ZRPOS_RepeatPeriod(uint32_t millisec){mZRPOS_RepeatPeriod = millisec;}
+
   void send_ZRINIT() {getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);}
 
 #if not NO_ZMODEM_TEST
@@ -165,6 +169,9 @@ private:
 
   SubPacket mSubPacket;
   Header mHeader;
+
+  uint32_t mZRINIT_RepeatPeriod;
+  uint32_t mZRPOS_RepeatPeriod;
 
   static constexpr size_t MAX_RETRIES = 6;
   bool mTimerActive;
