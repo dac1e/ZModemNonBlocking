@@ -66,9 +66,10 @@ template<> const char* (*const StringableEnum<ZReceiver::EVENT>::mToString)(cons
 
 const char* ZReceiver::stateToText(const ZReceiver::STATE& state) {
   static const char* const szReceiverState[] = {
-    "WAITING_FOR_ZFILE",
-    "RECEIVING_ZDATA",
-    "WAITING_FOR_ZFIN_SENT",
+      "WAITING_FOR_ZFILE",
+      "RECEIVING_ZDATA",
+      "WAITING_FOR_TX_FIFO_EMPTY",
+      "WAITING_FOR_OO",
   };
 
   return szReceiverState[state];
@@ -81,8 +82,8 @@ template<> const uint32_t StateMachineState<ZReceiver::STATE>::mLogSource = MY_L
 
 ZReceiver::ZReceiver(const IWriteFileHandling &writeFileHandling) :
     mWriteFileHandling(writeFileHandling), mSession(nullptr), mState(WAITING_FOR_ZFILE),
-    mRxFrame(writeFileHandling), mZFileTimerIsActive(false), mZFileTimer(0), mZRinitRetryCounter(MAX_RETRIES),
-    mSessionClosureEvent(SESSION_FINISHED)
+    mRxFrame(writeFileHandling), mTimerActive(false), mTimer(0), mRetryCounter(MAX_RETRIES),
+    mOOCounter(0), mSessionClosureEvent(SESSION_FINISHED)
   {
   }
 
@@ -232,7 +233,7 @@ ZReceiver::EVENT ZReceiver::onZFileReceived()
   {
     // There might be an old transfer pending. If so, abort it.
     ensureCurrentFileClosed(true);
-    stopZFileTimer();
+    stopTimer();
 
     const ZfileSubPacketParser &subPacketParser(mSubPacket);
     const char *const szFilePath = subPacketParser.getFilePath();
@@ -246,21 +247,21 @@ ZReceiver::EVENT ZReceiver::onZFileReceived()
     return evaluateZfileFrame(subPacketParser, receiveState, szFilePath);
   }
 
-inline void ZReceiver::startZFileTimer()
+inline void ZReceiver::startTimer()
   {
-    mZFileTimerIsActive = true;
-    mZFileTimer = millis();
+    mTimerActive = true;
+    mTimer = millis();
   }
 
-void ZReceiver::stopZFileTimer()
+void ZReceiver::stopTimer()
   {
-    mZFileTimerIsActive = false;
+    mTimerActive = false;
   }
 
 inline bool ZReceiver::isTimerElapsed(const uint32_t elapseTime)
   {
-    if(mZFileTimerIsActive) {
-      const uint32_t delta = millis() - mZFileTimer;
+    if(mTimerActive) {
+      const uint32_t delta = millis() - mTimer;
       return delta >= elapseTime;
     }
     return false;
@@ -311,14 +312,14 @@ ZReceiver::EVENT ZReceiver::do_WAITING_FOR_ZFILE(const RxFrame::EVENT rxFrameEve
 
       case RxFrame::NONE: {
         if(isTimerElapsed(ZRINIT_REPEAT_PERIOD)) {
-          if(mZRinitRetryCounter >= (MAX_RETRIES - 1)) {
+          if(mRetryCounter >= (MAX_RETRIES - 1)) {
             return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
           }
-          ++mZRinitRetryCounter;
-          ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mZRinitRetryCounter);
+          ++mRetryCounter;
+          ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
           ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZRINIT()");
           getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
-          startZFileTimer();
+          startTimer();
         }
         return NONE;
       }
@@ -516,8 +517,8 @@ ZReceiver::EVENT ZReceiver::do_RECEIVING_ZDATA(const RxFrame::EVENT rxFrameEvent
               getSession().getOwnCapabilities().zpToString(zp), "send_ZRINIT()");
             getTxFrame().send_ZRINIT(HEADER_FORMAT::HEX16);
             receiveState.clear(true);
-            mZRinitRetryCounter = 0;
-            startZFileTimer();
+            mRetryCounter = 0;
+            startTimer();
             return switchState(WAITING_FOR_ZFILE, FILE_TRANSFER_COMPLETED);
           }
 
@@ -609,34 +610,68 @@ ZModemNonBlocking::file_pos_t ZReceiver::getFilePos() const
 
 ZReceiver::EVENT ZReceiver::update()
   {
-    if(mState != WAITING_FOR_TX_FIFO_EMPTY) {
+    switch(mState) {
+      case WAITING_FOR_TX_FIFO_EMPTY: {
+        if(mSession->updateTxFifo()) {
+          return ZReceiver::NONE;
+        }
+        // Tx fifo empty.
+        mOOCounter = 0;
+        startTimer();
+        return switchState(WAITING_FOR_OO, NONE);
+      }
+
+      case WAITING_FOR_OO: {
+        if(not isTimerElapsed(OO_TIMEOUT)) {
+          const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
+          size_t i = maxRxBytesToProcess;
+          while((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
+            const int c = getSession().rxPeek();
+            ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "Character received: ", c);
+            if(c != 'O') {
+              // Finish early, in case of an unexpected character.
+              mOOCounter = 2; // fake a 2nd 'O' character.
+              break;
+            }
+
+            // Drop the 'O' character.
+            getSession().rxRead();
+
+            if(mOOCounter++) {
+              // Finish in case the second 'O' character was received.
+              break;
+            }
+          }
+
+          if(mOOCounter < 2) {
+            // No two 'O' characters received yet.
+            return NONE;
+          }
+        }
+
+        // Timer elapsed or two 'O' characters received.
+        ZMODEM_ASSERT(mSessionClosureEvent !=NONE);
+        const EVENT event = mSessionClosureEvent;
+        mSessionClosureEvent = NONE;
+        return reset(event);
+      }
+    }
+
+    // default handling
+    {
       const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
       size_t i = maxRxBytesToProcess;
-      while ((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
+      while((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
         const int c = getSession().rxRead();
         const EVENT event = onRx(c);
-        if (event != ZReceiver::NONE) {
+        if(event != NONE) {
           mSession->updateTxFifo();
           return event;
         }
       }
-      mSession->updateTxFifo();
-      return ZReceiver::NONE;
     }
-
-    if(mSession->updateTxFifo()) {
-      // drop received bytes while waiting
-      while(getSession().rxAvailable()) {
-        getSession().rxRead();
-      }
-      return ZReceiver::NONE;
-    }
-
-    // Tx fifo empty.
-    ZMODEM_ASSERT(mSessionClosureEvent !=NONE);
-    const EVENT event = mSessionClosureEvent;
-    mSessionClosureEvent = NONE;
-    return reset(event);
+    mSession->updateTxFifo();
+    return NONE;
   }
 
 ZReceiver::EVENT ZReceiver::reset(const EVENT event, const STATE state)

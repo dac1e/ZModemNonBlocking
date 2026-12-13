@@ -46,6 +46,7 @@ class ZfileSubPacketParser;
 class ZReceiver : public IFilePosProvider {
 public:
   static constexpr uint32_t ZRINIT_REPEAT_PERIOD = 10000; // milliseconds
+  static constexpr uint32_t OO_TIMEOUT = 30000; // milliseconds, Over And Out sequence
 
   enum EVENT {
     NONE,
@@ -89,6 +90,7 @@ public:
     WAITING_FOR_ZFILE,
     RECEIVING_ZDATA,
     WAITING_FOR_TX_FIFO_EMPTY,
+    WAITING_FOR_OO, // Over And Out sequence
   };
 
   static const char* stateToText(const STATE& state);
@@ -150,8 +152,8 @@ private:
 
   const TxFrame& getTxFrame()const {return mRxFrame.getTxFrame();}
   TxFrame& getTxFrame() {return mRxFrame.getTxFrame();}
-  void startZFileTimer();
-  void stopZFileTimer();
+  void startTimer();
+  void stopTimer();
   bool isTimerElapsed(const uint32_t elapseTime);
 
   const IWriteFileHandling& mWriteFileHandling;
@@ -165,9 +167,10 @@ private:
   Header mHeader;
 
   static constexpr size_t MAX_RETRIES = 6;
-  bool mZFileTimerIsActive;
-  uint32_t mZFileTimer;
-  int mZRinitRetryCounter;
+  bool mTimerActive;
+  uint32_t mTimer;
+  int mRetryCounter;
+  int mOOCounter; // Over And Out sequence
 
   // Buffer closure event across WAITING_TX_FIFO_EMPTY state.
   EVENT mSessionClosureEvent;

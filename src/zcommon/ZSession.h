@@ -55,6 +55,7 @@ public:
 
   bool rxAvailable();
   int rxRead();
+  int rxPeek() {return mRxStream ? mRxStream->peek() : -1;}
 
   bool hasTxStream() const {return mTxStream.hasOsteam();}
   bool hasRxStream() const {return mRxStream != nullptr;}
