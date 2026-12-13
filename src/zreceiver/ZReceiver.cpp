@@ -263,6 +263,7 @@ inline bool ZReceiver::isTimerElapsed(const uint32_t elapseTime)
     if(mTimerActive) {
       const uint32_t delta = millis() - mTimer;
       return delta >= elapseTime;
+      mTimerActive = false;
     }
     return false;
   }
@@ -429,7 +430,7 @@ ZReceiver::EVENT ZReceiver::writeFile(const bool bFilePosAvailable, const RxFram
       if (isZackExpected(mSubPacket.getCrcDleSequence())) {
         /* ZACK upon ZDATA contains current file position for ZP0..ZP3 */
         ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE,
-          make_StringableEnum("ZACK as reaction upon", rxFrameEvent), getSession().getFilePos());
+          make_StringableEnum("send_ZACK as reaction upon", rxFrameEvent), getSession().getFilePos());
         getTxFrame().send_ZACK(getSession().getFilePos());
       }
 
@@ -626,7 +627,7 @@ ZReceiver::EVENT ZReceiver::update()
           const size_t maxRxBytesToProcess = getSession().getMaxRxBytesToProcess();
           size_t i = maxRxBytesToProcess;
           while((not maxRxBytesToProcess || i--) && getSession().rxAvailable()) {
-            const int c = getSession().rxPeek();
+            const char c = getSession().rxPeek();
             ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "Character received: ", c);
             if(c != 'O') {
               // Finish early, in case of an unexpected character.
@@ -650,6 +651,7 @@ ZReceiver::EVENT ZReceiver::update()
         }
 
         // Timer elapsed or two 'O' characters received.
+        stopTimer();
         ZMODEM_ASSERT(mSessionClosureEvent !=NONE);
         const EVENT event = mSessionClosureEvent;
         mSessionClosureEvent = NONE;
