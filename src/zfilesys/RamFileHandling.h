@@ -62,6 +62,9 @@ namespace RamFileSystem { // File system for demo purpose only.
   extern void setTotalSpace(file_pos_t maxSize);
   extern void formatFileSystem();
 
+  // Note that this file system has only a root directory.
+  void listDir(Stream &output);
+
   // textFileExtensions are comma separated. E.g. ".txt,.cpp,.h"
   extern void dumpAllFileSystemFiles(Stream &output,  const char *const textFileExtensions);
   extern void dumpFile(Stream &output, const char *const filePath, bool binary);

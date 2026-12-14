@@ -186,6 +186,23 @@ void dumpAllFileSystemFiles(Stream &output, const char *const textFileExtensions
     }
   }
 
+void listDir(Stream &output)
+  {
+    output.println("Directory listing of /:");
+    for(size_t i = 0; i < ZMODEM_RAM_FILESYS_MAX_FILES; i++) {
+      const file_handle_t fileHandle = i + 1;
+      if(gFilePaths[fileHandle]) {
+        output.print("  [FILE] ");
+        output.print(gFilePaths[fileHandle]);
+
+        output.print(" (");
+        const FileStub& file = getFile(fileHandle);
+        output.print(file.fileLength());
+        output.println(" bytes)");
+      }
+    }
+  }
+
 std::time_t getLastModified(const char *const filePath)
   {
     const file_handle_t handle = filePathToHandle_(filePath);
