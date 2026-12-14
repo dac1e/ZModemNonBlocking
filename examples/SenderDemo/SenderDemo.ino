@@ -140,52 +140,42 @@ static size_t storeDemoFilesOnRamFileSystem();
 static const char* const szUsage = "Type 'download <enter>' to start ZModem sender.";
 
 // The command for starting the zmodem communication.
-static const char DOWNLOAD_COMMAND[] = {'d', 'o', 'w', 'n', 'l', 'o', 'a', 'd'};
-static constexpr size_t CMD_BUFFER_SIZE = (ARRAY_SIZE(DOWNLOAD_COMMAND));
+static const char* DOWNLOAD_COMMAND = "download";
 
-class CmdBuffer: public ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> {
-  typedef ZModemNonBlocking::RingBuffer<char, CMD_BUFFER_SIZE> baseClass_t;
+class CmdBuffer: public ZModemNonBlocking::DynamicByteArray {
+  typedef DynamicByteArray baseClass_t;
   size_t mCharCount;
-  bool mIsCR;
+  bool mIsCROrLF;
 
 public:
-  CmdBuffer() : mCharCount(0), mIsCR(false) {}
+  CmdBuffer() : mCharCount(0), mIsCROrLF(false) {}
 
-  void reset() {baseClass_t::reset(); mCharCount = 0;}
+  void reset() {baseClass_t::clear(); mCharCount = 0;}
   size_t charCount() const {return mCharCount;}
+  bool isCROrLF() const {return mIsCROrLF;}
 
-  static bool isCR(const element_type &c) {
-    if(c == '\n' || c == '\r') {
-      return true;
-    }
-    return false;
-  }
-
-  bool isCR() const {return mIsCR;}
-
-  void push(const element_type &c)
+  void push(const uint8_t &c)
     {
-      if(isCR(c)) {
-        mIsCR = not mIsCR;
+      if((c == '\n' || c == '\r')) {
+        mIsCROrLF = not mIsCROrLF;
       } else {
         baseClass_t::push(c);
         ++mCharCount;
-        mIsCR = false;
+        mIsCROrLF = false;
       }
     }
 };
 
-static bool checkForDownloadCommand(CmdBuffer &cmdBuf, Stream &ioStream)
+static bool checkForCommand(CmdBuffer &cmdBuf, Stream &ioStream)
   {
     bool detected = false;
     while(ioStream.available()) {
       const uint8_t c = ioStream.read();
       cmdBuf.push(c);
-      if(cmdBuf.isCR()) {
+      if(cmdBuf.isCROrLF()) {
         if(cmdBuf.size()) {
           // See if we got the upload command.
-          detected = (cmdBuf.charCount() == CMD_BUFFER_SIZE) &&
-              cmdBuf.endsWith(DOWNLOAD_COMMAND, CMD_BUFFER_SIZE);
+          detected = cmdBuf == DOWNLOAD_COMMAND;
           cmdBuf.reset();
           if(detected) {
             // start zmodem transfer on this client.
@@ -260,7 +250,7 @@ void setup()
 void loop()
   {
     if(not sendSession.isActive()) {
-      if(checkForDownloadCommand(commandBuffer, ZMODEM_SERIAL)) {
+      if(checkForCommand(commandBuffer, ZMODEM_SERIAL)) {
         sendSession.begin(ZMODEM_SERIAL);
         uploadStartTime = millis();
 

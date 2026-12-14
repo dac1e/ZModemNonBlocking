@@ -35,10 +35,6 @@
 
 namespace ZModemNonBlocking {
 
-class IByteArray {
-
-};
-
 // Not all embedded platforms support std::vector. To avoid dependency on Arduino String class,
 // we use our own class for a dynamic byte array. The byte array has a zero termination for
 // easier conversion to a char string. The zero termination is not part the array size.
