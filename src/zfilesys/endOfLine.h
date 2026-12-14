@@ -37,14 +37,18 @@ enum class EOL_TYPE {
   WIN = 0, UNIX, OLD_MAC, COUNT
 };
 
-extern const uint8_t* findEolEnd(const uint8_t *const data, const size_t len, const uint8_t* const prefix, size_t& skippedEolCharsCnt);
-extern bool endsWithWinEolFirstChar(const uint8_t *const data, size_t& len);
-extern const uint8_t* eolTypeToString(EOL_TYPE eolType, size_t& len);
+extern const uint8_t* findEolEnd(const uint8_t *const data, const size_t len,
+  const uint8_t *const prefix, size_t &skippedEolCharsCnt);
+extern bool endsWithWinEolFirstChar(const uint8_t *const data, size_t &len);
+extern const uint8_t* eolTypeToString(EOL_TYPE eolType, size_t &len);
 extern const char* eolTypeToString(EOL_TYPE eolType);
-inline const uint8_t* boolToEolFirstChar(bool isEolFirstChar) {
-  return isEolFirstChar ? reinterpret_cast<const uint8_t*>(eolTypeToString(EOL_TYPE::WIN)) : nullptr;
-}
 
-}
+inline const uint8_t* boolToEolFirstChar(bool isEolFirstChar)
+  {
+    return isEolFirstChar ?
+        reinterpret_cast<const uint8_t*>(eolTypeToString(EOL_TYPE::WIN)) : nullptr;
+  }
+
+} // namespace ZModemNonBlocking
 
 #endif /* ZFILESYS_ENDOFLINE_H_ */

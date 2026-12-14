@@ -52,35 +52,30 @@ class ZStreamStub : public StreamStub {
   ESCAPED_BYTE printFrameType_(size_t &i, size_t &charCount, Print &output);
   size_t print_(Print &output, const char* const s, const size_t i, size_t charCount);
   size_t print_(Print &output, const char c, const size_t i, size_t charCount);
-
   size_t println_(Print &output, const char* const s, const size_t i, size_t charCount);
   size_t println_(Print &output, const char c, const size_t i, size_t charCount);
-
   size_t println_(Print &output, size_t charCount);
+  size_t printHex_(Print &output, uint8_t byte, const size_t i, size_t charCount);
+  size_t printHex_(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i, size_t charCount);
+  size_t printChar_(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i, size_t charCount);
+  size_t printAnsiiEscape_(Print &output, const char *ansiiEscape, size_t charCount);
+  size_t ansiiEscape_(Print &output, const size_t i, size_t charCount);
 
-  size_t printHex(Print &output, uint8_t byte, const size_t i, size_t charCount);
-  size_t printHex(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i, size_t charCount);
-  size_t printChar(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i, size_t charCount);
-  size_t printAnsiiEscape(Print &output, const char *ansiiEscape, size_t charCount);
-  size_t ansiiEscape(Print &output, const size_t i, size_t charCount);
-
-  bool printHeadline(Print &output, const char *prefix, const char *preprefix, size_t &charCount,
+  bool printHeadline_(Print &output, const char *prefix, const char *preprefix, size_t &charCount,
     bool bPrintHeadline);
-  size_t printPrefixAndName(Print &output, const char *prefix, const char *preprefix, size_t charCount);
+  size_t printPrefixAndName_(Print &output, const char *prefix, const char *preprefix, size_t charCount);
   size_t printTimeStamp_(Print &output, size_t charCount);
 
-  size_t dumpAbortSequence(Print &output, size_t &i, size_t charCount);
-  size_t dumpOverAndOut(Print &output, const char *prefix, const char *preprefix,
+  size_t dumpAbortSequence_(Print &output, size_t &i, size_t charCount);
+  size_t dumpOverAndOut_(Print &output, const char *prefix, const char *preprefix,
     size_t &i, size_t charCount, size_t& frameTabCount);
 
   size_t dumpSubPacket__(bool &bIsFrameContinued, const size_t crcSize, Print &output, const char *prefix,
     const char *preprefix, size_t &i, bool asString, size_t charCount, size_t tabCount);
   size_t dumpSubPacket_(bool &bIsFrameContinued, const size_t crcSize, Print &output, size_t &i,
     bool asString, size_t charCount);
-  size_t dumpHeader(FrameProperties &frameProperties, Print &output, const char *prefix,
+  size_t dumpHeader_(FrameProperties &frameProperties, Print &output, const char *prefix,
     const char *preprefix, size_t &i, size_t charCount, size_t &frameTabCount);
-
-
 public:
 
   static constexpr uint32_t TIME_STAMP_DIGITS = 9;

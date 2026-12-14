@@ -37,13 +37,13 @@ SessionAbortDetector::EVENT SessionAbortDetector::onRx(const uint8_t received) {
   if (received == CAN) {
     if (mCANcharCounter >= 4) {
       // fifth CAN character received.
-      return reset(SESSION_ABORT_RECEIVED);
+      return reset_(SESSION_ABORT_RECEIVED);
     } else {
       mCANcharCounter++;
       return NONE;
     }
   }
-  return reset(NONE);
+  return reset_(NONE);
 }
 
 } /* namespace ZModemNonBlocking */

@@ -36,31 +36,26 @@ namespace ZModemNonBlocking {
 
 class ZfileSubPacketParser {
   const SubPacket& mSubPacket;
-
   // Field 1: File Size (Base 10 Decimal)
   uint32_t mFileSize;
-
   // Field 2: Modification Time (Base 8 Octal)
   uint64_t mModificationTime;
-
   // Field 3: File Mode / Unix Permissions (Base 8 Octal)
   uint32_t mFileMode;
-
   // Field 4: Files Remaining in Batch (Base 10 Decimal)
   uint32_t mFilesRemaining;
-
   // Feld 5: Das von dir gewünschte Feld: Gesamt-Bytes aller verbleibenden Dateien (Decimal)
   uint64_t mBytesRemaining;
 
 public:
   ZfileSubPacketParser(const SubPacket &subPacket);
 
-  const char* getFilePath() const {return mSubPacket.toString();}
-  file_pos_t getFileLen() const {return mFileSize;}
   uint64_t getModificationTime() const {return mModificationTime;}
   uint32_t getFileMode() const {return mFileMode;}
   uint32_t getFilesRemainig() const {return mFilesRemaining;}
   uint64_t getBytesRemainig() const {return mBytesRemaining;}
+  const char* getFilePath() const {return mSubPacket.toString();}
+  file_pos_t  getFileLen() const {return mFileSize;}
 };
 
 } /* namespace ZModemNonBlocking */

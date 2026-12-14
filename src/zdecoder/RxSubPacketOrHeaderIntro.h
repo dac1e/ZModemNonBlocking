@@ -70,14 +70,14 @@ public:
   // subPacket contains only valid data, when returned EVENT is SUBPACKET_RECEIVED
   EVENT onRx(const uint8_t received, SubPacket& subPacket);
 
-  void abort() {mByteDecoder.reset(); reset(NONE, true);}
+  void reset() {mByteDecoder.reset(); reset_(NONE, true);}
 
 private:
   const ZSession& getSession() const {return mState.getSession();}
   ZSession& getSession() {return mState.getSession();}
 
   inline EVENT keepState(EVENT event = NONE) const {return event;}
-  EVENT reset(EVENT event, const bool clearSubpacketHeader);
+  EVENT reset_(EVENT event, const bool clearSubpacketHeader);
   inline EVENT switchState(STATE state) {mState = state; return NONE;}
 
   EVENT do_RECEIVING_DATA(const uint8_t received);

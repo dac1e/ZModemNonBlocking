@@ -56,21 +56,18 @@ public:
   };
 
   static const char* eventToText(const EVENT& event);
-
-  void abort() {reset(NONE);}
+  void abort() {reset_(NONE);}
   RxHeaderIntro();
-
   void setSession(ZSession *session);
-
   EVENT onRx(const uint8_t received);
 
 private:
   const ZSession& getSession() const {return mState.getSession();}
   ZSession& getSession() {return mState.getSession();}
 
-  inline EVENT reset(EVENT event) {mState = IDLE; return event;}
-  inline EVENT switchState(STATE state) {mState = state; return NONE;}
-  inline EVENT keepState(EVENT event = NONE) const {return event;}
+  inline EVENT reset_(EVENT event) {mState = IDLE; return event;}
+  inline EVENT switchState_(STATE state) {mState = state; return NONE;}
+  inline EVENT keepState_(EVENT event = NONE) const {return event;}
   EVENT do_IDLE(const uint8_t received);
   EVENT do_BIN_ZDLE_RECEIVED(const uint8_t received);
   EVENT do_HEX_ZDLE_RECEIVED(const uint8_t received);
@@ -78,7 +75,6 @@ private:
   EVENT do_ZPAD2_RECEIVED(const uint8_t received);
 
   StateMachineState<STATE> mState;
-
 };
 
 } /* namespace ZModemNonBlocking */

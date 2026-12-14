@@ -50,7 +50,7 @@ const char* logLevelToString(LOGLEVEL lt) {
 }
 
 #if ZMODEM_LOG_WITH_COLOR
-const char* ZModemLogger::logLevelColor(LOGLEVEL lt) {
+const char* ZModemLogger::logLevelColor_(LOGLEVEL lt) {
   static const char *const logStrings[] = {
       AnsiiEscape::ANSI_RED,
       AnsiiEscape::ANSI_DARK_ORANGE,
@@ -64,13 +64,13 @@ const char* ZModemLogger::logLevelColor(LOGLEVEL lt) {
 }
 #endif
 
-size_t ZModemLogger::printSource(const uint32_t source)
+size_t ZModemLogger::printSource_(const uint32_t source)
   {
     DynamicByteArray buffer;
     return base_class_t::print(logSourcesToString(buffer, source));
   }
 
-size_t ZModemLogger::printSourceAndLevelAndFilePos(const uint32_t source, const LOGLEVEL level,
+size_t ZModemLogger::printSourceAndLevelAndFilePos_(const uint32_t source, const LOGLEVEL level,
   const file_pos_t &fp)
   {
     size_t charCount = 0;
@@ -79,9 +79,9 @@ size_t ZModemLogger::printSourceAndLevelAndFilePos(const uint32_t source, const 
       charCount += base_class_t::print(": ");
     }
 
-    charCount += printSource(source);
+    charCount += printSource_(source);
     charCount += base_class_t::print(", ");
-    charCount += printLogLevel(level);
+    charCount += printLogLevel_(level);
     charCount += base_class_t::print("pos=");
     charCount += base_class_t::print(fp);
     charCount += base_class_t::print("[=0x");

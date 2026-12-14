@@ -28,16 +28,16 @@
 namespace ZModemNonBlocking {
 
 class TestRxHeaderIntro {
+private:
+  static void testArbitrary_();
+  static void testInvalidBinIntro_();
+  static void testInvalidBinIntro2_();
+  static void testValidBin16Intro_();
+  static void testValidBin32Intro_();
+  static void testValidHex16Intro_();
+
 public:
   static void run();
-
-private:
-  static void testArbitrary();
-  static void testInvalidBinIntro();
-  static void testInvalidBinIntro2();
-  static void testValidBin16Intro();
-  static void testValidBin32Intro();
-  static void testValidHex16Intro();
 };
 
 } /* namespace ZModemNonBlocking */

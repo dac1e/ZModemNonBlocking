@@ -40,7 +40,7 @@ ByteEncoder::ByteEncoder() :
   {
   }
 
-size_t ByteEncoder::escape(uint8_t *encoded, const uint8_t byte)
+size_t ByteEncoder::escape_(uint8_t *encoded, const uint8_t byte)
   {
     size_t i = 0;
     encoded[i++] = ZDLE;
@@ -48,7 +48,7 @@ size_t ByteEncoder::escape(uint8_t *encoded, const uint8_t byte)
     return i;
   }
 
-size_t ByteEncoder::encodeZRUB(uint8_t *encoded, const uint8_t byte)
+size_t ByteEncoder::encodeZRUB_(uint8_t *encoded, const uint8_t byte)
   {
     static const uint8_t zrub[] = {
         ZRUB0, ZRUB1 };
@@ -58,7 +58,7 @@ size_t ByteEncoder::encodeZRUB(uint8_t *encoded, const uint8_t byte)
     return 2;
   }
 
-size_t ByteEncoder::encode(uint8_t *encoded, const uint8_t byte, bool escapeAllControlCharacters) const
+size_t ByteEncoder::encode_(uint8_t *encoded, const uint8_t byte, bool escapeAllControlCharacters) const
   {
     switch(byte) {
       case 0x8d:
@@ -76,26 +76,26 @@ size_t ByteEncoder::encode(uint8_t *encoded, const uint8_t byte, bool escapeAllC
       case 0x91:
       case 0x13:
       case 0x93:
-        return escape(encoded, byte);
+        return escape_(encoded, byte);
       case 0x0a:
       case 0x8a:
         if(mForceEscapeLF) {
-          return escape(encoded, byte);
+          return escape_(encoded, byte);
         }
         break;
       case 0x1d:
       case 0x9d:
         if(mForceEscapeGS) {
-          return escape(encoded, byte);
+          return escape_(encoded, byte);
         }
         break;
 
       case 0x7f:
       case 0xff:
-        return encodeZRUB(encoded, byte);
+        return encodeZRUB_(encoded, byte);
       default:
         if(escapeAllControlCharacters && (byte & 0x60) == 0) {
-          return escape(encoded, byte);
+          return escape_(encoded, byte);
         }
         break;
     }
@@ -112,7 +112,7 @@ void ByteEncoder::encode(const uint8_t byte, bool escapeAllControlCharacters, bo
     if(bAsHex) {
       mLength = binToHex(mEncoded, &byte, 1);
     } else {
-      mLength = encode(mEncoded, byte, escapeAllControlCharacters);
+      mLength = encode_(mEncoded, byte, escapeAllControlCharacters);
     }
   }
 

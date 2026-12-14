@@ -35,7 +35,7 @@ namespace ZModemNonBlocking {
 DynamicByteArray::DynamicByteArray(const DynamicByteArray &other, size_t maxLen) : DynamicByteArray()
   {
     const size_t size = std::min(maxLen, other.mCapacity /* */);
-    if(realloc(size)) {
+    if(realloc_(size)) {
       std::memcpy(mData, other.mData, size);
       mData[size] = '\0'; // realloc() has already allocate one more character for '\0'
       mSize = size;
@@ -47,7 +47,7 @@ DynamicByteArray::DynamicByteArray(DynamicByteArray &other, bool bMove) : Dynami
     if(bMove) {
       move(other);
     } else {
-      if(realloc(other.mCapacity)) {
+      if(realloc_(other.mCapacity)) {
         std::memcpy(mData, other.mData, other.mSize);
         mSize = other.mSize;
       }
@@ -67,7 +67,7 @@ int32_t DynamicByteArray::replace(size_t len, const char *from, const char *to) 
       const size_t enlargement = toLen - fromLen;
       const size_t offset = found - mData;
       // note that realloc may invalidate the found pointer.
-      if(not realloc(size() + enlargement)) {
+      if(not realloc_(size() + enlargement)) {
         return -1;
       }
       // ensure the the found pointer is valid.
@@ -115,7 +115,7 @@ void DynamicByteArray::clear()
     }
   }
 
-bool DynamicByteArray::realloc(size_t size, size_t &beginPos)
+bool DynamicByteArray::realloc_(size_t size, size_t &beginPos)
   {
     ZMODEM_ASSERT(beginPos <= mSize);
     ZMODEM_ASSERT(beginPos <= size);
@@ -154,10 +154,10 @@ bool DynamicByteArray::realloc(size_t size, size_t &beginPos)
     return true;
   }
 
-bool DynamicByteArray::realloc(size_t size)
+bool DynamicByteArray::realloc_(size_t size)
   {
     size_t beginPos = 0;
-    return realloc(size, beginPos);
+    return realloc_(size, beginPos);
   }
 
 void DynamicByteArray::move(DynamicByteArray &from) {
@@ -186,7 +186,7 @@ bool DynamicByteArray::push(const uint8_t *const bytes, const size_t count, size
   {
     bool bEnoughMem = true;
     if(mCapacity < (mSize + count + 1)) {
-      bEnoughMem = realloc(mSize + count + ALLOC_INCREMENT, beginPos);
+      bEnoughMem = realloc_(mSize + count + ALLOC_INCREMENT, beginPos);
     }
 
     if(bEnoughMem) {
@@ -201,7 +201,7 @@ bool DynamicByteArray::push(const uint8_t byte, size_t &beginPos)
   {
     bool bEnoughMem = true;
     if(mCapacity < (mSize + 2)) {
-      bEnoughMem = realloc(mSize + ALLOC_INCREMENT, beginPos);
+      bEnoughMem = realloc_(mSize + ALLOC_INCREMENT, beginPos);
     }
 
     if(bEnoughMem) {
@@ -217,7 +217,7 @@ bool DynamicByteArray::set(const size_t start, const uint8_t *const bytes, const
     bool bEnoughMem = true;
     const size_t newSize = std::max(mSize, start + count);
     if(mCapacity < (newSize + 1) /* allocate one more byte for the '\0' termination */) {
-      bEnoughMem = realloc(newSize + 32);
+      bEnoughMem = realloc_(newSize + 32);
     }
 
     if(bEnoughMem) {
@@ -236,7 +236,7 @@ bool DynamicByteArray::fill(const uint8_t byte, const size_t count)
   {
     bool bEnoughMem = true;
     if(mCapacity < (mSize + count + 1)) {
-      bEnoughMem = realloc(mSize + count + 32);
+      bEnoughMem = realloc_(mSize + count + 32);
     }
 
     if(bEnoughMem) {

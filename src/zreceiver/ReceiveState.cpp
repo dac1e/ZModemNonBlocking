@@ -26,7 +26,7 @@
 namespace ZModemNonBlocking {
 
 ReceiveState::ReceiveState() :
-    mExpectedFileLen(0), mFileHandle(0), mStartPos(0), mBytesReceived(0),
+    mFileHandle(0), mExpectedFileLen(0), mStartPos(0), mBytesReceived(0),
     mZdataEndedWithWinEolFirstChar(false), mBusy(false)
   {
   }

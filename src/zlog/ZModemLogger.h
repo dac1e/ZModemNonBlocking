@@ -72,44 +72,44 @@ class ZModemLogger : public NullSaveOstream<Stream> {
   const char* const mLoggerName;
 
 #if ZMODEM_LOG_WITH_COLOR
-  inline size_t setColor(const char* const ansiiEscape) {return base_class_t::print(ansiiEscape);}
-  inline size_t resetColor() {return base_class_t::print(AnsiiEscape::ANSI_RESET);}
-  static const char* logLevelColor(LOGLEVEL lt);
+  inline size_t setColor_(const char* const ansiiEscape) {return base_class_t::print(ansiiEscape);}
+  inline size_t resetColor_() {return base_class_t::print(AnsiiEscape::ANSI_RESET);}
+  static const char* logLevelColor_(LOGLEVEL lt);
 
-  size_t printLogLevel(const LOGLEVEL level)
+  size_t printLogLevel_(const LOGLEVEL level)
     {
-      const char* const ansiiEscape = logLevelColor(level);
+      const char* const ansiiEscape = logLevelColor_(level);
       if(ansiiEscape) {
-        size_t charCount = setColor(ansiiEscape);
+        size_t charCount = setColor_(ansiiEscape);
         charCount += base_class_t::print(logLevelToString(level)) + base_class_t::print(':');
-        charCount += resetColor();
+        charCount += resetColor_();
         return charCount;
       }
       return base_class_t::print(logLevelToString(level)) + base_class_t::print(':');
     }
 
 #else
-  inline size_t setColor(const char* const ansiiEscape) {return 0;}
-  inline size_t resetColor() {return 0;}
-  static inline const char* logLevelColor(LOGLEVEL lt) {return nullptr;}
+  inline size_t setColor_(const char* const ansiiEscape) {return 0;}
+  inline size_t resetColor_() {return 0;}
+  static inline const char* logLevelColor_(LOGLEVEL lt) {return nullptr;}
 
-  size_t printLogLevel(const LOGLEVEL level)
+  size_t printLogLevel_(const LOGLEVEL level)
     {
       return base_class_t::print(logLevelToString(level)) + base_class_t::print(':');
     }
 
 #endif
 
-  size_t printSourceAndLevelAndFilePos(const uint32_t source, const LOGLEVEL level, const file_pos_t &fp);
-  size_t printSource(const uint32_t source);
+  size_t printSourceAndLevelAndFilePos_(const uint32_t source, const LOGLEVEL level, const file_pos_t &fp);
+  size_t printSource_(const uint32_t source);
 
   template <typename T>
-  inline size_t printValue(const T &value, const char* const ansiiColor)
+  inline size_t printValue_(const T &value, const char* const ansiiColor)
     {
       if(ansiiColor) {
-        size_t charCount = setColor(ansiiColor);
+        size_t charCount = setColor_(ansiiColor);
         charCount += base_class_t::print(value);
-        charCount += resetColor();
+        charCount += resetColor_();
         return charCount;
       }
       return base_class_t::print(value);
@@ -127,7 +127,7 @@ class ZModemLogger : public NullSaveOstream<Stream> {
     }
 
   template<typename S>
-  size_t printStateAndFunction(const StateMachineState<S> &state, const char *function)
+  size_t printStateAndFunction_(const StateMachineState<S> &state, const char *function)
     {
       size_t charCount = base_class_t::print(state.toString());
       charCount += base_class_t::print(", ");
@@ -159,8 +159,8 @@ public:
     if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
       const uint32_t timeStamp = getTimeStamp();
       size_t charCount = printTimeStamp_<false>(timeStamp);
-      charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-      charCount += printStateAndFunction(state, function);
+      charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+      charCount += printStateAndFunction_(state, function);
       charCount += base_class_t::print(", ");
 
       {
@@ -175,7 +175,7 @@ public:
 
       charCount += base_class_t::print(text1);
       charCount += base_class_t::print(": ");
-      charCount += printValue(value, ansiiColor);
+      charCount += printValue_(value, ansiiColor);
       charCount += base_class_t::println();
       return charCount;
     }
@@ -188,8 +188,8 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printValue(value.toString(), ansiiColor);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printValue_(value.toString(), ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -204,14 +204,14 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e0.toString());
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e1.toString());
         charCount += base_class_t::print(": ");
-        charCount += printValue(value, ansiiColor);
+        charCount += printValue_(value, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -226,8 +226,8 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e0.toString());
         charCount += base_class_t::print(", ");
@@ -246,14 +246,14 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e0.toString());
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(text);
         charCount += base_class_t::print(": ");
-        charCount += printValue(value, ansiiColor);
+        charCount += printValue_(value, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -267,12 +267,12 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e0.toString());
         charCount += base_class_t::print(": ");
-        charCount += printValue(value, ansiiColor);
+        charCount += printValue_(value, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -286,8 +286,8 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(e0.toString());
         charCount += base_class_t::println();
@@ -303,8 +303,8 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -318,12 +318,12 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(text);
         charCount += base_class_t::print(": ");
-        charCount += printValue(value, ansiiColor);
+        charCount += printValue_(value, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -337,10 +337,10 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(": ");
-        charCount += printValue(text, ansiiColor);
+        charCount += printValue_(text, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -355,14 +355,14 @@ public:
       if((lt <= mLogLevelFilter) && (mSourceFilter & source)) {
         const uint32_t timeStamp = getTimeStamp();
         size_t charCount = printTimeStamp_<false>(timeStamp);
-        charCount += printSourceAndLevelAndFilePos(source, lt, fp);
-        charCount += printStateAndFunction(state, function);
+        charCount += printSourceAndLevelAndFilePos_(source, lt, fp);
+        charCount += printStateAndFunction_(state, function);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(text);
         charCount += base_class_t::print(", ");
         charCount += base_class_t::print(text2);
         charCount += base_class_t::print(": ");
-        charCount += printValue(value, ansiiColor);
+        charCount += printValue_(value, ansiiColor);
         charCount += base_class_t::println();
         return charCount;
       }
@@ -374,12 +374,12 @@ public:
     {
       const uint32_t timeStamp = getTimeStamp();
       size_t charCount = printTimeStamp_<false>(timeStamp);
-      charCount += printLogLevel(LOGLEVEL::FATAL_ERROR);
+      charCount += printLogLevel_(LOGLEVEL::FATAL_ERROR);
       charCount += base_class_t::print("in ");
       charCount += base_class_t::print(function);
       charCount += base_class_t::print(", ");
-      charCount += printValue(e0.toString(), nullptr);
-      resetColor();
+      charCount += printValue_(e0.toString(), nullptr);
+      resetColor_();
       return charCount;
     }
 

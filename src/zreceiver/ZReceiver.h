@@ -126,10 +126,10 @@ public:
 
 #if not NO_ZMODEM_TEST
 protected:
-  virtual void updateReceiveState(const bool bFilePosAvailable);
+  virtual void updateReceiveState_(const bool bFilePosAvailable);
 #else
 private:
-  inline void updateReceiveState(const bool bFilePosAvailable);
+  inline void updateReceiveState_(const bool bFilePosAvailable);
 #endif
 
   EVENT onRx(const uint8_t received);

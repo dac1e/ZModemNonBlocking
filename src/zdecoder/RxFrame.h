@@ -90,6 +90,7 @@ public:
   void setSession(ZSession *session);
 
   void reset();
+
 private:
   ZSession& getSession_() {return mState.getSession();}
 

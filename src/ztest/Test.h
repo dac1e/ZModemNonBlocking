@@ -46,9 +46,9 @@ inline void TS_ASSERT_RANGE(const T value, const T expected, const T range) {
 static constexpr uint32_t ZMODEM_SERIAL_BAUDRATE = 115200;
 
 // Map ZMODEM serial
-#define ZMODEM_SERIAL           RX1_TX1
+#define ZMODEM_SERIAL                   RX1_TX1
 // Map debug serial
-#define ZMODEM_DEBUG_SERIAL            RX2_TX2
+#define ZMODEM_DEBUG_SERIAL             RX2_TX2
 
 namespace ZModemNonBlocking {
 

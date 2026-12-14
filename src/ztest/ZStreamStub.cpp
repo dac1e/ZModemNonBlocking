@@ -235,33 +235,33 @@ size_t ZStreamStub::println_(Print &output, size_t charCount)
 
 size_t ZStreamStub::print_(Print &output, const char *const s, const size_t i, size_t charCount)
   {
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount += output.print(s);
     return directDelay(charCount);
   }
 
 size_t ZStreamStub::println_(Print &output, const char *const s, const size_t i, size_t charCount)
   {
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount += output.println(s);
     return directDelay(charCount);
   }
 
 size_t ZStreamStub::print_(Print &output, const char c, const size_t i, size_t charCount)
   {
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount += output.print(c);
     return directDelay(charCount);
   }
 
 size_t ZStreamStub::println_(Print &output, const char c, const size_t i, size_t charCount)
   {
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount += output.println(c);
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::printChar(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i,
+size_t ZStreamStub::printChar_(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i,
   size_t charCount)
   {
     if(isprint(decodedByte.value)) {
@@ -277,7 +277,7 @@ size_t ZStreamStub::printChar(Print &output, StreamStub::ESCAPED_BYTE decodedByt
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::printHex(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i,
+size_t ZStreamStub::printHex_(Print &output, StreamStub::ESCAPED_BYTE decodedByte, const size_t i,
   size_t charCount)
   {
     if(decodedByte.isEscaped) {
@@ -296,7 +296,7 @@ size_t ZStreamStub::printHex(Print &output, StreamStub::ESCAPED_BYTE decodedByte
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::printHex(Print &output, uint8_t byte, const size_t i, size_t charCount)
+size_t ZStreamStub::printHex_(Print &output, uint8_t byte, const size_t i, size_t charCount)
   {
     char hexBuffer[3];
     binToHex(reinterpret_cast<uint8_t*>(hexBuffer), &byte, 1);
@@ -306,33 +306,33 @@ size_t ZStreamStub::printHex(Print &output, uint8_t byte, const size_t i, size_t
   }
 
 #if ZSTREAMSTUB_DUMP_WITH_COLOR
-size_t ZStreamStub::printAnsiiEscape(Print &output, const char *ansiiEscape, size_t charCount)
+size_t ZStreamStub::printAnsiiEscape_(Print &output, const char *ansiiEscape, size_t charCount)
   {
     mLastAnsiiEscape = ansiiEscape;
     charCount += output.print(ansiiEscape);
     return directDelay(charCount);
   }
 #else
-inline size_t ZStreamStub::printAnsiiEscape(Print &output, const char *ansiiEscape, size_t charCount) {
+inline size_t ZStreamStub::printAnsiiEscape_(Print &output, const char *ansiiEscape, size_t charCount) {
     return 0;
 }
 #endif
 
-size_t ZStreamStub::ansiiEscape(Print &output, const size_t i, size_t charCount)
+size_t ZStreamStub::ansiiEscape_(Print &output, const size_t i, size_t charCount)
   {
     if(i >= mConsumed && (mLastAnsiiEscape != AnsiiEscape::ANSI_GREEN)) {
-      charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_GREEN, charCount);
+      charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_GREEN, charCount);
     } else if(i < mConsumed && (mLastAnsiiEscape != AnsiiEscape::ANSI_LIGHT_GREY)) {
-      charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_LIGHT_GREY, charCount);
+      charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_LIGHT_GREY, charCount);
     }
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::printPrefixAndName(Print &output, const char *prefix, const char *preprefix,
+size_t ZStreamStub::printPrefixAndName_(Print &output, const char *prefix, const char *preprefix,
   size_t charCount)
   {
     charCount = printTimeStamp_(output, charCount);
-    charCount = printAnsiiEscape(output, mPrefixColor, charCount);
+    charCount = printAnsiiEscape_(output, mPrefixColor, charCount);
     if(preprefix) {
       charCount += output.print(preprefix);
       charCount = directDelay(charCount);
@@ -351,25 +351,25 @@ size_t ZStreamStub::printPrefixAndName(Print &output, const char *prefix, const 
     return charCount;
   }
 
-size_t ZStreamStub::dumpAbortSequence(Print &output, size_t &i, size_t charCount)
+size_t ZStreamStub::dumpAbortSequence_(Print &output, size_t &i, size_t charCount)
   {
     charCount += output.println();
     charCount = printTimeStamp_(output, charCount);
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount = println_(output, "ABORT SEQUENCE", i, charCount);
     i += ARRAY_SIZE(abortSequence);
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::dumpOverAndOut(Print &output, const char *prefix, const char *preprefix,
+size_t ZStreamStub::dumpOverAndOut_(Print &output, const char *prefix, const char *preprefix,
   size_t &i, size_t charCount, size_t& frameTabCount)
   {
-    charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+    charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
     charCount += output.print("\tSequence:");
     frameTabCount++;
     charCount = directDelay(charCount);
 
-    charCount = ansiiEscape(output, i, charCount);
+    charCount = ansiiEscape_(output, i, charCount);
     charCount = println_(output, " OVER AND OUT", i, charCount);
     i += ARRAY_SIZE(overAndOutSequence);
     return directDelay(charCount);
@@ -384,13 +384,13 @@ size_t ZStreamStub::dumpSubPacket_(bool &bIsFrameContinued, const size_t crcSize
       const size_t end = abortSeqOffs < remain ? i + abortSeqOffs : size();
 
       // Subpacket is always binary formatted
-      charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+      charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
       charCount += output.print("Subpacket: ");
       for(; i < end; i++) {
         const StreamStub::ESCAPED_BYTE decodedByte = getDecoded(i);
         if(decodedByte.isDecoded) {
           if(decodedByte.isEscaped && isCrcNext(at(i))) {
-            charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+            charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
             charCount += output.print(", ");
             charCount += output.print(dleSeqToSemantics(at(i)));
             bIsFrameContinued = isFrameContinued(at(i));
@@ -398,23 +398,23 @@ size_t ZStreamStub::dumpSubPacket_(bool &bIsFrameContinued, const size_t crcSize
             break;
           }
           if(asString) {
-            charCount = printChar(output, decodedByte, i, charCount);
+            charCount = printChar_(output, decodedByte, i, charCount);
           } else {
-            charCount = printHex(output, decodedByte, i, charCount);
+            charCount = printHex_(output, decodedByte, i, charCount);
           }
           if((!asString) && ((i + 1) < end)) {
             charCount += output.print(' ');
           }
         }
       }
-      charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+      charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
       charCount += output.print(", crc: ");
 
       size_t n = crcSize;
       for(; i < end && n; i++, n--) {
         const StreamStub::ESCAPED_BYTE decodedByte = getDecoded(i);
         if(decodedByte.isDecoded) {
-          charCount = printHex(output, decodedByte, i, charCount);
+          charCount = printHex_(output, decodedByte, i, charCount);
           if ((i + 1) < end) {
             charCount += output.print(' ');
           }
@@ -423,7 +423,7 @@ size_t ZStreamStub::dumpSubPacket_(bool &bIsFrameContinued, const size_t crcSize
 
       const bool bHasAbortSequence = abortSeqOffs < remain;
       if(bHasAbortSequence && i >= end) {
-        charCount = dumpAbortSequence(output, i, charCount);
+        charCount = dumpAbortSequence_(output, i, charCount);
         bIsFrameContinued = false;
       }
 
@@ -434,7 +434,7 @@ size_t ZStreamStub::dumpSubPacket_(bool &bIsFrameContinued, const size_t crcSize
 size_t ZStreamStub::dumpSubPacket__(bool &bIsFrameContinued, const size_t crcSize, Print &output,
   const char *prefix, const char *preprefix, size_t &i, bool asString, size_t charCount, size_t tabCount)
   {
-    charCount = printAnsiiEscape(output, mPrefixColor, charCount);
+    charCount = printAnsiiEscape_(output, mPrefixColor, charCount);
     while(tabCount--) {
       charCount += output.print('\t');
     }
@@ -457,7 +457,7 @@ size_t ZStreamStub::dumpSubPacket__(bool &bIsFrameContinued, const size_t crcSiz
     return directDelay(charCount);
   }
 
-size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, const char *prefix,
+size_t ZStreamStub::dumpHeader_(FrameProperties &frameProperties, Print &output, const char *prefix,
   const char *preprefix, size_t &i, size_t charCount, size_t &frameTabCount)
   {
     const size_t remain = size() - i;
@@ -465,7 +465,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
     const size_t end = abortSeqOffs < remain ? i + abortSeqOffs : size();
 
     frameTabCount = 0;
-    charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+    charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
     charCount += output.print("\tIntro ");
     const char* const szFormat = headerFormatToText(frameProperties.mHeaderFormat);
     charCount += output.print(szFormat);
@@ -485,7 +485,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
 
       // print intro as hex
       for(; i < end && i < BODY_START; i++) {
-        charCount = printHex(output, at(i), i, charCount);
+        charCount = printHex_(output, at(i), i, charCount);
         if((i + 1) < end) {
           charCount += output.print(' ');
         }
@@ -493,7 +493,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
 
       // body is in hex format
       if(i < end && i < CRC_START) {
-        charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+        charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
         charCount += output.print(", body: ");
         charCount = directDelay(charCount);
         const char high = static_cast<char>(at(i++));
@@ -503,7 +503,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
           if(isValidFrameType(frameProperties.mFrameType)) {
             charCount = print_(output, ftypeToString(frameProperties.mFrameType), i, charCount);
           } else {
-            charCount = printHex(output, frameProperties.mFrameType, i, charCount);
+            charCount = printHex_(output, frameProperties.mFrameType, i, charCount);
           }
           charCount += output.print(' ');
         }
@@ -522,7 +522,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
 
       if(i < end) {
         // crc is already in hex format
-        charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+        charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
         charCount += output.print(", crc: ");
         charCount = directDelay(charCount);
 
@@ -540,20 +540,20 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
 
       // print tail as hex
       if(i < end) {
-        charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+        charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
         charCount += output.print(", tail: ");
         charCount = directDelay(charCount);
 
         if(i < end && at(i) == CR) {
-          charCount = printHex(output, at(i), i, charCount);
+          charCount = printHex_(output, at(i), i, charCount);
           i++;
         }
 
         if(i < end && at(i) == LF) {
-          charCount = printHex(output, at(i), i, charCount);
+          charCount = printHex_(output, at(i), i, charCount);
           i++;
           if(i < end && at(i) == XON) {
-            charCount = printHex(output, at(i), i, charCount);
+            charCount = printHex_(output, at(i), i, charCount);
             i++;
           }
         }
@@ -569,7 +569,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
       // ---- print contents ----
 
       for(; i < end && i < BODY_START; i++) {
-        charCount = printHex(output, at(i), i, charCount);
+        charCount = printHex_(output, at(i), i, charCount);
         if((i + 1) < end) {
           charCount += output.print(' ');
         }
@@ -578,7 +578,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
       size_t escapeCounter = 0;
 
       if(i < end) {
-        charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+        charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
         charCount += output.print(", body: ");
         charCount = directDelay(charCount);
 
@@ -592,7 +592,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
           const ESCAPED_BYTE decoded = getDecoded(i);
           if(decoded.isDecoded) {
             escapeCounter += decoded.isEscaped;
-            charCount = printHex(output, decoded, i, charCount);
+            charCount = printHex_(output, decoded, i, charCount);
             if((i + 1) < end) {
               charCount += output.print(' ');
             }
@@ -601,14 +601,14 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
       }
 
       if(i < end) {
-        charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+        charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
         charCount += output.print(", crc: ");
         charCount = directDelay(charCount);
         for(; i < end && (i - escapeCounter) < SUBPACKET_START; i++) {
           const ESCAPED_BYTE decoded = getDecoded(i);
           if(decoded.isDecoded) {
             escapeCounter += decoded.isEscaped;
-            charCount = printHex(output, decoded, i, charCount);
+            charCount = printHex_(output, decoded, i, charCount);
             if((i + 1) < end) {
               charCount += output.print(' ');
             }
@@ -620,7 +620,7 @@ size_t ZStreamStub::dumpHeader(FrameProperties &frameProperties, Print &output, 
     const bool hasAbortSequence = abortSeqOffs < remain;
     if(hasAbortSequence  && i >= end) {
       frameProperties.mHasAbortSequence = true;
-      charCount = dumpAbortSequence(output, i, charCount);
+      charCount = dumpAbortSequence_(output, i, charCount);
     }
 
     charCount = println_(output, charCount);
@@ -642,7 +642,7 @@ ZStreamStub::ESCAPED_BYTE ZStreamStub::printFrameType_(size_t &i, size_t &charCo
           charCount = directDelay(charCount);
         }
       } else {
-        charCount = printHex(output, ftype, i, charCount);
+        charCount = printHex_(output, ftype, i, charCount);
       }
 
       charCount += output.print(' ');
@@ -650,11 +650,11 @@ ZStreamStub::ESCAPED_BYTE ZStreamStub::printFrameType_(size_t &i, size_t &charCo
     return ftype;
   }
 
-bool ZStreamStub::printHeadline(Print &output, const char *prefix, const char *preprefix, size_t &charCount,
+bool ZStreamStub::printHeadline_(Print &output, const char *prefix, const char *preprefix, size_t &charCount,
   bool bPrintHeadline)
   {
     if(bPrintHeadline) {
-      charCount = printPrefixAndName(output, prefix, preprefix, charCount);
+      charCount = printPrefixAndName_(output, prefix, preprefix, charCount);
       charCount = println_(output, charCount);
       bPrintHeadline = false;
     }
@@ -663,7 +663,7 @@ bool ZStreamStub::printHeadline(Print &output, const char *prefix, const char *p
 
 inline size_t ZStreamStub::printTimeStamp_(Print &output, size_t charCount)
   {
-    charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+    charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
     charCount += printTimeStamp(output, mDumpTimeStamp, TIME_STAMP_DIGITS);
     return directDelay(charCount);
   }
@@ -749,16 +749,16 @@ uint32_t ZStreamStub::dumpBuffer(Print &output, const char *prefix, const char *
       while(i < size()) {
         if(overAndOutSize(&data()[i], size() - i) > 0) {
           // over and out sequence
-          bPrintHeadline = printHeadline(output, prefix, preprefix, charCount, bPrintHeadline);
-          charCount = dumpOverAndOut(output, prefix, preprefix, i, charCount, frameTabCount);
+          bPrintHeadline = printHeadline_(output, prefix, preprefix, charCount, bPrintHeadline);
+          charCount = dumpOverAndOut_(output, prefix, preprefix, i, charCount, frameTabCount);
           mostRecentFrameWithSubpacket.clear();
         } else {
           if(nextFrame.mHeaderFormat != HEADER_FORMAT::UNKNOWN) {
             mDataAvailableTime = millis();
             // new frame detected, header type known, but may still be incomplete
-            bPrintHeadline = printHeadline(output, prefix, preprefix, charCount, bPrintHeadline);
+            bPrintHeadline = printHeadline_(output, prefix, preprefix, charCount, bPrintHeadline);
             // dumpHeader will set mIsFrameContinued depending on frame type if frame type available
-            charCount = dumpHeader(nextFrame, output, prefix, preprefix, i, charCount, frameTabCount);
+            charCount = dumpHeader_(nextFrame, output, prefix, preprefix, i, charCount, frameTabCount);
             if(not nextFrame.mHasAbortSequence && ftypeHasSubPacket(nextFrame.mFrameType)) {
               if(mostRecentFrameWithSubpacket.size()) {
                 mostRecentFrameWithSubpacket.setLast(nextFrame);
@@ -770,7 +770,7 @@ uint32_t ZStreamStub::dumpBuffer(Print &output, const char *prefix, const char *
             // no new frame detected.
             if(not isHeaderIntroCompliant(&mBuffer.data()[i], size() - i)) {
               // subpacket
-              bPrintHeadline = printHeadline(output, prefix, preprefix, charCount, bPrintHeadline);
+              bPrintHeadline = printHeadline_(output, prefix, preprefix, charCount, bPrintHeadline);
               mDataAvailableTime = millis();
               ZMODEM_ASSERT(mostRecentFrameWithSubpacket.getLast().mHeaderFormat != HEADER_FORMAT::UNKNOWN);
               ZMODEM_ASSERT(ftypeHasSubPacket(mostRecentFrameWithSubpacket.getLast().mFrameType));
@@ -794,11 +794,11 @@ uint32_t ZStreamStub::dumpBuffer(Print &output, const char *prefix, const char *
         ZModemTest::zdelay(charCount, USEC_DELAY_PER_CHAR);
       }
     } else {
-      charCount = printPrefixAndName(output, prefix, preprefix, 0);
+      charCount = printPrefixAndName_(output, prefix, preprefix, 0);
       charCount = println_(output, charCount);
     }
 
-    charCount = printAnsiiEscape(output, AnsiiEscape::ANSI_RESET, charCount);
+    charCount = printAnsiiEscape_(output, AnsiiEscape::ANSI_RESET, charCount);
     ZModemTest::zdelay(charCount, USEC_DELAY_PER_CHAR);
 
 

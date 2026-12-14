@@ -88,7 +88,7 @@ RxFrame::RxFrame(const IFileHandling &fileHandling, Stream *outputStream) :
 
 void RxFrame::reset()
   {
-    mRxSubPacketOrHeaderIntro.abort();
+    mRxSubPacketOrHeaderIntro.reset();
     mRxHeader.abort();
     mState = RECEIVING_SUBPACKET_OR_HEADER_INTRO;
   }

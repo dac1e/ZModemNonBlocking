@@ -42,15 +42,16 @@ class IReadFileHandling;
 class IBatchOfFilesProvider;
 
 class ZSender: public IFilePosProvider {
+  static constexpr uint16_t WINDOW_SIZE_DEFAULT = 8192;
+  static constexpr uint16_t CHUNK_SIZE_DEFAULT = 1024;
+  static constexpr uint32_t ZACK_WAIT_PERIOD = 10000;
+  static constexpr uint16_t MIN_CHUNK_SIZE = 8;
+
 public:
   static constexpr uint32_t ZRQINIT_REPEAT_PERIOD_DEFAULT = 10000; // milliseconds
-  static constexpr uint32_t ZFILE_REPEAT_PERIOD_DEFAULT = 10000;   // milliseconds
-  static constexpr uint32_t ZEOF_REPEAT_PERIOD_DEFAULT = 10000;    // milliseconds
-  static constexpr uint32_t ZFIN_REPEAT_PERIOD_DEFAULT = 1000; // milliseconds
-
-  static constexpr uint16_t WINDOW_SIZE_DEFAULT = 8192;
-  static constexpr uint16_t CHUNK_SIZE_DEFAULT  = 1024;
-  static constexpr uint16_t MIN_CHUNK_SIZE = 8;
+  static constexpr uint32_t ZFILE_REPEAT_PERIOD_DEFAULT   = 10000; // milliseconds
+  static constexpr uint32_t ZEOF_REPEAT_PERIOD_DEFAULT    = 10000; // milliseconds
+  static constexpr uint32_t ZFIN_REPEAT_PERIOD_DEFAULT    = 1000; // milliseconds
 
   enum EVENT {
     NONE,
@@ -90,7 +91,6 @@ public:
   };
 
   static const char* stateToText(const STATE& state);
-
   static const char* eventToText(const EVENT& event);
 
   ZSender(const IReadFileHandling& readFileHandling);
@@ -99,29 +99,23 @@ public:
   bool isBusy() const {return ((mFilesToSend != nullptr) || (getTxFifoSize() > 0));}
 
   EVENT abortSession(EVENT event);
-  EVENT abort_(EVENT event);
-
+  EVENT reset(EVENT event);
   EVENT update();
-
-  // Must be a zero terminated string
-  bool setAttnSequence(const char *const attn);
 
   // Set the number of payload bytes that are placed in all sub packets of a single ZDATA frame.
   void setZDataWindowSize(uint16_t value = WINDOW_SIZE_DEFAULT) {mZDataWindowSize = value;}
   uint16_t getZDataWindowSize() const {return mZDataWindowSize;}
-
   // The number of payload bytes that are transmitted in a single ZDATA frame sub packet.
   bool setZDataChunkSize(uint16_t chunkSize = CHUNK_SIZE_DEFAULT);
   uint16_t getZDataChunkSize() const {return mZDataChunkSize;};
-
   // Return true on success. Return false if other file batch in progress.
   // Note that the file batch provider must exist, as long as the file
   // transfer is in progress.
   bool sendFiles(IBatchOfFilesProvider &fileBatchProvider);
-
+  // Must be a zero terminated string
+  bool setAttnSequence(const char *const attn);
   // Return the number of bytes pending in the transmission fifo.
   size_t getTxFifoSize() const {return getSession().getTxFifoSize();}
-
   void set_ZRQINIT_RepeatPeriod(uint32_t millisec){mZRQINIT_RepeatPeriod = millisec;}
   void set_ZFILE_RepeatPeriod(uint32_t millisec){mZFILE_RepeatPeriod = millisec;}
   void set_ZEOF_RepeatPeriod(uint32_t millisec){mZEOF_RepeatPeriod = millisec;}
@@ -129,13 +123,12 @@ public:
 
   const ZSession& getSession() const {return *mSession;}
   ZSession& getSession() {return *mSession;}
-
 #if not NO_ZMODEM_TEST
 protected:
-  virtual bool onZackReceived(const file_pos_t filePos);
+  virtual bool onZackReceived_(const file_pos_t filePos);
 #else
 private:
-  inline bool onZackReceived(const file_pos_t filePos);
+  inline bool onZackReceived_(const file_pos_t filePos);
 #endif
   EVENT do_IDLE();
   EVENT do_TRANSMITTING_ZDATA();
@@ -144,23 +137,6 @@ private:
   EVENT do_WAITING_FOR_ZACK();
   EVENT do_WAITING_FOR_ZFIN();
   EVENT do_WAITING_FOR_LAST_CHUNK_RESPONSE();
-
-  EVENT switchState(STATE state, EVENT event);
-  EVENT reset(EVENT desiredFormat);
-  EVENT onAbortReceived(EVENT event);
-
-  TxFrame::CRC_OPTION getCrcOption(const bool isLastChunk, const bool zdataWindowSizeReached) const;
-  size_t send_ZDATA_();
-  void ensureCurrentFileClosed();
-
-  // All possible bytes will be received if maxRxBytesToProcess is 0
-  RxFrame::EVENT receive();
-  EVENT processNextFile(bool bCurrentFileSkipped);
-  EVENT concludeLastChunkSent();
-  EVENT checkPeerCapabilitiesUpdate();
-
-  void startTimer();
-  bool isTimerElapsed(const uint32_t elapseTime);
 
   EVENT repeat_ZRQINIT();
   EVENT repeat_ZFILE();
@@ -171,13 +147,26 @@ private:
   EVENT send_ZDATA();
   EVENT send_ZDATA_UPON_ZACK();
 
-  bool selectNextFile(bool bCurrentFileSkipped);
-  file_pos_t getFilePos() const override;
+  EVENT switchState_(STATE state, EVENT event);
+  EVENT reset_(EVENT desiredFormat);
+  EVENT onAbortReceived_(EVENT event);
+
+  TxFrame::CRC_OPTION getCrcOption_(const bool isLastChunk, const bool zdataWindowSizeReached) const;
+  EVENT processNextFile_(bool bCurrentFileSkipped);
+  EVENT checkPeerCapabilitiesUpdate_();
+  EVENT concludeLastChunkSent_();
 
   const TxFrame& getTxFrame()const {return mRxFrame.getTxFrame();}
   TxFrame& getTxFrame() {return mRxFrame.getTxFrame();}
 
-  static constexpr uint32_t ZACK_WAIT_PERIOD = 10000;
+  bool isTimerElapsed(const uint32_t elapseTime);
+  bool selectNextFile(bool bCurrentFileSkipped);
+  file_pos_t getFilePos() const override;
+  void startTimer_();
+
+  void ensureCurrentFileClosed_();
+  RxFrame::EVENT receive_();
+  size_t send_ZDATA_();
 
   const IReadFileHandling& mReadFileHandling;
   IBatchOfFilesProvider* mFilesToSend;

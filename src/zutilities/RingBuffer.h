@@ -58,7 +58,7 @@ protected:
   /** The index of the bottom element of the ring buffer. */
   size_t mBegin;
 
-  static inline size_t squashedIndex(const size_t i) {
+  static inline size_t squashedIndex_(const size_t i) {
     return (i + CAPACITY) % CAPACITY;
   }
 
@@ -86,7 +86,7 @@ public:
    */
   inline element_type* beyondTop()
     {
-      const size_t index = squashedIndex(mBegin + mSize);
+      const size_t index = squashedIndex_(mBegin + mSize);
       return &mData[index];
     }
 
@@ -100,7 +100,7 @@ public:
       if(mSize < capacity) {
         ++mSize;
       } else {
-        mBegin = squashedIndex(mBegin + mSize + 1);
+        mBegin = squashedIndex_(mBegin + mSize + 1);
       }
     }
 
@@ -118,7 +118,7 @@ public:
   inline const element_type& at(const size_t index) const
     {
       ZMODEM_ASSERT(index < mSize);
-      return mData[squashedIndex(mBegin + index)];
+      return mData[squashedIndex_(mBegin + index)];
     }
 
   /**
@@ -128,7 +128,7 @@ public:
   inline element_type& at(const size_t index)
     {
       ZMODEM_ASSERT(index < mSize);
-      return mData[squashedIndex(mBegin + index)];
+      return mData[squashedIndex_(mBegin + index)];
     }
 
   size_t size() const {return mSize;}
@@ -139,7 +139,7 @@ public:
         const size_t free = capacity - mSize;
         const size_t diff = capacity - len;
         const size_t offset = diff - free;
-        const size_t begin = squashedIndex(mBegin + offset);
+        const size_t begin = squashedIndex_(mBegin + offset);
         const size_t end = begin + len;
 
         if(end > capacity) {

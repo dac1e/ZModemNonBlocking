@@ -40,15 +40,12 @@ class ZSenderStub: public ZSender {
   typedef ZSender base_class_t;
   size_t mElicitZrposUponZack;
 
-  virtual bool onZackReceived(const file_pos_t filePos) override;
+  virtual bool onZackReceived_(const file_pos_t filePos) override;
 
 public:
   ZSenderStub(const IReadFileHandling &readFileHandling);
 
-  void filePosErrorUponZack(size_t zackNumber) {
-      mElicitZrposUponZack = zackNumber;
-  }
-
+  void filePosErrorUponZack(size_t zackNumber);
   void stubSendFunctionProvider(SendFunctionProviderStub* functionProvider);
   void unstubSendFunctionProvider();
 };

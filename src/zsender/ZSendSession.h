@@ -37,7 +37,6 @@ class IReadFileHandling;
 
 class ZSendSession: private ZSession {
   typedef ZSession base_class_t;
-
   ZSender mSender;
 
 public:

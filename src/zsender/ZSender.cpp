@@ -160,8 +160,8 @@ ZModemNonBlocking::ZSender::EVENT ZSender::do_IDLE()
       mRxFrame.resetPeerCapabilitiesUpdate();
       ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ZRQINIT()");
       getTxFrame().send_ZRQINIT(HEADER_FORMAT::HEX16);
-      startTimer();
-      return switchState(WAITING_FOR_ZRINIT, INITIATED_ZRQINIT);
+      startTimer_();
+      return switchState_(WAITING_FOR_ZRINIT, INITIATED_ZRQINIT);
     }
     return NONE;
   }
@@ -193,7 +193,7 @@ ZSender::EVENT ZSender::repeat_ZRQINIT()
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "send_ZRQINIT()");
 
     getTxFrame().send_ZRQINIT(HEADER_FORMAT::HEX16);
-    startTimer();
+    startTimer_();
     return NONE;
   }
 
@@ -206,7 +206,7 @@ ZSender::EVENT ZSender::repeat_ZEOF()
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZEOF()", "file pos", mTransmitState.getFilePos());
     getTxFrame().send_ZEOF(HEADER_FORMAT::HEX16, mTransmitState.getFilePos());
-    startTimer();
+    startTimer_();
     return NONE;
   }
 
@@ -227,17 +227,17 @@ ZSender::EVENT ZSender::repeat_ZFIN()
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "send_ZFIN()", "file pos", mTransmitState.getFilePos());
     getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
-    startTimer();
+    startTimer_();
     return NONE;
   }
 
-ZSender::EVENT ZSender::checkPeerCapabilitiesUpdate()
+ZSender::EVENT ZSender::checkPeerCapabilitiesUpdate_()
   {
     // Check if the peer capabilities have been updated by a received ZRINIT frame.
     if (mRxFrame.peerCapabilitiesUpdates()) {
-      const EVENT event = processNextFile(false);
+      const EVENT event = processNextFile_(false);
       if (event == INITIATED_ZFILE_TRANSFER) {
-        return switchState(WAITING_FOR_ZRPOS, INITIATED_ZFILE_TRANSFER);
+        return switchState_(WAITING_FOR_ZRPOS, INITIATED_ZFILE_TRANSFER);
       }
       return event;
     }
@@ -253,19 +253,19 @@ ZSender::EVENT ZSender::do_WAITING_FOR_LAST_CHUNK_RESPONSE()
       return NONE;
     }
 
-    const RxFrame::EVENT rxFrameEvent = receive();
+    const RxFrame::EVENT rxFrameEvent = receive_();
     switch (rxFrameEvent) {
       case RxFrame::NONE:
         break;
 
       case RxFrame::ZFERR_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER_ZFERR);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER_ZFERR);
 
       case RxFrame::ZNAK_RECEIVED:
         return repeat_ZEOF();
 
       case RxFrame::ZABORT_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER);
 
       case RxFrame::ZRPOS_RECEIVED: {
         const file_pos_t filePos = mHeader.getFilePos();
@@ -280,7 +280,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_LAST_CHUNK_RESPONSE()
 
     }
 
-    return checkPeerCapabilitiesUpdate();
+    return checkPeerCapabilitiesUpdate_();
   }
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZRINIT()
@@ -292,35 +292,35 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZRINIT()
       return NONE;
     }
 
-    const RxFrame::EVENT event = receive();
+    const RxFrame::EVENT event = receive_();
     switch (event) {
       case RxFrame::NONE:
         break;
 
       case RxFrame::ZFERR_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER_ZFERR);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER_ZFERR);
 
       case RxFrame::ZNAK_RECEIVED:
         return repeat_ZRQINIT();
 
       case RxFrame::ZABORT_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER);
 
       default:
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum("dropping frame event", event));
         break;
     }
 
-    return checkPeerCapabilitiesUpdate();
+    return checkPeerCapabilitiesUpdate_();
   }
 
-ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
+ZSender::EVENT ZSender::processNextFile_(bool bCurrentFileSkipped)
   {
     // We sent the complete file contents. There might still be bytes to send
     // in the deferred output stream that might be processed later.
     mFileTransferErrorCounter = 0;
 
-    ensureCurrentFileClosed();
+    ensureCurrentFileClosed_();
     if (selectNextFile(bCurrentFileSkipped)) {
       const char *const szFilePath = mLastTransferredFile->filePath();
       mTransmitState.setFileHandle(mReadFileHandling.open(szFilePath));
@@ -331,7 +331,7 @@ ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
         return abortSession(SESSION_ABORTED_BY_OPEN_FILE_ERROR);
       }
 
-      startTimer();
+      startTimer_();
       return send_ZFILE(INITIATED_ZFILE_TRANSFER);
     }
 
@@ -339,8 +339,8 @@ ZSender::EVENT ZSender::processNextFile(bool bCurrentFileSkipped)
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, "no more files to send");
     getTxFrame().send_ZFIN(HEADER_FORMAT::HEX16);
     mRetryCounter = 0;
-    startTimer();
-    return switchState(WAITING_FOR_ZFIN, ZFIN_SENT);
+    startTimer_();
+    return switchState_(WAITING_FOR_ZFIN, ZFIN_SENT);
   }
 
 bool ZSender::setZDataChunkSize(uint16_t chunkSize)
@@ -363,11 +363,11 @@ bool ZSender::sendFiles(IBatchOfFilesProvider &fileBatchProvider)
   }
 
 
-ZSender::EVENT ZSender::abort_(EVENT event)
+ZSender::EVENT ZSender::reset(EVENT event)
   {
-    ensureCurrentFileClosed();
+    ensureCurrentFileClosed_();
     mRxFrame.reset();
-    return reset(event);
+    return reset_(event);
   }
 
 
@@ -375,7 +375,7 @@ ZSender::EVENT ZSender::abortSession(EVENT event)
   {
     ZMODEM_LOG_DEBUG(MY_LOG_SOURCE);
     getTxFrame().send_SESSION_ABORT();
-    return abort_(event);
+    return reset(event);
   }
 
 ZSender::EVENT ZSender::repeat_ZFILE()
@@ -385,7 +385,7 @@ ZSender::EVENT ZSender::repeat_ZFILE()
     }
     ++mRetryCounter;
     ZMODEM_LOG_WARNING(MY_LOG_SOURCE, __FUNCTION__, "mRetryCounter", mRetryCounter);
-    startTimer();
+    startTimer_();
     return send_ZFILE(NONE);
   }
 
@@ -399,11 +399,11 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZACK()
           getTxFrame().send_ATTN();
           return abortSession(SESSION_ABORTED_BY_RETRY_COUNTER);
         }
-        return switchState(WAITING_FOR_ZRPOS, send_ZFILE(INITIATED_ZFILE_TRANSFER));
+        return switchState_(WAITING_FOR_ZRPOS, send_ZFILE(INITIATED_ZFILE_TRANSFER));
       }
     }
 
-    const RxFrame::EVENT event = receive();
+    const RxFrame::EVENT event = receive_();
     switch (event) {
       case RxFrame::NONE:
         break;
@@ -422,14 +422,14 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZACK()
       case RxFrame::ZNAK_RECEIVED:
         // ZNAK for last file, so retry transfer.
         if (++mFileTransferErrorCounter >= MAX_FILE_TRANSFER_ERRORS) {
-          return onAbortReceived(SESSION_ABORTED_BY_RETRY_COUNTER);
+          return onAbortReceived_(SESSION_ABORTED_BY_RETRY_COUNTER);
         }
         // Repeat the last chunk
         send_ZDATA_();
         break;
 
       case RxFrame::ZABORT_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER);
 
       case RxFrame::CORRUPTED_HEADER_RECEIVED:
         getTxFrame().send_ZNAK();
@@ -443,16 +443,16 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZACK()
     return NONE;
   }
 
-ZSender::EVENT ZSender::concludeLastChunkSent()
+ZSender::EVENT ZSender::concludeLastChunkSent_()
   {
     ZMODEM_LOGC_DEBUG(AnsiiEscape::ANSI_CYAN, MY_LOG_SOURCE, "file pos", mTransmitState.getFilePos());
     getTxFrame().send_ZEOF(HEADER_FORMAT::HEX16, mTransmitState.getFilePos());
     mRxFrame.resetPeerCapabilitiesUpdate();
-    startTimer();
-    return switchState(WAITING_FOR_LAST_CHUNK_RESPONSE, INITIATED_ZRQINIT);
+    startTimer_();
+    return switchState_(WAITING_FOR_LAST_CHUNK_RESPONSE, INITIATED_ZRQINIT);
   }
 
-bool ZSender::onZackReceived(const file_pos_t filePos)
+bool ZSender::onZackReceived_(const file_pos_t filePos)
   {
     const bool filePosOk = mTransmitState.onZackReceived(filePos, mLastZDataChunkSize);
     if(not filePosOk) {
@@ -464,19 +464,19 @@ bool ZSender::onZackReceived(const file_pos_t filePos)
 
 ZSender::EVENT ZSender::send_ZDATA_UPON_ZACK()
   {
-    onZackReceived(mHeader.getFilePos());
+    onZackReceived_(mHeader.getFilePos());
 
     if (send_ZDATA_() == 0) {
       // Data already completely sent -> the first sent chunk was also
       // the last one. The last chunk does not expect an ZACK.
       ZMODEM_ASSERT(mZackExpected == false);
       mTransmitState.onDataSent(mLastZDataChunkSize);
-      return concludeLastChunkSent();
+      return concludeLastChunkSent_();
     }
 
     if(not mZackExpected) {
       mTransmitState.onDataSent(mLastZDataChunkSize);
-      return switchState(TRANSMITTING_ZDATA, CONTINUED_ZDATA_UPON_ZACK);
+      return switchState_(TRANSMITTING_ZDATA, CONTINUED_ZDATA_UPON_ZACK);
     }
 
     return CONTINUED_ZDATA_UPON_ZACK;
@@ -490,16 +490,16 @@ ZSender::EVENT ZSender::send_ZDATA()
       // the last one. The last chunk does not expect an ZACK.
       ZMODEM_ASSERT(mZackExpected == false);
       mTransmitState.onDataSent(mLastZDataChunkSize);
-      return concludeLastChunkSent();
+      return concludeLastChunkSent_();
     }
 
     if (mZackExpected) {
-      startTimer();
-      return switchState(WAITING_FOR_ZACK, ELICITED_ZACK_UPON_ZDATA);
+      startTimer_();
+      return switchState_(WAITING_FOR_ZACK, ELICITED_ZACK_UPON_ZDATA);
     }
 
     mTransmitState.onDataSent(mLastZDataChunkSize);
-    return switchState(TRANSMITTING_ZDATA, NONE);
+    return switchState_(TRANSMITTING_ZDATA, NONE);
   }
 
 ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
@@ -511,7 +511,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
       return NONE;
     }
 
-    const RxFrame::EVENT event = receive();
+    const RxFrame::EVENT event = receive_();
     switch (event) {
       case RxFrame::NONE:
         break;
@@ -519,7 +519,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZFIN()
       case RxFrame::ZFIN_RECEIVED: {
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, event));
         getTxFrame().send_OverAndOut(true);
-        return reset(SESSION_FINISHED);
+        return reset_(SESSION_FINISHED);
       }
 
       default:
@@ -540,13 +540,13 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZRPOS()
       return NONE;
     }
 
-    const RxFrame::EVENT event = receive();
+    const RxFrame::EVENT event = receive_();
     switch (event) {
       case RxFrame::NONE:
         break;
 
       case RxFrame::ZABORT_RECEIVED:
-        return onAbortReceived(SESSION_ABORTED_BY_PEER);
+        return onAbortReceived_(SESSION_ABORTED_BY_PEER);
 
       case RxFrame::ZRPOS_RECEIVED: {
         const file_pos_t filePos = mHeader.getFilePos();
@@ -555,7 +555,7 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZRPOS()
       }
 
       case RxFrame::ZSKIP_RECEIVED:
-        return processNextFile(true);
+        return processNextFile_(true);
 
       case RxFrame::ZACK_RECEIVED:
         mRetryCounter = 0;
@@ -572,14 +572,14 @@ ZSender::EVENT ZSender::do_WAITING_FOR_ZRPOS()
     return NONE;
   }
 
-inline ZSender::EVENT ZSender::switchState(STATE state, EVENT event)
+inline ZSender::EVENT ZSender::switchState_(STATE state, EVENT event)
   {
     mRetryCounter = 0;
     mState = state;
     return event;
   }
 
-inline TxFrame::CRC_OPTION ZSender::getCrcOption(const bool isLastChunk,
+inline TxFrame::CRC_OPTION ZSender::getCrcOption_(const bool isLastChunk,
   const bool zdataWindowSizeReached) const
   {
     const Capabilities &peerCapabilities = mSession->getPeerCapabilities();
@@ -629,7 +629,7 @@ size_t ZSender::send_ZDATA_()
         const bool zdataWindowSizeReached = (not mZDataWindowSize)
             || (nextPos - lastZackFilePos) >= zdataWindowSize;
 
-        const TxFrame::CRC_OPTION crcOption = getCrcOption((fileLen - nextPos) == 0,
+        const TxFrame::CRC_OPTION crcOption = getCrcOption_((fileLen - nextPos) == 0,
           zdataWindowSizeReached);
 
         {
@@ -657,7 +657,7 @@ ZSender::EVENT ZSender::do_TRANSMITTING_ZDATA()
   {
     ZMODEM_ASSERT(mTransmitState.getFileHandle());
     if (mSession->rxAvailable()) {
-      const RxFrame::EVENT rxFrameEvent = receive();
+      const RxFrame::EVENT rxFrameEvent = receive_();
 
       // Note that a ZACK or ZNAK is not expected in the ZDATA transmission state.
       // In case of an error, a ZRPOS is expected instead.
@@ -674,7 +674,7 @@ ZSender::EVENT ZSender::do_TRANSMITTING_ZDATA()
         }
 
         case RxFrame::ZABORT_RECEIVED:
-          return onAbortReceived(SESSION_ABORTED_BY_PEER);
+          return onAbortReceived_(SESSION_ABORTED_BY_PEER);
 
         default:
           ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum(szRxFrameEventName, rxFrameEvent));
@@ -685,7 +685,7 @@ ZSender::EVENT ZSender::do_TRANSMITTING_ZDATA()
     return send_ZDATA();
   }
 
-inline void ZSender::startTimer()
+inline void ZSender::startTimer_()
   {
     mTimer = millis();
   }
@@ -696,14 +696,14 @@ inline bool ZSender::isTimerElapsed(const uint32_t elapseTime)
     return delta >= elapseTime;
   }
 
-RxFrame::EVENT ZSender::receive()
+RxFrame::EVENT ZSender::receive_()
   {
     const size_t maxRxBytesToProcess = mSession->getMaxRxBytesToProcess();
     size_t i = maxRxBytesToProcess;
     while ((not maxRxBytesToProcess || i--) && mSession->rxAvailable()) {
       const int received = mSession->rxRead();
       if (mSessionAbortDetector.onRx(received) == SessionAbortDetector::SESSION_ABORT_RECEIVED) {
-        const EVENT senderEvent = onAbortReceived(SESSION_ABORTED_BY_PEER);
+        const EVENT senderEvent = onAbortReceived_(SESSION_ABORTED_BY_PEER);
         ZMODEM_LOG_DEBUG(MY_LOG_SOURCE, make_StringableEnum(szRxSenderEventName, senderEvent));
         return RxFrame::ZABORT_RECEIVED;
       }
@@ -718,7 +718,7 @@ RxFrame::EVENT ZSender::receive()
     return RxFrame::NONE;
   }
 
-ZSender::EVENT ZSender::reset(EVENT event)
+ZSender::EVENT ZSender::reset_(EVENT event)
   {
     mLastTransferredFile.clear();
     mFilesToSend = nullptr;
@@ -729,7 +729,7 @@ ZSender::EVENT ZSender::reset(EVENT event)
     return event;
   }
 
-inline void ZSender::ensureCurrentFileClosed()
+inline void ZSender::ensureCurrentFileClosed_()
   {
     const file_handle_t fileHandle = mTransmitState.clear();
     if (fileHandle) {
@@ -737,12 +737,12 @@ inline void ZSender::ensureCurrentFileClosed()
     }
   }
 
-ZSender::EVENT ZSender::onAbortReceived(EVENT event)
+ZSender::EVENT ZSender::onAbortReceived_(EVENT event)
   {
-    ensureCurrentFileClosed();
+    ensureCurrentFileClosed_();
     mRxFrame.reset();
     getTxFrame().abort();
-    return reset(event);
+    return reset_(event);
   }
 
 } /* namespace ZModemNonBlocking */

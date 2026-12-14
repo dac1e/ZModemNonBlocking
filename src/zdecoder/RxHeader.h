@@ -80,21 +80,18 @@ private:
   inline EVENT switchState(STATE state) {mState = state; return NONE;}
   inline EVENT keepState(EVENT event = NONE) const {return event;}
   EVENT reset(EVENT event);
-  EVENT onTailCharReceived(const uint8_t decoded, Header& headerBody);
 
-  size_t expectedByteCount();
   EVENT do_RECEIVING_BODY(const uint8_t received, Header& headerBody);
   EVENT do_RECEIVING_HEADER_TAIL(const uint8_t received, Header& headerBody);
 
   HEADER_FORMAT getHeaderFormat() const {return mHeader.getHeaderFormat();}
+  EVENT onTailCharReceived(const uint8_t decoded, Header& headerBody);
+  size_t expectedByteCount();
 
   StateMachineState<STATE> mState;
-
   ByteDecoder mByteDecoder;
-
   NibbleBuffer mNibbleBuffer;
   Header mHeader;
-
   size_t mTailCharCount;
 };
 

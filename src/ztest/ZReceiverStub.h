@@ -42,18 +42,14 @@ class ZReceiverStub: public ZReceiver {
 public:
   ZReceiverStub(const IWriteFileHandling& writeFileHandling);
 
-  // Number of first subpacket[0] is 1
-  void dropSubpacket(size_t subpacketNumber) {
-    mZDataSubpacketDropNumber = subpacketNumber;
-  }
-
   void stubSendFunctionProvider(SendFunctionProviderStub* functionProvider);
   void unstubSendFunctionProvider();
+  // Number of first subpacket[0] is 1
+  void dropSubpacket(size_t subpacketNumber);
 
 private:
-  void updateReceiveState(const bool bFilePosAvailable) override;
+  void updateReceiveState_(const bool bFilePosAvailable) override;
 };
-
 
 } /* namespace ZModemNonBlocking */
 

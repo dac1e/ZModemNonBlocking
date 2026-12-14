@@ -69,11 +69,11 @@ static bool isSubpacketEqual(const SubPacket &subpacket, const uint8_t *expected
 void TestRxSubpacket::run()
   {
     rxSubpacket.setSession(&session);
-    testBin16();
-    testBin32();
+    testBin16_();
+    testBin32_();
   }
 
-void TestRxSubpacket::testBin16()
+void TestRxSubpacket::testBin16_()
   {
     static const uint8_t headerData[] = {ZDATA, 0,0,0,0, /* crc: */ 0x46,0xae};
     Header header;
@@ -107,7 +107,7 @@ void TestRxSubpacket::testBin16()
     TS_ASSERT(isSubpacketEqual(subPacket, reinterpret_cast<const uint8_t*>(expected), strlen(expected), CRC16_SIZE));
   }
 
-void TestRxSubpacket::testBin32()
+void TestRxSubpacket::testBin32_()
   {
     static const uint8_t headerData[] = {ZDATA, 0,0,0,0, /* crc: */ 0x73,0x6d,0x10,0x43};
     Header header;

@@ -42,45 +42,34 @@ public:
 
   TransmissionInfo() : mTransferResult(PENDING) {}
 
+  explicit TransmissionInfo(const char *const filePath, const ZFileTransferOptions &options) :
+      mFileTransferOptions(options), mFilePath(filePath), mTransferResult(PENDING)
+    {
+    }
+
   explicit TransmissionInfo(const char *const filePath) :
       mFilePath(filePath), mTransferResult(PENDING)
     {
     }
-
-  explicit TransmissionInfo(const char *const filePath, const ZFileTransferOptions &options) :
-      mFilePath(filePath), mFileTransferOptions(options), mTransferResult(PENDING)
-    {
-    }
-
-  const ZFileTransferOptions& fileTransferOptions() const {return mFileTransferOptions;}
-  const char* filePath() const {return mFilePath.toString();}
 
   void move(TransmissionInfo &other) {
     mFileTransferOptions = other.mFileTransferOptions;
     mFilePath.move(other.mFilePath);
   }
 
+  const ZFileTransferOptions& fileTransferOptions() const {return mFileTransferOptions;}
+  const char* filePath() const {return mFilePath.toString();}
+
   void clear() {mFileTransferOptions.clear(); mFilePath.clear();}
-
-  TRANSFER_RESULT getTransferResult() const
-    {
-      return mTransferResult;
-    }
-
-  void setTransferResult(const TRANSFER_RESULT transferResult)
-    {
-      mTransferResult = transferResult;
-    }
+  TRANSFER_RESULT getTransferResult() const {return mTransferResult;}
+  void setTransferResult(const TRANSFER_RESULT transferResult) {mTransferResult = transferResult;}
+  const char* getTransferResultAsString() const {return transferResultToString(mTransferResult);}
 
   static const char* transferResultToString(const TRANSFER_RESULT transferResult);
 
-  const char* getTransferResultAsString() const {
-    return transferResultToString(mTransferResult);
-  }
-
 private:
-  DynamicByteArray mFilePath;
   ZFileTransferOptions mFileTransferOptions;
+  DynamicByteArray mFilePath;
   TRANSFER_RESULT mTransferResult;
 };
 
@@ -114,8 +103,8 @@ public:
     explicit const_iterator(const TransmissionInfo* element) : mElement(element) {}
 
   public:
-    const_iterator() : mElement(nullptr) {}
     const_iterator(const iterator& iterator) : mElement(iterator.mElement) {}
+    const_iterator() : mElement(nullptr) {}
     void clear() {mElement = nullptr;}
     bool isNull() const {return mElement == nullptr;}
 

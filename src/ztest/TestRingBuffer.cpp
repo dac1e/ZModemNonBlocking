@@ -15,7 +15,7 @@ TestRingBuffer::TestRingBuffer()
   {
   }
 
-void TestRingBuffer::testRingBufferSizeSameAsKeywordSize()
+void TestRingBuffer::testRingBufferSizeSameAsKeywordSize_()
   {
     static constexpr size_t KEYWORD_SIZE = 6;
     static const char *text = "uploa\nuploa\nuloa";
@@ -46,7 +46,7 @@ void TestRingBuffer::testRingBufferSizeSameAsKeywordSize()
     TS_ASSERT(ringBuffer.endsWith("uploa\n", KEYWORD_SIZE) == false);
   }
 
-void TestRingBuffer::testRingBufferSizeGreaterThanKeywordSize()
+void TestRingBuffer::testRingBufferSizeGreaterThanKeywordSize_()
   {
     static constexpr size_t KEYWORD_SIZE = 6;
     static const char *text = "uploa\nuploa\nuloa";
@@ -79,8 +79,8 @@ void TestRingBuffer::testRingBufferSizeGreaterThanKeywordSize()
 
 void TestRingBuffer::run()
   {
-    testRingBufferSizeSameAsKeywordSize();
-    testRingBufferSizeGreaterThanKeywordSize();
+    testRingBufferSizeSameAsKeywordSize_();
+    testRingBufferSizeGreaterThanKeywordSize_();
   }
 
 } /* namespace ZModemNonBlocking */

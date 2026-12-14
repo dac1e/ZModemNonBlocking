@@ -80,13 +80,13 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::onRx(const uint8_t rec
   switch(headerIntroEvent) {
     case RxHeaderIntro::BIN_CRC_16_RECEIVED:
       subPacket.clear();
-      return reset(BIN_CRC_16_HEADER_INTRO_RECEIVED, false);
+      return reset_(BIN_CRC_16_HEADER_INTRO_RECEIVED, false);
     case RxHeaderIntro::BIN_CRC_32_RECEIVED:
       subPacket.clear();
-      return reset(BIN_CRC_32_HEADER_INTRO_RECEIVED, false);
+      return reset_(BIN_CRC_32_HEADER_INTRO_RECEIVED, false);
     case RxHeaderIntro::HEX_CRC_16_RECEIVED:
       subPacket.clear();
-      return reset(HEX_CRC_16_HEADER_INTRO_RECEIVED, false);
+      return reset_(HEX_CRC_16_HEADER_INTRO_RECEIVED, false);
   }
 
   if(mSubPacket.getHeader().isValid()) {
@@ -101,12 +101,12 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::onRx(const uint8_t rec
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledState, mState));
     // Although the header is already invalid, we clean it up here by
     // passing pass false for the clearHeader parameter of reset().
-    return reset(NONE, true);
+    return reset_(NONE, true);
   }
   return NONE;
 }
 
-ZModemNonBlocking::RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::reset(EVENT event,
+ZModemNonBlocking::RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::reset_(EVENT event,
   const bool clearSubpacketHeader)
   {
     mByteDecoder.reset();
@@ -142,18 +142,18 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::do_RECEIVING_DATA(cons
       ZMODEM_LOG_WARNING(MY_LOG_SOURCE, "invalid ZDLE in subpacket", ByteDecoder::eventToText(byteEvent));
       // We stay conservative and do not clear the subpacket's associated frame
       // header by passing false for the clearHeader parameter of reset().
-      return reset(INVALID_SUBPACKET_RECEIVED, false);
+      return reset_(INVALID_SUBPACKET_RECEIVED, false);
     }
 
     case ByteDecoder::ILLEGAL_ZDLE_SEQUENCE_RECEIVED: {
       // We stay conservative and do not clear the subpacket's associated frame
       // header by passing false for the clearHeader parameter of reset().
-      return reset(INVALID_SUBPACKET_RECEIVED, false);
+      return reset_(INVALID_SUBPACKET_RECEIVED, false);
     }
   }
 
   ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledEvent, byteEvent));
-  return reset(NONE, true);
+  return reset_(NONE, true);
 }
 
 RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::do_RECEIVING_CRC(const uint8_t received, SubPacket& subPacket) {
@@ -173,13 +173,13 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::do_RECEIVING_CRC(const
           subPacket.move(mSubPacket);
           // Increment for the next associated subpacket.
           mSubPacket.getHeader().incrementSubPacketIndex();
-          return reset(result, not isFrameContinued(mSubPacket.getCrcDleSequence()));
+          return reset_(result, not isFrameContinued(mSubPacket.getCrcDleSequence()));
         }
 
         ZMODEM_LOG_WARNING(MY_LOG_SOURCE, make_StringableEnum("subpacket crc error", byteEvent));
         // We stay conservative and do not clear the subpacket's associated frame
         // header by passing false for the clearHeader parameter of reset().
-        return reset(result, false);
+        return reset_(result, false);
       }
       return keepState();
     }
@@ -189,7 +189,7 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::do_RECEIVING_CRC(const
         ByteDecoder::eventToText(byteEvent));
       // We stay conservative and do not clear the subpacket's associated frame
       // header by passing false for the clearHeader parameter of reset().
-      return reset(INVALID_SUBPACKET_RECEIVED, false);
+      return reset_(INVALID_SUBPACKET_RECEIVED, false);
     }
 
     case ByteDecoder::ZDLE_SEQUENCE_RECEIVED: {
@@ -197,12 +197,12 @@ RxSubPacketOrHeaderIntro::EVENT RxSubPacketOrHeaderIntro::do_RECEIVING_CRC(const
         ByteDecoder::eventToText(byteEvent));
       // We stay conservative and do not clear the subpacket's associated frame
       // header by passing false for the clearHeader parameter of reset().
-      return reset(INVALID_SUBPACKET_RECEIVED, false);
+      return reset_(INVALID_SUBPACKET_RECEIVED, false);
     }
   }
 
   ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledEvent, byteEvent));
-  return reset(NONE, true);
+  return reset_(NONE, true);
 }
 
 } /* namespace ZModemNonBlocking */

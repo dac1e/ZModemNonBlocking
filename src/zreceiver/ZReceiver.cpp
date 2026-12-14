@@ -403,7 +403,7 @@ ZReceiver::EVENT ZReceiver::rewindToConfirmedFilePos(const bool bFilePosAvailabl
     return writeFile(bFilePosAvailable, rxFrameEvent);
   }
 
-void ZReceiver::updateReceiveState(const bool bFilePosAvailable)
+void ZReceiver::updateReceiveState_(const bool bFilePosAvailable)
   {
     // write file was successful, update current file position.
     ReceiveState &receiveState = getReceiveState();
@@ -427,7 +427,7 @@ ZReceiver::EVENT ZReceiver::writeFile(const bool bFilePosAvailable, const RxFram
 
     if (bWriteFileSuccess) {
       // write file was successful, update current file position.
-      updateReceiveState(bFilePosAvailable);
+      updateReceiveState_(bFilePosAvailable);
 
       if (isZackExpected(mSubPacket.getCrcDleSequence())) {
         /* ZACK upon ZDATA contains current file position for ZP0..ZP3 */

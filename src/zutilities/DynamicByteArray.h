@@ -50,8 +50,8 @@ class DynamicByteArray {
   size_t mSize;
   size_t mCapacity;
   uint8_t *mData;
-  bool realloc(size_t size, size_t& beginPos);
-  bool realloc(size_t size);
+  bool realloc_(size_t size, size_t& beginPos);
+  bool realloc_(size_t size);
 
 
 public:
@@ -104,7 +104,7 @@ public:
   virtual bool set(const size_t start, const uint8_t *const bytes, const size_t count,
     const uint8_t fillChar);
 
-  virtual void dropFront(size_t count) {if(count <= mSize) {realloc(mSize, count);}}
+  virtual void dropFront(size_t count) {if(count <= mSize) {realloc_(mSize, count);}}
   virtual bool fill(const uint8_t byte, const size_t count);
   virtual void truncate(const size_t count);
   virtual void clear();

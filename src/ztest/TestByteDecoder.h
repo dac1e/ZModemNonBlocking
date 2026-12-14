@@ -31,8 +31,8 @@
 namespace ZModemNonBlocking {
 
 class TestByteDecoder {
-  static void testSpecialCharacters();
-  static void testAllCharacters();
+  static void testSpecialCharacters_();
+  static void testAllCharacters_();
 
 public:
   static void run();

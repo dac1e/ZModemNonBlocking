@@ -16,8 +16,8 @@ public:
   static void run();
 
 private:
-  static void testRingBufferSizeGreaterThanKeywordSize();
-  static void testRingBufferSizeSameAsKeywordSize();
+  static void testRingBufferSizeGreaterThanKeywordSize_();
+  static void testRingBufferSizeSameAsKeywordSize_();
 };
 
 } /* namespace ZModemNonBlocking */

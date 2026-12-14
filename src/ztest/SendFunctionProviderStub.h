@@ -35,16 +35,12 @@ namespace ZModemNonBlocking {
 class DeferredOutputStream;
 
 class SendFunctionProviderStub : public TxFrame::ISendFunctionProvider {
-
   class CrcModification {
     unsigned mModulo;    // 0 means never
     unsigned mCounter;
 
   public:
-    CrcModification() :
-        mCounter(0), mModulo(0)
-      {
-      }
+    CrcModification() : mCounter(0), mModulo(0) {}
 
     void incrementCounter()
       {
@@ -63,8 +59,8 @@ class SendFunctionProviderStub : public TxFrame::ISendFunctionProvider {
 
   CrcModification mSubpacketCrcModification[FRAME_TYPE_COUNT];
   CrcModification mHeaderCrcModification[FRAME_TYPE_COUNT];
-public:
 
+public:
   void execute(DeferredOutputStream &outputStream, bool escapeAllControlCharacters,
     const HEADER_FORMAT allowedHeaderFormat, const uint8_t *bytes, size_t len, bool withXON,
     const uint8_t *crcDleSequence) override;

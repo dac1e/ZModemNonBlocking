@@ -54,14 +54,14 @@ void TestTxFrame::setPeerCapabilitiesToDefault(ZSession &session)
     peerCapabilities.setCANOVIO();
   }
 
-void TestTxFrame::Test_send_ZRINIT(ZStreamStub &output, const TxFrame &txFrame,
+void TestTxFrame::test_send_ZRINIT_(ZStreamStub &output, const TxFrame &txFrame,
   const HEADER_FORMAT headerFormat, const char *function)
   {
     txFrame.send_ZRINIT(headerFormat);
     output.dumpBuffer(ZMODEM_SERIAL, ": ", function);
 }
 
-void TestTxFrame::Test_sendBin16_ZRINIT()
+void TestTxFrame::test_sendBin16_ZRINIT_()
   {
     FilePosProviderStub filePosProviderStub;
     ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -70,7 +70,7 @@ void TestTxFrame::Test_sendBin16_ZRINIT()
     setOwnCapabilitiesToDefault(session);
     TxFrame txFrame;
     txFrame.setSession(&session);
-    Test_send_ZRINIT(output, txFrame, HEADER_FORMAT::BIN16, __FUNCTION__);
+    test_send_ZRINIT_(output, txFrame, HEADER_FORMAT::BIN16, __FUNCTION__);
 
     const uint8_t expected[] = {
         ZPAD, ZDLE, ZBIN16, 0x01, 0x00, 0x00, 0x00, 0x23, 0xbe, 0x50 };
@@ -79,7 +79,7 @@ void TestTxFrame::Test_sendBin16_ZRINIT()
     output.clear();
   }
 
-void TestTxFrame::Test_sendBin32_ZRINIT()
+void TestTxFrame::test_sendBin32_ZRINIT_()
   {
     FilePosProviderStub filePosProviderStub;
     ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -89,7 +89,7 @@ void TestTxFrame::Test_sendBin32_ZRINIT()
     setPeerCapabilitiesToDefault(session);
     TxFrame txFrame;
     txFrame.setSession(&session);
-    Test_send_ZRINIT(output, txFrame, HEADER_FORMAT::BIN32, __FUNCTION__);
+    test_send_ZRINIT_(output, txFrame, HEADER_FORMAT::BIN32, __FUNCTION__);
 
     const uint8_t expected[] = {
         ZPAD, ZDLE, ZBIN32, 0x01, 0x00, 0x00, 0x00, 0x23, 0xa6, 0xda, 0x50, 0x20 };
@@ -98,7 +98,7 @@ void TestTxFrame::Test_sendBin32_ZRINIT()
     output.clear();
   }
 
-void TestTxFrame::Test_sendHex16_ZRINIT()
+void TestTxFrame::test_sendHex16_ZRINIT_()
   {
     FilePosProviderStub filePosProviderStub;
     ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -107,7 +107,7 @@ void TestTxFrame::Test_sendHex16_ZRINIT()
     setOwnCapabilitiesToDefault(session);
     TxFrame txFrame;
     txFrame.setSession(&session);
-    Test_send_ZRINIT(outputStream, txFrame, HEADER_FORMAT::HEX16, __FUNCTION__);
+    test_send_ZRINIT_(outputStream, txFrame, HEADER_FORMAT::HEX16, __FUNCTION__);
 
     const uint8_t expected[] = {
         ZPAD, ZPAD, ZDLE, ZHEX16, '0', '1', '0', '0', '0', '0', '0', '0', '2', '3', 'b', 'e', '5', '0',
@@ -117,7 +117,7 @@ void TestTxFrame::Test_sendHex16_ZRINIT()
     outputStream.clear();
   }
 
-void TestTxFrame::Test_sendHex16_ZRQINIT()
+void TestTxFrame::test_sendHex16_ZRQINIT_()
   {
     FilePosProviderStub filePosProviderStub;
     ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
@@ -142,10 +142,10 @@ void TestTxFrame::Test_sendHex16_ZRQINIT()
 
 void TestTxFrame::run()
   {
-    Test_sendHex16_ZRINIT();
-    Test_sendBin16_ZRINIT();
-    Test_sendBin32_ZRINIT();
-    Test_sendHex16_ZRQINIT();
+    test_sendHex16_ZRINIT_();
+    test_sendBin16_ZRINIT_();
+    test_sendBin32_ZRINIT_();
+    test_sendHex16_ZRQINIT_();
   }
 
 } /* namespace ZModemNonBlocking */

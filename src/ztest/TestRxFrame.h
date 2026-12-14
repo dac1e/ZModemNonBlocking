@@ -34,11 +34,12 @@ namespace ZModemNonBlocking {
 class ZSession;
 
 class TestRxFrame {
-  static void setDefaultCapabilities(ZSession &session);
-  static void test_ZRQINIT();
-  static void test_ZSINIT();
-  static void test_ZSINIT_SUBPACKET_CRC_ERROR();
-  static void test_ZSINIT_HEADER_CRC_ERROR();
+  static void setDefaultCapabilities_(ZSession &session);
+  static void test_ZRQINIT_();
+  static void test_ZSINIT_();
+  static void test_ZSINIT_SUBPACKET_CRC_ERROR_();
+  static void test_ZSINIT_HEADER_CRC_ERROR_();
+
 public:
   static void run();
 };

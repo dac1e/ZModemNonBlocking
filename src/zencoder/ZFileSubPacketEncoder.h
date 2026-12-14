@@ -38,18 +38,9 @@ class ZFileSubPacketEncoder {
   DynamicByteArray mValue;
 
 public:
-  /**
-   * @brief Generates a raw ZFILE data subpacket.
-   *
-   * @param out_buffer The target buffer where the packet will be written.
-   * @param filename The file name as a reference to a String.
-   * @param file_size The size of the file in bytes.
-   * @param mod_time_unix The modification time (Unix timestamp).
-   * @param filesCount The number of remaining files.
-   * @param bytesCount The number of remaining bytes.
-   */
-  ZFileSubPacketEncoder(const char *const filename, uint64_t fileSize, uint64_t utcModification,
-    uint32_t unixMode, uint32_t filesCount, uint64_t bytesCount);
+  ZFileSubPacketEncoder(const char *const filename, uint64_t fileSize,
+    uint64_t utcModification, uint32_t unixMode, uint32_t filesCount,
+    uint64_t bytesCount);
 
   const uint8_t* get() const {return mValue.data();}
   size_t size() const {return mValue.size() + 1;}

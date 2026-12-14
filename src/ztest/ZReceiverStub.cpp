@@ -36,7 +36,7 @@ ZReceiverStub::ZReceiverStub(const IWriteFileHandling &writeFileHandling) :
   {
   }
 
-void ZReceiverStub::updateReceiveState(const bool bFilePosAvailable)
+void ZReceiverStub::updateReceiveState_(const bool bFilePosAvailable)
   {
     if (mZDataSubpacketDropNumber) {
       if (not --mZDataSubpacketDropNumber) {
@@ -45,7 +45,12 @@ void ZReceiverStub::updateReceiveState(const bool bFilePosAvailable)
         return;
       }
     }
-    base_class_t::updateReceiveState(bFilePosAvailable);
+    base_class_t::updateReceiveState_(bFilePosAvailable);
+  }
+
+void ZReceiverStub::dropSubpacket(size_t subpacketNumber)
+  {
+    mZDataSubpacketDropNumber = subpacketNumber;
   }
 
 void ZReceiverStub::stubSendFunctionProvider(SendFunctionProviderStub* functionProvider)

@@ -37,7 +37,6 @@ class IFilePosProvider {
 public:
   virtual file_pos_t getFilePos() const = 0;
   virtual void setSession(ZSession *session) = 0;
-
 };
 
 } // namespace ZModemNonBlocking {

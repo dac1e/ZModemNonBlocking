@@ -37,13 +37,11 @@
 namespace ZModemNonBlocking {
 
 class  ReceiveState {
+  ZFileTransferOptions mZFileTransferOptions;
+  DynamicByteArray mLastTransferredFilePath;
   file_handle_t mFileHandle;
 
-  DynamicByteArray mLastTransferredFilePath;
-  ZFileTransferOptions mZFileTransferOptions;
-
 public:
-
   file_pos_t mExpectedFileLen;
   file_pos_t mStartPos;
   file_pos_t mBytesReceived;

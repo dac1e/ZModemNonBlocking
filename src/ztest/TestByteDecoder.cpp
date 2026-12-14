@@ -42,7 +42,7 @@ static FilePosProviderStub filePosProviderStub;
 static ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
 static ByteDecoder byteDecoder;
 
-void TestByteDecoder::testAllCharacters()
+void TestByteDecoder::testAllCharacters_()
   {
     ByteEncoder byteEncoder;
     for(unsigned c = 0; c < 256; c++) {
@@ -59,7 +59,7 @@ void TestByteDecoder::testAllCharacters()
     }
   }
 
-void TestByteDecoder::testSpecialCharacters()
+void TestByteDecoder::testSpecialCharacters_()
   {
     const uint8_t characters[] = {
         ZDLE, 0x10, 0x90, 0x11, 0x91, 0x13, 0x93
@@ -80,11 +80,11 @@ void TestByteDecoder::run()
     byteDecoder.setSession(&session);
 
     session.getPeerCapabilities().resetESCCTL();
-    testSpecialCharacters();
-    testAllCharacters();
+    testSpecialCharacters_();
+    testAllCharacters_();
 
     session.getPeerCapabilities().setESCCTL();
-    testAllCharacters();
+    testAllCharacters_();
   }
 
 } /* namespace ZModemNonBlocking */

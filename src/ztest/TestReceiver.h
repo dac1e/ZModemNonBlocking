@@ -39,12 +39,12 @@ class WriteFileHandling;
 class ZFileTransferOptions;
 
 class TestReceiver {
-  static void test_FileTransfer(WriteFileHandling &writeFileHandling, const FileTransferSubject &fileTransferSubject,
+  static void testFileTransfer_(WriteFileHandling &writeFileHandling, const FileTransferSubject &fileTransferSubject,
       const bool testFilePosRecovery, const bool withZACKExpected, const bool withUnexpectedNewFrame,
       const ZFileTransferOptions &options);
 
-  static void test(bool withZackExpected, const bool withUnexpectedNewFrame);
-  static void testCnl(bool withZackExpected, const bool withUnexpectedNewFrame, const EOL_TYPE targetEol);
+  static void test_(bool withZackExpected, const bool withUnexpectedNewFrame);
+  static void testCnl_(bool withZackExpected, const bool withUnexpectedNewFrame, const EOL_TYPE targetEol);
 
 public:
   static void run();

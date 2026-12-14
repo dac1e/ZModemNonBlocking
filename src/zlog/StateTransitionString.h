@@ -32,24 +32,24 @@
 namespace ZModemNonBlocking {
 
 class StateTransitionString {
-  DynamicByteArray buffer;
+  DynamicByteArray mBuffer;
 public:
   StateTransitionString(const char *fromState, const char *toState)
     {
-      buffer.push("Transition from ");
-      buffer.push(fromState);
-      buffer.push("-> to ");
-      buffer.push(toState);
+      mBuffer.push("Transition from ");
+      mBuffer.push(fromState);
+      mBuffer.push("-> to ");
+      mBuffer.push(toState);
     }
 
   StateTransitionString(const char *state)
     {
-      buffer.push(state);
+      mBuffer.push(state);
     }
 
   const char* toString() const
     {
-      return buffer.toString();
+      return mBuffer.toString();
     }
 };
 

@@ -73,52 +73,52 @@ RxHeaderIntro::EVENT RxHeaderIntro::do_ZPAD1_RECEIVED(const uint8_t received)
   {
     switch (received) {
       case ZPAD:
-        return switchState(ZPAD2_RECEIVED);
+        return switchState_(ZPAD2_RECEIVED);
 
       case ZDLE:
-        return switchState(BIN_ZDLE_RECEIVED);
+        return switchState_(BIN_ZDLE_RECEIVED);
     }
-    return reset(INVALID_INTRO_RECEIVED);
+    return reset_(INVALID_INTRO_RECEIVED);
   }
 
 RxHeaderIntro::EVENT RxHeaderIntro::do_ZPAD2_RECEIVED(const uint8_t received)
   {
     switch (received) {
       case ZDLE:
-        return switchState(HEX_ZDLE_RECEIVED);
+        return switchState_(HEX_ZDLE_RECEIVED);
     }
-    return reset(INVALID_INTRO_RECEIVED);
+    return reset_(INVALID_INTRO_RECEIVED);
   }
 
 RxHeaderIntro::EVENT RxHeaderIntro::do_IDLE(const uint8_t received)
   {
     switch (received) {
       case ZPAD:
-        return switchState(ZPAD1_RECEIVED);
+        return switchState_(ZPAD1_RECEIVED);
     }
     // Drop any other character than ZPAD
-    return keepState();
+    return keepState_();
   }
 
 RxHeaderIntro::EVENT RxHeaderIntro::do_BIN_ZDLE_RECEIVED(const uint8_t received)
   {
     switch (received) {
       case ZBIN16:
-        return reset(BIN_CRC_16_RECEIVED);
+        return reset_(BIN_CRC_16_RECEIVED);
 
       case ZBIN32:
-        return reset(BIN_CRC_32_RECEIVED);
+        return reset_(BIN_CRC_32_RECEIVED);
     }
-    return reset(INVALID_INTRO_RECEIVED);
+    return reset_(INVALID_INTRO_RECEIVED);
   }
 
 RxHeaderIntro::EVENT RxHeaderIntro::do_HEX_ZDLE_RECEIVED(const uint8_t received)
   {
     switch (received) {
       case ZHEX16:
-        return reset(HEX_CRC_16_RECEIVED);
+        return reset_(HEX_CRC_16_RECEIVED);
     }
-    return reset(INVALID_INTRO_RECEIVED);
+    return reset_(INVALID_INTRO_RECEIVED);
   }
 
 RxHeaderIntro::EVENT RxHeaderIntro::onRx(const uint8_t received)
@@ -141,7 +141,7 @@ RxHeaderIntro::EVENT RxHeaderIntro::onRx(const uint8_t received)
     }
 
     ZMODEM_LOG_FATAL_ERROR(make_StringableEnum(szUnhandledState, mState));
-    return reset(NONE);
+    return reset_(NONE);
   }
 
 } /* namespace ZModemNonBlocking */

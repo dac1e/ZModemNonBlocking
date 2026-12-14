@@ -47,7 +47,7 @@ void ZSendSession::end()
   {
     setRxStream(nullptr);
     setTxStream(nullptr);
-    mSender.abort_(ZSender::SESSION_ABORTED);
+    mSender.reset(ZSender::SESSION_ABORTED);
   }
 
 bool ZSendSession::isBusy() const

@@ -56,7 +56,7 @@ static bool isHeaderEqual(const Header &header, const uint8_t *expected, size_t 
     return true;
   }
 
-void TestRxHeader::testBin16()
+void TestRxHeader::testBin16_()
   {
     const uint8_t arbitrary[] = { ZRQINIT, 1, 2, 3, 4, 0x0d, 0x03 };
     RxHeader::EVENT expectedEvents[] = {
@@ -74,7 +74,7 @@ void TestRxHeader::testBin16()
     TS_ASSERT(isHeaderEqual(header, arbitrary, 7));
   }
 
-void TestRxHeader::testBin32()
+void TestRxHeader::testBin32_()
   {
     const uint8_t arbitrary[] = { ZRQINIT, 1, 2, 3, 4, 0xae, 0xa5 ,0x2c ,0x33 };
     RxHeader::EVENT expectedEvents[] = {
@@ -92,7 +92,7 @@ void TestRxHeader::testBin32()
     TS_ASSERT(isHeaderEqual(header, arbitrary, 9));
   }
 
-void TestRxHeader::testHex16CrLf()
+void TestRxHeader::testHex16CrLf_()
   {
     const uint8_t arbitrary[] = {
           '0','0', // ZRQINIT
@@ -131,7 +131,7 @@ void TestRxHeader::testHex16CrLf()
     TS_ASSERT(isHeaderEqual(header, expected, 7));
   }
 
-void TestRxHeader::testHex16Lf()
+void TestRxHeader::testHex16Lf_()
   {
     const uint8_t arbitrary[] = {
           '0','0', // ZRQINIT
@@ -173,10 +173,10 @@ void TestRxHeader::testHex16Lf()
 void TestRxHeader::run()
   {
     rxHeader.setSession(&session);
-    testBin16();
-    testBin32();
-    testHex16CrLf();
-    testHex16Lf();
+    testBin16_();
+    testBin32_();
+    testHex16CrLf_();
+    testHex16Lf_();
   }
 
 } /* namespace ZModemNonBlocking */

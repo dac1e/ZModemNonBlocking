@@ -28,8 +28,8 @@
 namespace ZModemNonBlocking {
 
 class TestRxSubpacket {
-  static void testBin16();
-  static void testBin32();
+  static void testBin16_();
+  static void testBin32_();
 
 public:
   static void run();

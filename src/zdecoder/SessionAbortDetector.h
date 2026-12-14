@@ -44,7 +44,7 @@ public:
   SessionAbortDetector();
 
 private:
-  EVENT reset(EVENT event) {mCANcharCounter = 0; return event;}
+  EVENT reset_(EVENT event) {mCANcharCounter = 0; return event;}
   size_t mCANcharCounter;
 
 };

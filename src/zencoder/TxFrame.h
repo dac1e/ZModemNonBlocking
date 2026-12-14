@@ -40,17 +40,17 @@ class Header;
 class ZFileTransferOptions;
 
 class TxFrame {
-  HEADER_FORMAT sendHeader_(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const;
-
-  void sendSubPacket_(const HEADER_FORMAT allowedHeaderFormat, const uint8_t *const bytes,
-      const size_t len, const uint8_t* crcDleSequence) const;
-
-  inline HEADER_FORMAT sendHeader(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const
+  inline HEADER_FORMAT sendHeader_(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const
     {
-      const HEADER_FORMAT result = sendHeader_(desiredHeaderFormat, txHeader);
+      const HEADER_FORMAT result = sendHeader__(desiredHeaderFormat, txHeader);
       mSession->updateTxFifo();
       return result;
     }
+
+  HEADER_FORMAT sendHeader__(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const;
+
+  void sendSubPacket_(const HEADER_FORMAT allowedHeaderFormat, const uint8_t *const bytes,
+      const size_t len, const uint8_t* crcDleSequence) const;
 
 public:
   TxFrame();

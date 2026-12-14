@@ -71,31 +71,31 @@ public:
   static void run();
 
 private:
-  void stubZReceiverSendFunctionProvider(SendFunctionProviderStub *functionProvider)
+  void stubZReceiverSendFunctionProvider_(SendFunctionProviderStub *functionProvider)
     {
       mReceiverStub.stubSendFunctionProvider(functionProvider);
     }
 
-  void unstubZReceiverSendFunctionProvider()
+  void unstubZReceiverSendFunctionProvider_()
     {
     }
 
-  void stubZSenderSendFunctionProvider(SendFunctionProviderStub *functionProvider)
+  void stubZSenderSendFunctionProvider_(SendFunctionProviderStub *functionProvider)
     {
       mSenderStub.stubSendFunctionProvider(functionProvider);
     }
 
-  void unstubZSenderSendFunctionProvider()
+  void unstubZSenderSendFunctionProvider_()
     {
     }
 
-  size_t printLogLevels()
+  size_t printLogLevels_()
     {
       return mReceiverSession.getLogger().printLogLevelFilter()
           + mSenderSession.getLogger().printLogLevelFilter();
     }
 
-  size_t printSenderZDataChunkSize()
+  size_t printSenderZDataChunkSize_()
     {
       size_t charCount = mSenderSession.getLogger().print("---- Current Sender ZDataChunkSize is ");
       charCount += mSenderSession.getLogger().print(mSenderStub.getZDataChunkSize());
@@ -103,7 +103,7 @@ private:
       return charCount;
     }
 
-  size_t printSenderZDataWindowSize()
+  size_t printSenderZDataWindowSize_()
     {
       size_t charCount = mSenderSession.getLogger().print("---- Current Sender ZDataWindowSize is ");
       charCount += mSenderSession.getLogger().print(mSenderStub.getZDataWindowSize());
@@ -111,7 +111,7 @@ private:
       return charCount;
     }
 
-  size_t printReceiverFileBufferSize()
+  size_t printReceiverFileBufferSize_()
     {
       size_t charCount = mReceiverSession.getLogger().print("---- Current Receiver FileBufferSize is ");
       charCount += mReceiverSession.getLogger().print(
@@ -120,25 +120,24 @@ private:
       return charCount;
     }
 
-
-  void setLogLevelFilter(const LOGLEVEL logLevel)
+  void setLogLevelFilter_(const LOGLEVEL logLevel)
     {
       mReceiverSession.getLogger().setLogLevelFilter(logLevel);
       mSenderSession.getLogger().setLogLevelFilter(logLevel);
     }
 
-  void disableSenderLogSourceFilter(const uint32_t logSources) {mSenderSession.getLogger().disableSources(logSources);}
-  void enableSenderLogSourceFilter(const uint32_t logSources) {mSenderSession.getLogger().enableSources(logSources);}
-  void setSenderLogSourceFilter(const uint32_t logSources) {mSenderSession.getLogger().setSources(logSources);}
+  void disableSenderLogSourceFilter_(const uint32_t logSources) {mSenderSession.getLogger().disableSources(logSources);}
+  void enableSenderLogSourceFilter_(const uint32_t logSources) {mSenderSession.getLogger().enableSources(logSources);}
+  void setSenderLogSourceFilter_(const uint32_t logSources) {mSenderSession.getLogger().setSources(logSources);}
 
-  void disableReceiverLogSourceFilter(const uint32_t logSources) {mReceiverSession.getLogger().disableSources(logSources);}
-  void enableReceiverLogSourceFilter(const uint32_t logSources) {mReceiverSession.getLogger().enableSources(logSources);}
-  void setReceiverLogSourceFilter(const uint32_t logSources) {mReceiverSession.getLogger().setSources(logSources);}
+  void disableReceiverLogSourceFilter_(const uint32_t logSources) {mReceiverSession.getLogger().disableSources(logSources);}
+  void enableReceiverLogSourceFilter_(const uint32_t logSources) {mReceiverSession.getLogger().enableSources(logSources);}
+  void setReceiverLogSourceFilter_(const uint32_t logSources) {mReceiverSession.getLogger().setSources(logSources);}
 
-  void testFileTransfer(const ZFileTransferOptions (&fileTransferOptions)[2], const ReadFileHandlingStub& expected);
+  void testFileTransfer_(const ZFileTransferOptions (&fileTransferOptions)[2], const ReadFileHandlingStub& expected);
 
-  void assertFiles(const ReadFileHandlingStub& reference);
-  void prepare(const ZFileTransferOptions (&fileTransferOptions)[2]);
+  void assertFiles_(const ReadFileHandlingStub& reference);
+  void prepare_(const ZFileTransferOptions (&fileTransferOptions)[2]);
 };
 
 #endif

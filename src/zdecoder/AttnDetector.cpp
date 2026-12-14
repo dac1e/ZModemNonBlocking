@@ -38,7 +38,7 @@ ZModemNonBlocking::AttnDetector::EVENT AttnDetector::onRx(const uint8_t received
   {
     mReceived.push(received);
     size_t size;
-    const uint8_t *const attn = getSession().getPeerCapabilities().getAttn(size);
+    const uint8_t *const attn = getSession_().getPeerCapabilities().getAttn(size);
 
     if(mReceived.endsWith(attn, size - 1)) { // -1: exclude terminating '\0' for comparison
       return ATTN_RECEIVED;

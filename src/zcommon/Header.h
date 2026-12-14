@@ -51,8 +51,8 @@ class Header : public StaticArray<uint8_t, 9> {
   // The last subpacket received for that header
   size_t mSubPacketIndex;
 
-  void updateCrc(const uint8_t byte);
-  const uint8_t* getCrcPos() const {return &data()[CRC_OFFSET];}
+  const uint8_t* getCrcPos_() const {return &data()[CRC_OFFSET];}
+  void updateCrc_(const uint8_t byte);
 
 public:
   Header();

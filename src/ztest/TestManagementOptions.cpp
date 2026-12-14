@@ -112,7 +112,7 @@ TestManagementOptions::TestManagementOptions() :
     mSenderSession.setRxStream(&mReceiverOutputStream);
   }
 
-void TestManagementOptions::assertFiles(const ReadFileHandlingStub& reference)
+void TestManagementOptions::assertFiles_(const ReadFileHandlingStub& reference)
   {
     ReadFileHandling readFileHandling;
     for(size_t i = 0; i < reference.mFileCount; i++) {
@@ -137,7 +137,7 @@ void TestManagementOptions::assertFiles(const ReadFileHandlingStub& reference)
     }
   }
 
-void TestManagementOptions::prepare(const ZFileTransferOptions (&fileTransferOptions)[2])
+void TestManagementOptions::prepare_(const ZFileTransferOptions (&fileTransferOptions)[2])
   {
     gfilesToSend.clear();
     for(size_t i = 0; i < ARRAY_SIZE(filePaths); i++) {
@@ -145,14 +145,14 @@ void TestManagementOptions::prepare(const ZFileTransferOptions (&fileTransferOpt
     }
   }
 
-void TestManagementOptions::testFileTransfer(const ZFileTransferOptions (&fileTransferOptions)[2],
+void TestManagementOptions::testFileTransfer_(const ZFileTransferOptions (&fileTransferOptions)[2],
   const ReadFileHandlingStub &expected)
   {
-    prepare(fileTransferOptions);
+    prepare_(fileTransferOptions);
 
-    ZModemTest::zdelay(printSenderZDataWindowSize(), USEC_DELAY_PER_CHAR);
-    ZModemTest::zdelay(printSenderZDataChunkSize(), USEC_DELAY_PER_CHAR);
-    ZModemTest::zdelay(printReceiverFileBufferSize(), USEC_DELAY_PER_CHAR);
+    ZModemTest::zdelay(printSenderZDataWindowSize_(), USEC_DELAY_PER_CHAR);
+    ZModemTest::zdelay(printSenderZDataChunkSize_(), USEC_DELAY_PER_CHAR);
+    ZModemTest::zdelay(printReceiverFileBufferSize_(), USEC_DELAY_PER_CHAR);
 
     mSenderStub.sendFiles(gfilesToSend);
 
@@ -196,7 +196,7 @@ void TestManagementOptions::testFileTransfer(const ZFileTransferOptions (&fileTr
         // Let the sender issue the OO sequence.
         while(mSenderSession.updateTxFifo());
 
-        assertFiles(expected);
+        assertFiles_(expected);
         break;
       }
     }
@@ -230,11 +230,11 @@ void TestManagementOptions::testFileTransfer(const ZFileTransferOptions (&fileTr
 void TestManagementOptions::run()
   {
       TestManagementOptions instance;
-      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
-      instance.printLogLevels();
+      instance.setLogLevelFilter_(LOGLEVEL::DEBUG);
+      instance.printLogLevels_();
 
-      instance.setReceiverLogSourceFilter(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
-      instance.setSenderLogSourceFilter(LOGSRC_SENDER);
+      instance.setReceiverLogSourceFilter_(LOGSRC_RECEIVER | LOGSRC_RX_FRAME);
+      instance.setSenderLogSourceFilter_(LOGSRC_SENDER);
 
       instance.mReceiverSession.getOwnCapabilities().setFileBufferSize(
         RX_BUFFER_LIMIT - ZMODEM_MAX_HEADER_LEN);
@@ -246,24 +246,24 @@ void TestManagementOptions::run()
         ZFileTransferOptions fileTransferOptions[2];
 
         // Transfer default file contents with default management options.
-        instance.testFileTransfer(fileTransferOptions, instance.mReadFileHandlingStub);
+        instance.testFileTransfer_(fileTransferOptions, instance.mReadFileHandlingStub);
 
         // Transfer new contents with default management options. Both files will be overridden.
         instance.mReadFileHandlingStub.setFileContents(fileContents22);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents22));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents22));
 
         // First file will only be overridden, if it is newer, but it isn't.
         fileTransferOptions[0].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMNEW);
         instance.mReadFileHandlingStub.setFileContents(fileContents11);
         // Modification time for both files is still the same.
         // First file will be skipped, and second will be overridden.
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents21));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents21));
 
         // First file is be made newer, so it will be overridden. Second file is made older.
         // It is always overridden (still has management option ZMDEFAULT), so it will
         // get the new modification time.
         instance.mReadFileHandlingStub.setModifications(utcModifications_no);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_no, fileContents11));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_no, fileContents11));
       }
 
       { // test ZMCLOB
@@ -274,7 +274,7 @@ void TestManagementOptions::run()
         fileTransferOptions[1].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMCLOB);
 
         instance.mReadFileHandlingStub.setModifications(utcModifications_rr);
-        instance.testFileTransfer(fileTransferOptions, instance.mReadFileHandlingStub);
+        instance.testFileTransfer_(fileTransferOptions, instance.mReadFileHandlingStub);
       }
 
       { // test ZMNEWL
@@ -285,14 +285,14 @@ void TestManagementOptions::run()
         fileTransferOptions[0].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMNEW);
         fileTransferOptions[1].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMNEWL);
         instance.mReadFileHandlingStub.setFileContents(fileContents22);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents12));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents12));
 
         // Second file is shorter now and keeps modification time. So it will not be overridden.
         // First file has same size but it is newer now. So it will be overridden with its new modification time.
         fileTransferOptions[0].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMNEWL);
         instance.mReadFileHandlingStub.setFileContents(fileContents11);
         instance.mReadFileHandlingStub.setModifications(utcModifications_nr);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_nr, fileContents12));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_nr, fileContents12));
       }
 
       { // test ZMDIFF
@@ -305,19 +305,19 @@ void TestManagementOptions::run()
         fileTransferOptions[0].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMDIFF);
         fileTransferOptions[1].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMDIFF);
         instance.mReadFileHandlingStub.setFileContents(fileContents11);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_nr, fileContents11));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_nr, fileContents11));
 
         // First file has same size but modification time older now. So it will be overridden with
         // its new modification time.
         // Second file is larger now and keeps modification time. So it will overridden.
         instance.mReadFileHandlingStub.setModifications(utcModifications_or);
         instance.mReadFileHandlingStub.setFileContents(fileContents12);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents12));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents12));
 
         // First file has same size and keeps modification tiem. So it will not be overridden
         // Second file is smaller now and keeps modification time. So it will overridden.
         instance.mReadFileHandlingStub.setFileContents(fileContents11);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents11));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents11));
       }
 
       { // test ZMPROT
@@ -328,14 +328,14 @@ void TestManagementOptions::run()
         // Both files are existing and protected. So they will not change.
         instance.mReadFileHandlingStub.setModifications(utcModifications_no);
         instance.mReadFileHandlingStub.setFileContents(fileContents22);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents11));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_or, fileContents11));
 
         // Both files are not existing and will be written.
         RamFileSystem::formatFileSystem();
         // Transfer large file contents.
         instance.mReadFileHandlingStub.setFileContents(fileContents22);
         instance.mReadFileHandlingStub.setModifications(utcModifications_rr);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents22));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents22));
       }
 
       { // test ZMAPND
@@ -344,7 +344,7 @@ void TestManagementOptions::run()
         fileTransferOptions[0].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMAPND);
         fileTransferOptions[1].mZF1_ManagementOptions.set(MANAGEMENT_OPTIONS::ZMAPND);
         instance.mReadFileHandlingStub.setFileContents(fileContents11);
-        instance.testFileTransfer(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents2211));
+        instance.testFileTransfer_(fileTransferOptions, ReadFileHandlingStub(filePaths, utcModifications_rr, fileContents2211));
       }
   }
 

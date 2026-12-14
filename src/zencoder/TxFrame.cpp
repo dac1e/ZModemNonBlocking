@@ -154,7 +154,7 @@ public:
 
 DefaultSendFunctionProvider DefaultSendFunctionProvider::instance;
 
-HEADER_FORMAT TxFrame::sendHeader_(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const
+HEADER_FORMAT TxFrame::sendHeader__(const HEADER_FORMAT desiredHeaderFormat, const TxHeader &txHeader) const
   {
 
     const HEADER_FORMAT allowedHeaderFormat = mSession->getAllowedHeaderFormat(desiredHeaderFormat);
@@ -206,7 +206,7 @@ HEADER_FORMAT TxFrame::send_ZACK(const uint32_t zpx) const
   {
     TxHeader txHeader(ZACK);
     txHeader.setFilePos(zpx);
-    return sendHeader(HEADER_FORMAT::HEX16, txHeader);
+    return sendHeader_(HEADER_FORMAT::HEX16, txHeader);
   }
 
 void TxFrame::abort()
@@ -234,21 +234,21 @@ HEADER_FORMAT TxFrame::respond_ZCHALLANGE(const Header &zchallangeHeader) const
     txHeader.setZP1(zchallangeHeader[ZP1]);
     txHeader.setZP2(zchallangeHeader[ZP2]);
     txHeader.setZP3(zchallangeHeader[ZP3]);
-    return sendHeader(HEADER_FORMAT::HEX16, txHeader);
+    return sendHeader_(HEADER_FORMAT::HEX16, txHeader);
   }
 
 HEADER_FORMAT TxFrame::respond_ZFREECNT(const file_pos_t fileSystemCurrentFreeBytes) const
   {
     TxHeader txHeader(ZACK);
     txHeader.setFilePos(fileSystemCurrentFreeBytes);
-    return sendHeader(HEADER_FORMAT::HEX16, txHeader);
+    return sendHeader_(HEADER_FORMAT::HEX16, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZNAK() const
   {
     TxHeader txHeader(ZNAK);
     txHeader.setFilePos(mSession->getFilePos());
-    return sendHeader(HEADER_FORMAT::HEX16, txHeader);
+    return sendHeader_(HEADER_FORMAT::HEX16, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZDATA(const uint8_t *const data, const size_t dataLen, const file_pos_t filePos,
@@ -258,7 +258,7 @@ HEADER_FORMAT TxFrame::send_ZDATA(const uint8_t *const data, const size_t dataLe
     if (bNewFrame) {
       TxHeader txHeader(ZDATA);
       txHeader.setFilePos(filePos);
-      usedHeaderFormat = sendHeader_(HEADER_FORMAT::BIN32, txHeader);
+      usedHeaderFormat = sendHeader__(HEADER_FORMAT::BIN32, txHeader);
       sendSubPacket_(usedHeaderFormat, data, dataLen, crcDleSeq(crcOption));
     } else {
       sendSubPacket_(mSession->getAllowedHeaderFormat(HEADER_FORMAT::BIN32), data, dataLen,
@@ -278,13 +278,13 @@ HEADER_FORMAT TxFrame::send_ZRINIT(const HEADER_FORMAT desiredHeaderFormat) cons
     txHeader.setZP1(ownCapabilities.getZP1());
     char zf[15];
     char zp[15];
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZRQINIT(const HEADER_FORMAT desiredHeaderFormat) const
   {
     TxHeader txHeader(ZRQINIT);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZSINIT(const HEADER_FORMAT desiredHeaderFormat) const
@@ -298,7 +298,7 @@ HEADER_FORMAT TxFrame::send_ZSINIT(const HEADER_FORMAT desiredHeaderFormat) cons
 
     size_t size = 0;
     const uint8_t *attn = ownCapabilities.getAttn(size);
-    const HEADER_FORMAT usedHeaderFormat = sendHeader_(desiredHeaderFormat, txHeader);
+    const HEADER_FORMAT usedHeaderFormat = sendHeader__(desiredHeaderFormat, txHeader);
     sendSubPacket_(usedHeaderFormat, attn, size, ZDLE_ZCRCW);
     return usedHeaderFormat;
   }
@@ -314,7 +314,7 @@ HEADER_FORMAT TxFrame::send_ZFILE(const HEADER_FORMAT desiredHeaderFormat,
     txHeader.setZF1(options.mZF1_ManagementOptions.get());
     txHeader.setZF2(options.mZF2_TransportOptions.get());
 
-    const HEADER_FORMAT usedHeaderFormat = sendHeader_(desiredHeaderFormat, txHeader);
+    const HEADER_FORMAT usedHeaderFormat = sendHeader__(desiredHeaderFormat, txHeader);
     sendSubPacket_(usedHeaderFormat, subPacket.get(), subPacket.size(), ZDLE_ZCRCW);
     return usedHeaderFormat;
   }
@@ -323,32 +323,32 @@ HEADER_FORMAT TxFrame::send_ZEOF(const HEADER_FORMAT desiredHeaderFormat, file_p
   {
     TxHeader txHeader(ZEOF);
     txHeader.setFilePos(fileLength);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZFIN(const HEADER_FORMAT desiredHeaderFormat) const
   {
     TxHeader txHeader(ZFIN);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZSKIP(const HEADER_FORMAT desiredHeaderFormat) const
   {
     TxHeader txHeader(ZSKIP);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZFERR(const HEADER_FORMAT desiredHeaderFormat) const
   {
     TxHeader txHeader(ZFERR);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 HEADER_FORMAT TxFrame::send_ZRPOS(const HEADER_FORMAT desiredHeaderFormat, file_pos_t filePos) const
   {
     TxHeader txHeader(ZRPOS);
     txHeader.setFilePos(filePos);
-    return sendHeader(desiredHeaderFormat, txHeader);
+    return sendHeader_(desiredHeaderFormat, txHeader);
   }
 
 void TxFrame::setSendFunctionProvider(ISendFunctionProvider *sendFunctionProvider)

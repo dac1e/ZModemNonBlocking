@@ -31,19 +31,20 @@
 
 namespace ZModemNonBlocking {
 
-class TxFrame;
-class ZSession;
 class ZStreamStub;
+class ZSession;
+class TxFrame;
 
 class TestTxFrame {
   static void setPeerCapabilitiesToDefault(ZSession &zmodem);
   static void setOwnCapabilitiesToDefault(ZSession &zmodem);
 
-  static void Test_send_ZRINIT(ZStreamStub &output, const TxFrame& txFrame, const HEADER_FORMAT hf, const char* function);
-  static void Test_sendBin16_ZRINIT();
-  static void Test_sendHex16_ZRINIT();
-  static void Test_sendBin32_ZRINIT();
-  static void Test_sendHex16_ZRQINIT();
+  static void test_send_ZRINIT_(ZStreamStub &output, const TxFrame &txFrame, const HEADER_FORMAT hf,
+    const char *function);
+  static void test_sendBin16_ZRINIT_();
+  static void test_sendHex16_ZRINIT_();
+  static void test_sendBin32_ZRINIT_();
+  static void test_sendHex16_ZRQINIT_();
 
 public:
   static void run();

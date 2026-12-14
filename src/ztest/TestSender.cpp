@@ -68,8 +68,8 @@ void TestSender::run()
   {
     {
       TestSender instance;
-      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
-      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+      instance.setLogLevelFilter_(LOGLEVEL::DEBUG);
+      ZModemTest::zdelay(instance.printLogLevels_(), USEC_DELAY_PER_CHAR);
       instance.testZRINIT_Timeout();
       instance.testZRINIT_Timeout(8);
       instance.testZRINIT_Timeout(0, 8);
@@ -78,8 +78,8 @@ void TestSender::run()
     }
     {
       TestSender instance;
-      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
-      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+      instance.setLogLevelFilter_(LOGLEVEL::DEBUG);
+      ZModemTest::zdelay(instance.printLogLevels_(), USEC_DELAY_PER_CHAR);
       instance.testZFILE_Timeout();
       instance.testZFILE_Timeout(8);
       instance.testZFILE_Timeout(0, 8);
@@ -88,8 +88,8 @@ void TestSender::run()
     }
     {
       TestSender instance;
-      instance.setLogLevelFilter(LOGLEVEL::DEBUG);
-      ZModemTest::zdelay(instance.printLogLevels(), USEC_DELAY_PER_CHAR);
+      instance.setLogLevelFilter_(LOGLEVEL::DEBUG);
+      ZModemTest::zdelay(instance.printLogLevels_(), USEC_DELAY_PER_CHAR);
       instance.testFileTransfer(false, 0, 0);
       instance.testFileTransfer(true, 0, 0);
       instance.testFileTransfer(false, 8, 0);
@@ -129,7 +129,7 @@ static uint32_t processSender(ZSender &sender, ZStreamStub &senderOutputStream,
     return senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ": ", function);
   }
 
-void TestSender::assertFiles()
+void TestSender::assertFiles_()
   {
     ReadFileHandling readFileHandling;
     for(size_t i = 0; i < mReadFileHandlingStub.mFileCount; i++) {
@@ -146,7 +146,7 @@ void TestSender::assertFiles()
     }
   }
 
-void TestSender::prepare(bool bElicitZack)
+void TestSender::prepare_(bool bElicitZack)
   {
     RamFileSystem::formatFileSystem();
     mReceiverSession.getOwnCapabilities().setFileBufferSize(bElicitZack ?
@@ -163,7 +163,7 @@ void TestSender::prepare(bool bElicitZack)
 void TestSender::testFileTransfer(bool bWithFileBufferLimitation, const size_t maxTxBytesToProcess,
   const size_t maxRxBytesToProcess)
   {
-    prepare(bWithFileBufferLimitation);
+    prepare_(bWithFileBufferLimitation);
 
     mSenderSession.setMaxTxBytesToProcessOnUpdate(maxTxBytesToProcess);
     mSenderSession.setMaxRxBytesToProcessOnUpdate(maxRxBytesToProcess);
@@ -200,12 +200,12 @@ void TestSender::testFileTransfer(bool bWithFileBufferLimitation, const size_t m
     processSender(mSender, mSenderOutputStream, mReceiverOutputStream, __FUNCTION__);
     mReceiverOutputStream.dumpBuffer(ZMODEM_SERIAL, ": ", __FUNCTION__);
 
-    assertFiles();
+    assertFiles_();
   }
 
 void TestSender::testZFILE_Timeout(const size_t maxTxBytesToProcess, const size_t maxRxBytesToProcess)
   {
-    prepare(false);
+    prepare_(false);
 
     mSenderSession.setMaxTxBytesToProcessOnUpdate(maxTxBytesToProcess);
     mSenderSession.setMaxRxBytesToProcessOnUpdate(maxRxBytesToProcess);
@@ -260,9 +260,21 @@ void TestSender::testZFILE_Timeout(const size_t maxTxBytesToProcess, const size_
     mSenderOutputStream.clear();
   }
 
+size_t TestSender::printLogLevels_()
+  {
+    return mReceiverSession.getLogger().printLogLevelFilter()
+        + mSenderSession.getLogger().printLogLevelFilter();
+  }
+
+void TestSender::setLogLevelFilter_(const LOGLEVEL logLevel)
+  {
+    mReceiverSession.getLogger().setLogLevelFilter(logLevel);
+    mSenderSession.getLogger().setLogLevelFilter(logLevel);
+  }
+
 void TestSender::testZRINIT_Timeout(const size_t maxTxBytesToProcess, const size_t maxRxBytesToProcess)
   {
-    prepare(false);
+    prepare_(false);
 
     mSenderSession.setMaxTxBytesToProcessOnUpdate(maxTxBytesToProcess);
     mSenderSession.setMaxRxBytesToProcessOnUpdate(maxRxBytesToProcess);

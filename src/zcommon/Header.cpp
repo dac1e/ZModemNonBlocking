@@ -46,7 +46,7 @@ Header::Header() :
   {
   }
 
-void Header::updateCrc(const uint8_t byte)
+void Header::updateCrc_(const uint8_t byte)
   {
     if(mHeaderFormat == HEADER_FORMAT::BIN16 || mHeaderFormat == HEADER_FORMAT::HEX16) {
       mCalculatedCrc16 = ucrc16(byte, mCalculatedCrc16);
@@ -59,7 +59,7 @@ void Header::push(const uint8_t received)
   {
     base_class_t::push(received);
     if(size() <= CRC_OFFSET) {
-      updateCrc(received);
+      updateCrc_(received);
     }
   }
 
@@ -77,12 +77,12 @@ bool Header::isCrcOk() const
     switch(mHeaderFormat) {
       case HEADER_FORMAT::BIN16:
       case HEADER_FORMAT::HEX16: {
-        const uint16_t crc16 = readCrc16(getCrcPos());
+        const uint16_t crc16 = readCrc16(getCrcPos_());
         return crc16 == mCalculatedCrc16;
       }
 
       case HEADER_FORMAT::BIN32: {
-        const uint32_t crc32 = readCrc32(getCrcPos());
+        const uint32_t crc32 = readCrc32(getCrcPos_());
         return crc32 == mCalculatedCrc32;
       }
     }

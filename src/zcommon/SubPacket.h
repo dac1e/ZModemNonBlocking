@@ -42,13 +42,13 @@ class SubPacket: private DynamicByteArray {
   Header mHeader;
 
   uint8_t mCrcDleSequence;
-  size_t mCrcPos;
+  size_t  mCrcPos;
 
   uint16_t mCalculatedCrc16;
   uint32_t mCalculatedCrc32;
 
-  void updateCrc(const uint8_t byte);
-  inline void clearCrc();
+  void updateCrc_(const uint8_t byte);
+  inline void clearCrc_();
 
 public:
   SubPacket();

@@ -41,7 +41,7 @@ static FilePosProviderStub filePosProviderStub;
 static ZSession session(&filePosProviderStub, &ZMODEM_DEBUG_SERIAL);
 static RxHeaderIntro headerIntro;
 
-void TestRxHeaderIntro::testArbitrary()
+void TestRxHeaderIntro::testArbitrary_()
   {
     const uint8_t arbitrary[] = {
         XON, XOFF, XON, (XON | 0x80), (XOFF | 0x80), LF, ZDLE, '0', '9', 'A', 'Z', 'a', 'z' };
@@ -51,7 +51,7 @@ void TestRxHeaderIntro::testArbitrary()
     }
   }
 
-void TestRxHeaderIntro::testInvalidBinIntro()
+void TestRxHeaderIntro::testInvalidBinIntro_()
   {
     const uint8_t arbitrary[] = {
         ZPAD, 'X' };
@@ -64,7 +64,7 @@ void TestRxHeaderIntro::testInvalidBinIntro()
     }
   }
 
-void TestRxHeaderIntro::testInvalidBinIntro2()
+void TestRxHeaderIntro::testInvalidBinIntro2_()
   {
     const uint8_t arbitrary[] = {
         ZPAD, ZDLE, 'X' };
@@ -77,7 +77,7 @@ void TestRxHeaderIntro::testInvalidBinIntro2()
     }
   }
 
-void TestRxHeaderIntro::testValidBin16Intro()
+void TestRxHeaderIntro::testValidBin16Intro_()
   {
     const uint8_t arbitrary[] = {
         ZPAD, ZDLE, ZBIN16 };
@@ -90,7 +90,7 @@ void TestRxHeaderIntro::testValidBin16Intro()
     }
   }
 
-void TestRxHeaderIntro::testValidBin32Intro()
+void TestRxHeaderIntro::testValidBin32Intro_()
   {
     const uint8_t arbitrary[] = {
         ZPAD, ZDLE, ZBIN32 };
@@ -103,7 +103,7 @@ void TestRxHeaderIntro::testValidBin32Intro()
     }
   }
 
-void TestRxHeaderIntro::testValidHex16Intro()
+void TestRxHeaderIntro::testValidHex16Intro_()
   {
     const uint8_t arbitrary[] = {
         ZPAD, ZPAD, ZDLE, ZHEX16 };
@@ -120,12 +120,12 @@ void TestRxHeaderIntro::run()
   {
     headerIntro.setSession(&session);
 
-    testArbitrary();
-    testInvalidBinIntro();
-    testInvalidBinIntro2();
-    testValidBin16Intro();
-  testValidBin32Intro();
-  testValidHex16Intro();
+    testArbitrary_();
+    testInvalidBinIntro_();
+    testInvalidBinIntro2_();
+    testValidBin16Intro_();
+  testValidBin32Intro_();
+  testValidHex16Intro_();
 }
 
 } /* namespace ZModemNonBlocking */

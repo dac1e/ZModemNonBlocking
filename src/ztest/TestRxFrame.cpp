@@ -40,14 +40,14 @@ public:
   void setSession(ZSession *session) override {}
 };
 
-void TestRxFrame::setDefaultCapabilities(ZSession &session) {
+void TestRxFrame::setDefaultCapabilities_(ZSession &session) {
   Capabilities &ownCapabilities = session.getOwnCapabilities();
   ownCapabilities.setCANFC32();
   ownCapabilities.setCANFDX();
   ownCapabilities.setCANOVIO();
 }
 
-void TestRxFrame::test_ZRQINIT()
+void TestRxFrame::test_ZRQINIT_()
   {
     WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
     FilePosProviderStub filePosProviderStub;
@@ -68,7 +68,7 @@ void TestRxFrame::test_ZRQINIT()
 
     RxFrame receiverRxFrame(writeFileHandlingStub);
     receiverRxFrame.setSession(&receiverSession);
-    setDefaultCapabilities(receiverSession);
+    setDefaultCapabilities_(receiverSession);
 
     Header header;
     SubPacket subpacket;
@@ -90,7 +90,7 @@ void TestRxFrame::test_ZRQINIT()
     return;
   }
 
-void TestRxFrame::test_ZSINIT()
+void TestRxFrame::test_ZSINIT_()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
     WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
@@ -102,7 +102,7 @@ void TestRxFrame::test_ZSINIT()
     TxFrame senderTxFrame;
     senderTxFrame.setSession(&senderSession);
 
-    setDefaultCapabilities(senderSession);
+    setDefaultCapabilities_(senderSession);
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
@@ -112,7 +112,7 @@ void TestRxFrame::test_ZSINIT()
     receiverSession.setRxStream(&senderOutputStream);
     RxFrame receiverRxFrame(writeFileHandlingStub);
     receiverRxFrame.setSession(&receiverSession);
-    setDefaultCapabilities(receiverSession);
+    setDefaultCapabilities_(receiverSession);
 
     Header header;
     SubPacket subpacket;
@@ -140,7 +140,7 @@ void TestRxFrame::test_ZSINIT()
     RamFileSystem::formatFileSystem();
   }
 
-void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
+void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR_()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
     WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
@@ -151,7 +151,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
     TxFrame senderTxFrame;
     senderTxFrame.setSession(&senderSession);
 
-    setDefaultCapabilities(senderSession);
+    setDefaultCapabilities_(senderSession);
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
@@ -161,7 +161,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
     receiverSession.setRxStream(&senderOutputStream);
     RxFrame receiverRxFrame(writeFileHandlingStub);
     receiverRxFrame.setSession(&receiverSession);
-    setDefaultCapabilities(receiverSession);
+    setDefaultCapabilities_(receiverSession);
 
     Header header;
     SubPacket subpacket;
@@ -195,7 +195,7 @@ void TestRxFrame::test_ZSINIT_SUBPACKET_CRC_ERROR()
     RamFileSystem::formatFileSystem();
   }
 
-void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
+void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR_()
   {
     static constexpr HEADER_FORMAT HEADERFMT = HEADER_FORMAT::HEX16;
     WriteFileHandling writeFileHandlingStub(EOL_TYPE::WIN);
@@ -207,7 +207,7 @@ void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
     TxFrame senderTxFrame;
     senderTxFrame.setSession(&senderSession);
 
-    setDefaultCapabilities(senderSession);
+    setDefaultCapabilities_(senderSession);
     senderTxFrame.send_ZSINIT(HEADERFMT);
     senderOutputStream.dumpBuffer(ZMODEM_SERIAL, ":", __FUNCTION__);
 
@@ -217,7 +217,7 @@ void TestRxFrame::test_ZSINIT_HEADER_CRC_ERROR()
     receiverSession.setRxStream(&senderOutputStream);
     RxFrame receiverRxFrame(writeFileHandlingStub);
     receiverRxFrame.setSession(&receiverSession);
-    setDefaultCapabilities(receiverSession);
+    setDefaultCapabilities_(receiverSession);
 
     Header header;
     SubPacket subpacket;
@@ -255,10 +255,10 @@ void TestRxFrame::run()
   {
     RamFileSystem::formatFileSystem();
 
-    test_ZRQINIT();
-    test_ZSINIT();
-    test_ZSINIT_SUBPACKET_CRC_ERROR();
-    test_ZSINIT_HEADER_CRC_ERROR();
+    test_ZRQINIT_();
+    test_ZSINIT_();
+    test_ZSINIT_SUBPACKET_CRC_ERROR_();
+    test_ZSINIT_HEADER_CRC_ERROR_();
   }
 
 } /* namespace ZModemNonBlocking */

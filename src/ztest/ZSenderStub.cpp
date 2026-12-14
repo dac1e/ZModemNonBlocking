@@ -32,7 +32,7 @@
 
 namespace ZModemNonBlocking {
 
-bool ZSenderStub::onZackReceived(const file_pos_t filePos)
+bool ZSenderStub::onZackReceived_(const file_pos_t filePos)
   {
     if(mElicitZrposUponZack) {
       if(not --mElicitZrposUponZack) {
@@ -42,12 +42,17 @@ bool ZSenderStub::onZackReceived(const file_pos_t filePos)
         return mTransmitState.onZackReceived(wrongFilePos, mLastZDataChunkSize);
       }
     }
-    return base_class_t::onZackReceived(filePos);
+    return base_class_t::onZackReceived_(filePos);
   }
 
 ZSenderStub::ZSenderStub(const IReadFileHandling &readFileHandling) :
     base_class_t(readFileHandling), mElicitZrposUponZack(0)
   {
+  }
+
+void ZSenderStub::filePosErrorUponZack(size_t zackNumber)
+  {
+    mElicitZrposUponZack = zackNumber;
   }
 
 void ZSenderStub::stubSendFunctionProvider(SendFunctionProviderStub* functionProvider)

@@ -114,7 +114,7 @@ public:
   }
 };
 
-void TestReceiver::test(bool withZackExpected, const bool withUnexpectedNewFrame) {
+void TestReceiver::test_(bool withZackExpected, const bool withUnexpectedNewFrame) {
   const ZFileTransferOptions options {CONVERSION_OPTIONS::NORMAL, MANAGEMENT_OPTIONS::ZMNEWL, TRANPORT_OPTIONS::NORMAL};
   WriteFileHandling writeFileHandling(EOL_TYPE::WIN);
 
@@ -135,15 +135,15 @@ void TestReceiver::test(bool withZackExpected, const bool withUnexpectedNewFrame
   FileTransferSubject fileTransferSubject(filePaths, utcModifications, fileChunks, frameEnds);
 
   RamFileSystem::formatFileSystem();
-  test_FileTransfer(writeFileHandling, fileTransferSubject, false, withZackExpected, withUnexpectedNewFrame, options);
+  testFileTransfer_(writeFileHandling, fileTransferSubject, false, withZackExpected, withUnexpectedNewFrame, options);
   TS_ASSERT(fileTransferSubject.equals(writeFileHandling, EOL_TYPE::WIN));
 
   RamFileSystem::formatFileSystem();
-  test_FileTransfer(writeFileHandling, fileTransferSubject, true, withZackExpected, withUnexpectedNewFrame, options);
+  testFileTransfer_(writeFileHandling, fileTransferSubject, true, withZackExpected, withUnexpectedNewFrame, options);
   TS_ASSERT(fileTransferSubject.equals(writeFileHandling, EOL_TYPE::WIN));
 }
 
-void TestReceiver::testCnl(bool withZackExpected, const bool withUnexpectedNewFrame, const EOL_TYPE targetEol) {
+void TestReceiver::testCnl_(bool withZackExpected, const bool withUnexpectedNewFrame, const EOL_TYPE targetEol) {
   const ZFileTransferOptions options {CONVERSION_OPTIONS::ZCNL, MANAGEMENT_OPTIONS::ZMNEWL, TRANPORT_OPTIONS::NORMAL};
   WriteFileHandling writeFileHandling(targetEol);
 
@@ -166,7 +166,7 @@ void TestReceiver::testCnl(bool withZackExpected, const bool withUnexpectedNewFr
   FileTransferSubject fileTransferSubject(filePaths, utcModifications, fileChunks, frameEnds);
 
   RamFileSystem::formatFileSystem();
-  test_FileTransfer(writeFileHandling, fileTransferSubject, false, withZackExpected, withUnexpectedNewFrame, options);
+  testFileTransfer_(writeFileHandling, fileTransferSubject, false, withZackExpected, withUnexpectedNewFrame, options);
 
   TS_ASSERT(fileTransferSubject.equals(writeFileHandling, targetEol));
 }
@@ -432,7 +432,7 @@ private:
     }
 };
 
-void TestReceiver::test_FileTransfer(WriteFileHandling &writeFileHandling,
+void TestReceiver::testFileTransfer_(WriteFileHandling &writeFileHandling,
   const FileTransferSubject &fileTransferSubject, const bool testFilePosRecovery,
   const bool withZACKExpected, const bool withUnexpectedNewFrame, const ZFileTransferOptions &options)
   {
@@ -507,13 +507,13 @@ void TestReceiver::test_FileTransfer(WriteFileHandling &writeFileHandling,
 
 void TestReceiver::run()
   {
-    test(false, false);
-    test(true, false);
-    test(false, true);
-    test(true, true);
-    testCnl(false, false, EOL_TYPE::WIN);
-    testCnl(false, false, EOL_TYPE::UNIX);
-    testCnl(false, false, EOL_TYPE::OLD_MAC);
+    test_(false, false);
+    test_(true, false);
+    test_(false, true);
+    test_(true, true);
+    testCnl_(false, false, EOL_TYPE::WIN);
+    testCnl_(false, false, EOL_TYPE::UNIX);
+    testCnl_(false, false, EOL_TYPE::OLD_MAC);
   }
 
 } /* namespace ZModemNonBlocking */

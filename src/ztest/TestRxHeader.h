@@ -28,10 +28,11 @@
 namespace ZModemNonBlocking {
 
 class TestRxHeader {
-  static void testBin32();
-  static void testBin16();
-  static void testHex16CrLf();
-  static void testHex16Lf();
+  static void testBin32_();
+  static void testBin16_();
+  static void testHex16CrLf_();
+  static void testHex16Lf_();
+
 public:
   static void run();
 };

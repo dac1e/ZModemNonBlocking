@@ -54,8 +54,9 @@ public:
   const ZSession& getSession() const {return *mSession;}
   void setSession(ZSession *session);
   void reset() {reset_(NONE);}
-  static const char* decodeEscapedByte(EVENT &event, const uint8_t received, uint8_t &decoded,
-    const bool bEscapeAllControlCharacters);
+
+  static const char* decodeEscapedByte(EVENT &event, const uint8_t received,
+    uint8_t &decoded, const bool bEscapeAllControlCharacters);
 
 private:
   EVENT reset_(const EVENT event) {mState = RECEIVING_BYTE; return event;}

@@ -37,11 +37,6 @@ namespace ZModemNonBlocking {
 class ZSession;
 
 class AttnDetector {
-  ZSession* mSession;
-
-  const ZSession& getSession() const {return *mSession;}
-  ZSession& getSession() {return *mSession;}
-
 public:
   enum EVENT {
     NONE, ATTN_RECEIVED
@@ -51,7 +46,11 @@ public:
   EVENT onRx(const uint8_t received);
 
 private:
-  EVENT reset(EVENT event) {mReceived.reset(); return event;}
+  EVENT reset_(EVENT event) {mReceived.reset(); return event;}
+  const ZSession& getSession_() const {return *mSession;}
+  ZSession& getSession_() {return *mSession;}
+
+  ZSession* mSession;
   RingBuffer<uint8_t, 32> mReceived;
 };
 

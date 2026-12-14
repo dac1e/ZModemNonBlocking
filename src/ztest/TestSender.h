@@ -58,24 +58,16 @@ public:
   static void run();
 
 private:
-  size_t printLogLevels()
-    {
-      return mReceiverSession.getLogger().printLogLevelFilter()
-          + mSenderSession.getLogger().printLogLevelFilter();
-    }
-
-  void setLogLevelFilter(const LOGLEVEL logLevel)
-    {
-      mReceiverSession.getLogger().setLogLevelFilter(logLevel);
-      mSenderSession.getLogger().setLogLevelFilter(logLevel);
-    }
-
+  void testFileTransfer(bool bWithFileBufferLimitation, const size_t maxTxBytesToProcess,
+    const size_t maxRxBytesToProcess);
   void testZRINIT_Timeout(const size_t maxTxBytesToProcess = 0, const size_t maxRxBytesToProcess = 0);
   void testZFILE_Timeout(const size_t maxTxBytesToProcess = 0, const size_t maxRxBytesToProcess = 0);
-  void testFileTransfer(bool bWithFileBufferLimitation, const size_t maxTxBytesToProcess, const size_t maxRxBytesToProcess);
 
-  void assertFiles();
-  void prepare(bool bWithFileBufferLimitation);
+  void setLogLevelFilter_(const LOGLEVEL logLevel);
+  size_t printLogLevels_();
+
+  void assertFiles_();
+  void prepare_(bool bWithFileBufferLimitation);
 };
 
 #endif

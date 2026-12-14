@@ -31,7 +31,7 @@
 
 namespace ZModemNonBlocking {
 
-void SubPacket::updateCrc(const uint8_t byte)
+void SubPacket::updateCrc_(const uint8_t byte)
   {
     if(mHeader.getHeaderFormat() == HEADER_FORMAT::BIN16
         || mHeader.getHeaderFormat() == HEADER_FORMAT::HEX16) {
@@ -76,7 +76,7 @@ bool SubPacket::push(const uint8_t byte)
   {
     if(base_class_t::push(byte)) {
       if(!mCrcDleSequence) {
-        updateCrc(byte);
+        updateCrc_(byte);
       }
       return true;
     }
@@ -85,7 +85,7 @@ bool SubPacket::push(const uint8_t byte)
 
 void SubPacket::establishCrcPos(const uint8_t crcDleSequence)
   {
-    updateCrc(crcDleSequence);
+    updateCrc_(crcDleSequence);
     mCrcPos = size();
     mCrcDleSequence = crcDleSequence;
   }
@@ -103,7 +103,7 @@ bool SubPacket::isCrcReceived()
     return false;
   }
 
-void SubPacket::clearCrc()
+void SubPacket::clearCrc_()
   {
     mCalculatedCrc16 = 0;
     mCalculatedCrc32 = 0xffffffffL;
@@ -115,7 +115,7 @@ void SubPacket::clear()
     base_class_t::clear();
     mCrcDleSequence = 0;
     mCrcPos = 0;
-    clearCrc();
+    clearCrc_();
   }
 
 }
