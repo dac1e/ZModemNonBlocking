@@ -43,8 +43,9 @@
 #ifndef ZMODEMNONBLOCKING_H_
 #define ZMODEMNONBLOCKING_H_
 
-#include "zreceiver/ZReceiveSession.h"
+#include "zsender/IBatchOfFilesProvider.h"
 #include "zsender/ZSendSession.h"
+#include "zreceiver/ZReceiveSession.h"
 #include "zcommon/ZSessionEvent.h"
 
 using namespace ZModemNonBlocking;
