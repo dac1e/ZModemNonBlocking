@@ -22,13 +22,20 @@ respectively IReadFileHandlng can be implemented by a custom class that maps the
 different file system. In that case the type of global variable writeFileHandling in the ReceiverDemo respecively
 readFileHandling in the SenderDemo must be replaced by the custom implementations.
 
-It is recommended to run the demos along with TeraTerm, and to set ZmodemAuto=on in the file TERATERM.INI.
+It is recommended to run the demos along with Teraterm, and to set ZmodemAuto=on in the file TERATERM.INI.
 
 - ReceiverDemo:
   Start TeraTerm and connect it to Arduino Serial port.
   Reset the Arduino.
-  Type the word 'upload' in the TeraTerm console. The Teraterm file selection dialog box should open, if
-  ZmodemAuto=on. Otherwise you must open this dialog manually by the TeratermMenu.
+  Type the word 'upload' <enter> in the TeraTerm console. The Teraterm file selection dialog box should open, if
+  ZmodemAuto=on. Otherwise you must open this dialog manually via the Teraterm menu.
   Pick e.g. 1..3 small (1KByte) files. That should take place within 3 minutes afer you have typed 'upload'.
   Press Ok. The upload will happen. The upload result will appear in the Teraterm console.
   
+- SenderDemo: (three files with fixed contents will be downloaded) 
+  Start TeraTerm and connect it to Arduino Serial port.
+  Reset the Arduino.
+  Type the word 'download' <enter> in the TeraTerm console. The download should start immediately if ZmodemAuto=on.
+  Otherwise you must open this dialog manually via the Teraterm menu. A transmission result will be printed on the
+  Teraterm console. You'll find the 3 downloaded files in the Downloads folder of your computer. The files may not
+  appear at the top of the Downloads folder, since they have a fixed modification date.
